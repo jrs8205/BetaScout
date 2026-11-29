@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1795871082192,
+  "generatedAt": 1795958882312,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -2913,7 +2913,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 812709204,
+      "productionVersionCode": 812704404,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -3319,6 +3319,15 @@
       "appName": "Insta360",
       "hasBeta": true,
       "productionVersionCode": 461406,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.arattai.business",
+      "appName": "Arattai Business",
+      "hasBeta": true,
+      "productionVersionCode": 1078,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -7378,6 +7387,15 @@
       "appName": "BlueTooth Terminal eDebugger",
       "hasBeta": true,
       "productionVersionCode": 171,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.easemytrip.android",
+      "appName": "EaseMyTrip Flight, Hotel, Bus",
+      "hasBeta": true,
+      "productionVersionCode": 9401,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -11813,7 +11831,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386314341,
+      "productionVersionCode": 386314297,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -14298,6 +14316,15 @@
       "appName": "Buttons for Alexa: automate it",
       "hasBeta": true,
       "productionVersionCode": 102,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.mc.amazfit1",
+      "appName": "Notify for Amazfit & Zepp",
+      "hasBeta": true,
+      "productionVersionCode": 2410,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -27878,6 +27905,15 @@
       "appName": "CREX - Just Cricket",
       "hasBeta": true,
       "productionVersionCode": 641,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "in.indwealth",
+      "appName": "INDmoney: US Stocks, F&O, IPO",
+      "hasBeta": true,
+      "productionVersionCode": 10000003,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"

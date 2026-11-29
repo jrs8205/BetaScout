@@ -265,10 +265,6 @@
       "rejectedAt": 1795871082189
     },
     {
-      "packageName": "air.au.com.ontherun",
-      "rejectedAt": 1793357658765
-    },
-    {
       "packageName": "com.tvsm.connect",
       "rejectedAt": 1793707182738
     },
@@ -279,22 +275,6 @@
     {
       "packageName": "com.app99.driver",
       "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "com.maximemazzone.aerial",
-      "rejectedAt": 1793357658765
-    },
-    {
-      "packageName": "com.wave.livewallpaper",
-      "rejectedAt": 1793357658765
-    },
-    {
-      "packageName": "wave.paperworld.wallpaper",
-      "rejectedAt": 1793357658765
-    },
-    {
-      "packageName": "com.vivo.website",
-      "rejectedAt": 1793357658765
     },
     {
       "packageName": "com.mixapplications.miuithemeeditor",
@@ -1039,6 +1019,46 @@
     {
       "packageName": "com.Avenza",
       "rejectedAt": 1795871082189
+    },
+    {
+      "packageName": "com.sparkine.widgets",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "trai.gov.in.dnd",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "com.gromo.partner",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "com.motorola.ccc.notification",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "com.msf.angelmobile",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "com.nic.mparivahan",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "com.partner.polifyx",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "com.rapido.rider",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "in.ai11.fantasy",
+      "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "com.dapplebyte.wasdo",
+      "rejectedAt": 1795958882308
     }
   ]
 }
