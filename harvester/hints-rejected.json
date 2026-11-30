@@ -277,30 +277,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "com.mixapplications.miuithemeeditor",
-      "rejectedAt": 1793442374180
-    },
-    {
-      "packageName": "com.jamworks.blitzer.speedcamera",
-      "rejectedAt": 1793442374180
-    },
-    {
-      "packageName": "com.shopee.my",
-      "rejectedAt": 1793442374180
-    },
-    {
-      "packageName": "com.zte.smarthome.abroad",
-      "rejectedAt": 1793442374180
-    },
-    {
-      "packageName": "com.bycodec.project_drift",
-      "rejectedAt": 1793442374180
-    },
-    {
-      "packageName": "com.covve.android",
-      "rejectedAt": 1793442374180
-    },
-    {
       "packageName": "com.kinoshitaproductions.booru_nav",
       "rejectedAt": 1793531955454
     },
@@ -1059,6 +1035,30 @@
     {
       "packageName": "com.dapplebyte.wasdo",
       "rejectedAt": 1795958882308
+    },
+    {
+      "packageName": "com.innersloth.spacemafia",
+      "rejectedAt": 1796052810985
+    },
+    {
+      "packageName": "com.totech.phoneasmic",
+      "rejectedAt": 1796052810985
+    },
+    {
+      "packageName": "tk.zwander.rootactivitylauncher",
+      "rejectedAt": 1796052810985
+    },
+    {
+      "packageName": "com.walk.it.win.app",
+      "rejectedAt": 1796052810985
+    },
+    {
+      "packageName": "com.ebates",
+      "rejectedAt": 1796052810985
+    },
+    {
+      "packageName": "com.larks.x15.gplay",
+      "rejectedAt": 1796052810985
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1795958882312,
+  "generatedAt": 1796052810988,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -4336,6 +4336,15 @@
       "appName": "Bewakoof - Online Shopping App",
       "hasBeta": true,
       "productionVersionCode": 240,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.bharatmatrimony",
+      "appName": "BharatMatrimony: NRI Matrimony",
+      "hasBeta": true,
+      "productionVersionCode": 390,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -11831,7 +11840,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386314297,
+      "productionVersionCode": 386314341,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -26047,6 +26056,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "de.devmil.muzei.bingimageofthedayartsource",
+      "appName": "Muzei - Bing Image of the Day",
+      "hasBeta": true,
+      "productionVersionCode": 18,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "de.divibib.onleihe",
       "appName": "Onleihe 3",
       "hasBeta": true,
@@ -30358,6 +30376,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "nyc.podium.yakov",
+      "appName": "Yakov Siddur",
+      "hasBeta": true,
+      "productionVersionCode": 6,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "nz.co.codepoint.minimetro",
       "appName": "Mini Metro",
       "hasBeta": true,
@@ -31359,7 +31386,7 @@
       "packageName": "org.telegram.messenger",
       "appName": "Telegram",
       "hasBeta": true,
-      "productionVersionCode": 73461,
+      "productionVersionCode": 73711,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"

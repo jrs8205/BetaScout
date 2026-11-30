@@ -134,9 +134,9 @@
     },
     {
       "packageName": "com.zhiliaoapp.musically.go",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1791200039225
+      "lastErrorAt": 1796052810985
     },
     {
       "packageName": "com.ideashower.readitlater.pro",
@@ -1190,27 +1190,27 @@
     },
     {
       "packageName": "com.aklova.brightlimit",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1796052810985
     },
     {
       "packageName": "com.clipoverflow",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1796052810985
     },
     {
       "packageName": "com.ronald.atrium",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1796052810985
     },
     {
       "packageName": "com.google.android.apps.nbu.society",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1796052810985
     }
   ]
 }
