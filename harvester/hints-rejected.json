@@ -2,43 +2,43 @@
   "rejected": [
     {
       "packageName": "com.google.android.apps.magazines",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "com.google.android.apps.youtube.music",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "com.google.android.deskclock",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "it.mirko.beta",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "com.google.audio.hearing.visualization.accessibility.scribe",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "com.samsung.android.spay",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "in.gov.uidai.pehchaan",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "com.foursquare.robin",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "com.kiloo.subwaysurf",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "com.apkmirror.helper.prod",
-      "rejectedAt": 1793531955454
+      "rejectedAt": 1796165024353
     },
     {
       "packageName": "com.bstar.intl",
@@ -275,22 +275,6 @@
     {
       "packageName": "com.app99.driver",
       "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "com.kinoshitaproductions.booru_nav",
-      "rejectedAt": 1793531955454
-    },
-    {
-      "packageName": "com.seerobs.echo",
-      "rejectedAt": 1793531955454
-    },
-    {
-      "packageName": "com.nimbly.vellum.pool",
-      "rejectedAt": 1793531955454
-    },
-    {
-      "packageName": "kenneth.app.starlightlauncher",
-      "rejectedAt": 1793531955454
     },
     {
       "packageName": "com.tmobile.tuesdays",
@@ -1059,6 +1043,42 @@
     {
       "packageName": "com.larks.x15.gplay",
       "rejectedAt": 1796052810985
+    },
+    {
+      "packageName": "com.sameerasw.overcast",
+      "rejectedAt": 1796165024353
+    },
+    {
+      "packageName": "au.com.spriggy.app",
+      "rejectedAt": 1796165024353
+    },
+    {
+      "packageName": "com.clearscore.mobile",
+      "rejectedAt": 1796165024353
+    },
+    {
+      "packageName": "com.etsy.android",
+      "rejectedAt": 1796165024353
+    },
+    {
+      "packageName": "com.nothing.gallery",
+      "rejectedAt": 1796165024353
+    },
+    {
+      "packageName": "com.alibaba.intl.android.apps.poseidon",
+      "rejectedAt": 1796165024353
+    },
+    {
+      "packageName": "com.bitpay.wallet",
+      "rejectedAt": 1796165024353
+    },
+    {
+      "packageName": "com.carfax.mycarfax",
+      "rejectedAt": 1796165024353
+    },
+    {
+      "packageName": "com.openbubbles.messaging",
+      "rejectedAt": 1796165024353
     }
   ]
 }
