@@ -1015,12 +1015,6 @@
       "lastErrorAt": 1795958882309
     },
     {
-      "packageName": "com.tessera.db",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793622592759
-    },
-    {
       "packageName": "app.dnsotg",
       "attempts": 3,
       "lastError": "AppNotFound: null",
@@ -1205,6 +1199,30 @@
       "attempts": 3,
       "lastError": "AppNotFound: null",
       "lastErrorAt": 1796165024354
+    },
+    {
+      "packageName": "com.arnoldlabs.gesturesearch",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796270025602
+    },
+    {
+      "packageName": "com.headunit.nav.play",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796270025602
+    },
+    {
+      "packageName": "com.reachlauncher",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796270025602
+    },
+    {
+      "packageName": "au.thecoffeeclub",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796270025602
     }
   ]
 }

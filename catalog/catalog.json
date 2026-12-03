@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1796165024356,
+  "generatedAt": 1796270025605,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -2391,7 +2391,7 @@
       "packageName": "com.adobe.reader",
       "appName": "Acrobat Reader: PDF Converter",
       "hasBeta": true,
-      "productionVersionCode": 1932251485,
+      "productionVersionCode": 1932452302,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -2922,7 +2922,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 812709204,
+      "productionVersionCode": 812709404,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -6873,7 +6873,7 @@
       "packageName": "com.discord",
       "appName": "Discord - Talk, Play, Hang Out",
       "hasBeta": true,
-      "productionVersionCode": 355010,
+      "productionVersionCode": 356011,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -7233,7 +7233,7 @@
       "packageName": "com.dropbox.android",
       "appName": "Dropbox: Secure Cloud Storage",
       "hasBeta": true,
-      "productionVersionCode": 49920200,
+      "productionVersionCode": 50120200,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -9978,7 +9978,7 @@
       "packageName": "com.google.android.apps.maps",
       "appName": "Google Maps",
       "hasBeta": true,
-      "productionVersionCode": 1068892333,
+      "productionVersionCode": 1068904937,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -13658,7 +13658,7 @@
       "packageName": "com.linkedin.android",
       "appName": "LinkedIn: Community & Network",
       "hasBeta": true,
-      "productionVersionCode": 218400,
+      "productionVersionCode": 218600,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -19076,7 +19076,7 @@
       "packageName": "com.reddit.frontpage",
       "appName": "Reddit",
       "hasBeta": true,
-      "productionVersionCode": 2646090,
+      "productionVersionCode": 2648020,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -20856,7 +20856,7 @@
     },
     {
       "packageName": "com.snapchat.android",
-      "appName": "Snapchat: Chat with friends",
+      "appName": "Snapchat",
       "hasBeta": true,
       "productionVersionCode": 329272,
       "liveStatus": "UNKNOWN",
@@ -22987,6 +22987,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.trainfury.workout",
+      "appName": "TrainFury: Gym Workout Tracker",
+      "hasBeta": true,
+      "productionVersionCode": 104,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.transferwise.android",
       "appName": "Wise: International Transfers",
       "hasBeta": true,
@@ -23350,7 +23359,7 @@
       "packageName": "com.twitter.android",
       "appName": "X",
       "hasBeta": true,
-      "productionVersionCode": 312480001,
+      "productionVersionCode": 312481001,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -24709,7 +24718,7 @@
       "packageName": "com.whatsapp",
       "appName": "WhatsApp",
       "hasBeta": true,
-      "productionVersionCode": 264608200,
+      "productionVersionCode": 264707700,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -29125,6 +29134,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "ly.anoma.hex",
+      "appName": "Hex keyboard",
+      "hasBeta": true,
+      "productionVersionCode": 6,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "m.formuler.mol.plus",
       "appName": "MYTVOnline+ IPTV Player",
       "hasBeta": true,
@@ -32800,6 +32818,15 @@
       "appName": "Mirage | Speak Your Mind",
       "hasBeta": true,
       "productionVersionCode": 44,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "tech.dhwani.sparsh",
+      "appName": "Sparsh — Quick App Launcher",
+      "hasBeta": true,
+      "productionVersionCode": 10,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
