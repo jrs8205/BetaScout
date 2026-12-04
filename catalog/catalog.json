@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1796270025605,
+  "generatedAt": 1796361427406,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -79,6 +79,15 @@
       "appName": "Pi, your personal AI",
       "hasBeta": true,
       "productionVersionCode": 1229,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "ai.instaview.guardian",
+      "appName": "InstaVision: Smart & Safe Home",
+      "hasBeta": true,
+      "productionVersionCode": 243,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -268,6 +277,15 @@
       "appName": "Rento - Dice Board Game Online",
       "hasBeta": true,
       "productionVersionCode": 8008001,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "air.com.bitrhymes.bingo",
+      "appName": "Bingo Bash: Live Bingo Games",
+      "hasBeta": true,
+      "productionVersionCode": 1262000,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -646,6 +664,15 @@
       "appName": "Hiddify",
       "hasBeta": true,
       "productionVersionCode": 40101,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "app.hoarder.hoardermobile",
+      "appName": "Karakeep",
+      "hasBeta": true,
+      "productionVersionCode": 63,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -1114,6 +1141,15 @@
       "appName": "jtx Board | journals & tasks",
       "hasBeta": true,
       "productionVersionCode": 217020009,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "at.tomtasche.reader",
+      "appName": "OpenDocument Reader - view ODT",
+      "hasBeta": true,
+      "productionVersionCode": 42600,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -2391,7 +2427,7 @@
       "packageName": "com.adobe.reader",
       "appName": "Acrobat Reader: PDF Converter",
       "hasBeta": true,
-      "productionVersionCode": 1932452302,
+      "productionVersionCode": 1932251485,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -2922,7 +2958,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 812709404,
+      "productionVersionCode": 812710704,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -6951,6 +6987,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.doapps.android.mln.MLN_8fb5c373aa0385925f2b3c4fb3a894cd",
+      "appName": "WDRB+WAVE",
+      "hasBeta": true,
+      "productionVersionCode": 2026011623,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.docusign.ink",
       "appName": "Docusign - Upload & Sign Docs",
       "hasBeta": true,
@@ -8016,7 +8061,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 347617589,
+      "productionVersionCode": 347826169,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -9232,6 +9277,15 @@
       "appName": "Gamepad for Android TV",
       "hasBeta": true,
       "productionVersionCode": 34,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.gameram.gameram",
+      "appName": "Gameram: Find Teammates & LFG",
+      "hasBeta": true,
+      "productionVersionCode": 7578,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -11004,6 +11058,15 @@
       "appName": "HiWaifu: AI Friend & Waifu Hub",
       "hasBeta": true,
       "productionVersionCode": 285,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.hjiangsu.thunder",
+      "appName": "Thunder for Lemmy",
+      "hasBeta": true,
+      "productionVersionCode": 95,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -13658,7 +13721,7 @@
       "packageName": "com.linkedin.android",
       "appName": "LinkedIn: Community & Network",
       "hasBeta": true,
-      "productionVersionCode": 218600,
+      "productionVersionCode": 218800,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -14909,7 +14972,7 @@
       "packageName": "com.microsoft.skydrive",
       "appName": "Microsoft OneDrive",
       "hasBeta": true,
-      "productionVersionCode": 2027640302,
+      "productionVersionCode": 2027720112,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -16097,7 +16160,7 @@
       "packageName": "com.netflix.mediaclient",
       "appName": "Netflix",
       "hasBeta": true,
-      "productionVersionCode": 74816,
+      "productionVersionCode": 74836,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -16242,6 +16305,15 @@
       "appName": "World Cricket Championship 3",
       "hasBeta": true,
       "productionVersionCode": 126,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.nexussoftdev.billwiz",
+      "appName": "BillPlex: Shared Budget",
+      "hasBeta": true,
+      "productionVersionCode": 64,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -19076,7 +19148,7 @@
       "packageName": "com.reddit.frontpage",
       "appName": "Reddit",
       "hasBeta": true,
-      "productionVersionCode": 2648020,
+      "productionVersionCode": 2648030,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -20858,7 +20930,7 @@
       "packageName": "com.snapchat.android",
       "appName": "Snapchat",
       "hasBeta": true,
-      "productionVersionCode": 329272,
+      "productionVersionCode": 332372,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -21516,6 +21588,15 @@
       "appName": "Modoku",
       "hasBeta": true,
       "productionVersionCode": 336,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.sukhavati.gotoplaying.bubble.BubbleShooter.mint",
+      "appName": "Bubble Shooter And Friends",
+      "hasBeta": true,
+      "productionVersionCode": 132,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -24490,6 +24571,24 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.watchfacestudio.per017",
+      "appName": "PER17 Digital Watch Face",
+      "hasBeta": true,
+      "productionVersionCode": 89,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.watchfacestudio.per026",
+      "appName": "PER26 Legend Digital WatchFace",
+      "hasBeta": true,
+      "productionVersionCode": 89,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.way4app.goalswizard",
       "appName": "Goal Tracker & Daily Planner",
       "hasBeta": true,
@@ -24718,7 +24817,7 @@
       "packageName": "com.whatsapp",
       "appName": "WhatsApp",
       "hasBeta": true,
-      "productionVersionCode": 264707700,
+      "productionVersionCode": 264708200,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -27752,6 +27851,15 @@
       "appName": "AnyClaw: 5-in-1 AI Coding",
       "hasBeta": true,
       "productionVersionCode": 565,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "gr.alpha.bonusapp",
+      "appName": "Bonus",
+      "hasBeta": true,
+      "productionVersionCode": 2311022,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -31467,7 +31575,7 @@
       "packageName": "org.telegram.messenger",
       "appName": "Telegram",
       "hasBeta": true,
-      "productionVersionCode": 73941,
+      "productionVersionCode": 74031,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"

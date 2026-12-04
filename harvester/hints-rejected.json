@@ -46,23 +46,11 @@
     },
     {
       "packageName": "com.google.android.apps.nbu.paisa.user",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.korbitec.property24",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "za.co.pnet.andr",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "app.lawnchair.play",
-      "rejectedAt": 1793707182738
+      "rejectedAt": 1796361427402
     },
     {
       "packageName": "com.google.ai.edge.gallery",
-      "rejectedAt": 1793707182738
+      "rejectedAt": 1796361427402
     },
     {
       "packageName": "br.com.vivo.vivoeasy",
@@ -78,7 +66,7 @@
     },
     {
       "packageName": "com.whereismytrain.android",
-      "rejectedAt": 1793707182738
+      "rejectedAt": 1796361427402
     },
     {
       "packageName": "com.maxmpz.audioplayer.unlock",
@@ -91,10 +79,6 @@
     {
       "packageName": "com.bsbportal.music",
       "rejectedAt": 1793794363490
-    },
-    {
-      "packageName": "com.google.android.apps.books",
-      "rejectedAt": 1793707182738
     },
     {
       "packageName": "com.olx.southasia",
@@ -266,7 +250,7 @@
     },
     {
       "packageName": "com.tvsm.connect",
-      "rejectedAt": 1793707182738
+      "rejectedAt": 1796361427402
     },
     {
       "packageName": "dev.alenajam.monsterdialer",
@@ -275,50 +259,6 @@
     {
       "packageName": "com.app99.driver",
       "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "uz.unnarsx.cherrygram",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.symetium.holepunchcameraeffects",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.bhanu.notchapplauncher",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.light.shortcutswidget",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.deskangel.daremote",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.dreame.smartlife",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.rrd.ideaShell",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.sameerasw.airsync",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.overdrive.mobile.android.libby",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.google.android.apps.labs.lotus",
-      "rejectedAt": 1793707182738
-    },
-    {
-      "packageName": "com.iamalive.alive",
-      "rejectedAt": 1793707182738
     },
     {
       "packageName": "com.bhanu.devicesystemmonitor",
@@ -1175,6 +1115,30 @@
     {
       "packageName": "com.bskyb.sportnews",
       "rejectedAt": 1796270025602
+    },
+    {
+      "packageName": "air.au.com.ontherun",
+      "rejectedAt": 1796361427402
+    },
+    {
+      "packageName": "com.cash.walk.steps",
+      "rejectedAt": 1796361427402
+    },
+    {
+      "packageName": "com.watchfacestudio.persmart",
+      "rejectedAt": 1796361427402
+    },
+    {
+      "packageName": "gr.alpha.corporatebanking",
+      "rejectedAt": 1796361427402
+    },
+    {
+      "packageName": "gr.finconnect.bridgepos",
+      "rejectedAt": 1796361427402
+    },
+    {
+      "packageName": "taxi.android.client",
+      "rejectedAt": 1796361427402
     }
   ]
 }

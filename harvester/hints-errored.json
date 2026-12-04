@@ -80,9 +80,9 @@
     },
     {
       "packageName": "com.laurencedawson.reddit_sync",
-      "attempts": 6,
+      "attempts": 7,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793707182739
+      "lastErrorAt": 1796361427403
     },
     {
       "packageName": "com.mex.gbmmobile.containerhomebroker",
@@ -1202,27 +1202,27 @@
     },
     {
       "packageName": "com.arnoldlabs.gesturesearch",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796270025602
+      "lastErrorAt": 1796361427403
     },
     {
       "packageName": "com.headunit.nav.play",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796270025602
+      "lastErrorAt": 1796361427403
     },
     {
       "packageName": "com.reachlauncher",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796270025602
+      "lastErrorAt": 1796361427403
     },
     {
       "packageName": "au.thecoffeeclub",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796270025602
+      "lastErrorAt": 1796361427403
     }
   ]
 }
