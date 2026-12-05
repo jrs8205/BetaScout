@@ -57,10 +57,6 @@
       "rejectedAt": 1794314594678
     },
     {
-      "packageName": "com.miui.android.fashiongallery",
-      "rejectedAt": 1793794363490
-    },
-    {
       "packageName": "com.binance.dev",
       "rejectedAt": 1796270025602
     },
@@ -70,19 +66,19 @@
     },
     {
       "packageName": "com.maxmpz.audioplayer.unlock",
-      "rejectedAt": 1793881571587
+      "rejectedAt": 1796477128871
     },
     {
       "packageName": "cn.wps.moffice_eng",
-      "rejectedAt": 1793794363490
+      "rejectedAt": 1796477128871
     },
     {
       "packageName": "com.bsbportal.music",
-      "rejectedAt": 1793794363490
+      "rejectedAt": 1796477128871
     },
     {
       "packageName": "com.olx.southasia",
-      "rejectedAt": 1793794363490
+      "rejectedAt": 1796477128871
     },
     {
       "packageName": "com.oplus.games",
@@ -102,7 +98,7 @@
     },
     {
       "packageName": "app.zophop",
-      "rejectedAt": 1793881571587
+      "rejectedAt": 1796477128871
     },
     {
       "packageName": "com.booking",
@@ -259,46 +255,6 @@
     {
       "packageName": "com.app99.driver",
       "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "com.bhanu.devicesystemmonitor",
-      "rejectedAt": 1793794363490
-    },
-    {
-      "packageName": "com.bonoloware.wifiknockknock",
-      "rejectedAt": 1793794363490
-    },
-    {
-      "packageName": "speed.autoclicker.automatictap.clicker",
-      "rejectedAt": 1793794363490
-    },
-    {
-      "packageName": "com.miui.videoplayer",
-      "rejectedAt": 1793794363490
-    },
-    {
-      "packageName": "com.t3.chat",
-      "rejectedAt": 1793794363490
-    },
-    {
-      "packageName": "com.appylabs.promptoff",
-      "rejectedAt": 1793881571587
-    },
-    {
-      "packageName": "com.promptify.ai.promptgenerator",
-      "rejectedAt": 1793881571587
-    },
-    {
-      "packageName": "com.moh.nusukapp",
-      "rejectedAt": 1793881571587
-    },
-    {
-      "packageName": "com.chahal.gtaww",
-      "rejectedAt": 1793881571587
-    },
-    {
-      "packageName": "com.chahal.mostw",
-      "rejectedAt": 1793881571587
     },
     {
       "packageName": "sg.gov.psst",
@@ -1139,6 +1095,86 @@
     {
       "packageName": "taxi.android.client",
       "rejectedAt": 1796361427402
+    },
+    {
+      "packageName": "com.vaibhavkalpe.android.khatabook",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "in.okcredit.merchant",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "app.lawnchair.play",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.huawei.maps.app",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.oasisfeng.island",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.planetromeo.android.app",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.revolut.revolutx",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "de.dm.meindm.android",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "de.mobile.android.app",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "pl.imgw.pogoda",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "pl.tvsmart.app",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "app.erecepta.mobile",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.google.android.apps.books",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.korbitec.property24",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "za.co.pnet.andr",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "de.zooplus",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.bshg.homeconnect.android.release",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.myvodafone.android",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.pockee",
+      "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.xiaomi.hm.health",
+      "rejectedAt": 1796477128871
     }
   ]
 }

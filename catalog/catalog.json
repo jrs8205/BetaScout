@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1796361427406,
+  "generatedAt": 1796477128875,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -556,6 +556,15 @@
       "appName": "Disciplined - Habit Tracker",
       "hasBeta": true,
       "productionVersionCode": 68,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "app.dogo.com.dogo_android",
+      "appName": "Dogo — Puppy and Dog Training",
+      "hasBeta": true,
+      "productionVersionCode": 100490100,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -4539,6 +4548,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.blackberry.passwordkeeper",
+      "appName": "BlackBerry Password Keeper",
+      "hasBeta": true,
+      "productionVersionCode": 142825012,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.blackberry.tasks",
       "appName": "BlackBerry Hub+ Tasks",
       "hasBeta": true,
@@ -7059,6 +7077,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.dotarrow.assistantTrigger",
+      "appName": "Assistant Trigger: for AirPods",
+      "hasBeta": true,
+      "productionVersionCode": 254,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.dotfield.dotcal",
       "appName": "DotCal - Calendar & Tasks",
       "hasBeta": true,
@@ -7716,6 +7743,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.enzuredigital.weatherbomb",
+      "appName": "Flowx: Weather Map Forecast",
+      "hasBeta": true,
+      "productionVersionCode": 4654,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.eokoe.smartfitcoach",
       "appName": "Smart Fit",
       "hasBeta": true,
@@ -8043,7 +8079,7 @@
       "packageName": "com.facebook.katana",
       "appName": "Facebook",
       "hasBeta": true,
-      "productionVersionCode": 707615136,
+      "productionVersionCode": 707827149,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10256,7 +10292,7 @@
       "packageName": "com.google.android.youtube",
       "appName": "YouTube",
       "hasBeta": true,
-      "productionVersionCode": 1561317016,
+      "productionVersionCode": 1561317024,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -11472,6 +11508,15 @@
       "appName": "Idle Food Bar: Idle Games",
       "hasBeta": true,
       "productionVersionCode": 15650,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.idmobile.francemeteo",
+      "appName": "Weather for France and World",
+      "hasBeta": true,
+      "productionVersionCode": 1337,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -14240,6 +14285,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.mapillary.app",
+      "appName": "Mapillary",
+      "hasBeta": true,
+      "productionVersionCode": 110,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.mapswithme.maps.pro",
       "appName": "MAPS.ME: Offline maps GPS Nav",
       "hasBeta": true,
@@ -14672,6 +14726,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.mg.android",
+      "appName": "WeatherPro: Forecast & Radar",
+      "hasBeta": true,
+      "productionVersionCode": 897,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.mg.debtick",
       "appName": "Debtick: Debt Tracker",
       "hasBeta": true,
@@ -14981,7 +15044,7 @@
       "packageName": "com.microsoft.teams",
       "appName": "Microsoft Teams",
       "hasBeta": true,
-      "productionVersionCode": 2026203825,
+      "productionVersionCode": 2026213165,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -15401,10 +15464,28 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.mobileloft.alpha.droid",
+      "appName": "myAlpha Mobile",
+      "hasBeta": true,
+      "productionVersionCode": 64518,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.mobilephoton.intervalometer",
       "appName": "Intervalometer for TimeLapse",
       "hasBeta": true,
       "productionVersionCode": 51,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.mobileraker.android",
+      "appName": "Mobileraker",
+      "hasBeta": true,
+      "productionVersionCode": 755,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17417,6 +17498,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.pamsys.lexisaudioeditor",
+      "appName": "Lexis Audio Editor",
+      "hasBeta": true,
+      "productionVersionCode": 239,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.panasonic.jp.lumixsync",
       "appName": "Panasonic LUMIX Sync",
       "hasBeta": true,
@@ -19148,7 +19238,7 @@
       "packageName": "com.reddit.frontpage",
       "appName": "Reddit",
       "hasBeta": true,
-      "productionVersionCode": 2648030,
+      "productionVersionCode": 2648040,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -20891,6 +20981,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.smartmi.link",
+      "appName": "Smartmi Link",
+      "hasBeta": true,
+      "productionVersionCode": 156,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.smartPlay.PulsePlayerA",
       "appName": "PulsePlayer",
       "hasBeta": true,
@@ -20930,7 +21029,7 @@
       "packageName": "com.snapchat.android",
       "appName": "Snapchat",
       "hasBeta": true,
-      "productionVersionCode": 332372,
+      "productionVersionCode": 332472,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -20967,6 +21066,15 @@
       "appName": "Soccer Superstar",
       "hasBeta": true,
       "productionVersionCode": 372,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.socialight.app",
+      "appName": "Socialight",
+      "hasBeta": true,
+      "productionVersionCode": 94,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -21548,6 +21656,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.studiomono.billed",
+      "appName": "ScreenBill Screen Time Tracker",
+      "hasBeta": true,
+      "productionVersionCode": 11,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.stylishkeyboard.fonts",
       "appName": "Stylish Keyboard-Fonts & Emoji",
       "hasBeta": true,
@@ -21908,6 +22025,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.tado",
+      "appName": "tado°",
+      "hasBeta": true,
+      "productionVersionCode": 1601012001,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.tailscale.ipn",
       "appName": "Tailscale",
       "hasBeta": true,
@@ -22200,6 +22326,15 @@
       "appName": "TrebEdit - Mobile HTML Editor",
       "hasBeta": true,
       "productionVersionCode": 150,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.telenav.streetview",
+      "appName": "KartaView",
+      "hasBeta": true,
+      "productionVersionCode": 231,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -22739,7 +22874,7 @@
       "packageName": "com.todoist",
       "appName": "Todoist: To Do List & Calendar",
       "hasBeta": true,
-      "productionVersionCode": 12354,
+      "productionVersionCode": 12356,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -22794,6 +22929,15 @@
       "appName": "KitchenOwl",
       "hasBeta": true,
       "productionVersionCode": 124,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.tomtom.gplay.navapp",
+      "appName": "TomTom GO Expert: Truck GPS",
+      "hasBeta": true,
+      "productionVersionCode": 1678737,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -23140,6 +23284,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.trello",
+      "appName": "Trello: Daily Task Tracker",
+      "hasBeta": true,
+      "productionVersionCode": 26230147,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.trianguloy.clipboardeditor",
       "appName": "Simple Clipboard Editor",
       "hasBeta": true,
@@ -23440,7 +23593,7 @@
       "packageName": "com.twitter.android",
       "appName": "X",
       "hasBeta": true,
-      "productionVersionCode": 312481001,
+      "productionVersionCode": 312490001,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -25898,6 +26051,15 @@
       "appName": "Zoho Mail - Email and Calendar",
       "hasBeta": true,
       "productionVersionCode": 220,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.zoho.notebook",
+      "appName": "Notebook: Notes, Journal, AI",
+      "hasBeta": true,
+      "productionVersionCode": 92542,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -28630,6 +28792,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "io.nuki",
+      "appName": "Nuki Smart Lock",
+      "hasBeta": true,
+      "productionVersionCode": 1405,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "io.nunchuk.android",
       "appName": "Nunchuk Bitcoin Wallet",
       "hasBeta": true,
@@ -28742,6 +28913,15 @@
       "appName": "حسابداری موج شخصی و ثبت فاکتور",
       "hasBeta": true,
       "productionVersionCode": 342,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "is.walt.app",
+      "appName": "Walt",
+      "hasBeta": true,
+      "productionVersionCode": 27,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -31356,6 +31536,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "org.noise_planet.noisecapture",
+      "appName": "NoiseCapture",
+      "hasBeta": true,
+      "productionVersionCode": 66,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "org.nsh07.pomodoro",
       "appName": "Tomato: Focus Timer",
       "hasBeta": true,
@@ -31575,7 +31764,7 @@
       "packageName": "org.telegram.messenger",
       "appName": "Telegram",
       "hasBeta": true,
-      "productionVersionCode": 74031,
+      "productionVersionCode": 74071,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -31842,10 +32031,46 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "pl.express.traficar",
+      "appName": "Traficar carsharing",
+      "hasBeta": true,
+      "productionVersionCode": 423,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "pl.fll.fll1",
+      "appName": "Fellow",
+      "hasBeta": true,
+      "productionVersionCode": 18,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "pl.gadugadu",
       "appName": "GG Messenger",
       "hasBeta": true,
       "productionVersionCode": 20771,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "pl.guteklabs.phototime",
+      "appName": "Sunset & Sunrise: Moon & Sun",
+      "hasBeta": true,
+      "productionVersionCode": 266,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "pl.janpogocki.icm.pogoda",
+      "appName": "Meteo ICM — weather forecast",
+      "hasBeta": true,
+      "productionVersionCode": 165,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -31945,6 +32170,15 @@
       "appName": "Screenshot Assistant",
       "hasBeta": true,
       "productionVersionCode": 78,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "pl.wyborcza.android.google",
+      "appName": "WYBORCZA: facts, news",
+      "hasBeta": true,
+      "productionVersionCode": 40000497,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -32620,6 +32854,15 @@
       "appName": "The Mindfulness App",
       "hasBeta": true,
       "productionVersionCode": 642,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "se.maginteractive.quizduel2",
+      "appName": "QuizDuel! Quiz & Trivia Game",
+      "hasBeta": true,
+      "productionVersionCode": 1173040934,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
