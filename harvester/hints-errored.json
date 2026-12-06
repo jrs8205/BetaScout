@@ -818,15 +818,15 @@
     },
     {
       "packageName": "com.samsung.smartviewad",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793967019358
+      "lastErrorAt": 1796564149997
     },
     {
       "packageName": "com.nobroker.app",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793967019358
+      "lastErrorAt": 1796564149997
     },
     {
       "packageName": "com.clackey.keyboard",
@@ -1022,33 +1022,15 @@
     },
     {
       "packageName": "com.donghoon.teswatch",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793967019358
-    },
-    {
-      "packageName": "com.pixel.widgets.pro",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793967019358
+      "lastErrorAt": 1796564149997
     },
     {
       "packageName": "com.Jutai_Pimentel.Cyberpunk_Neon_BR",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793967019358
-    },
-    {
-      "packageName": "com.chaterminal.deskviewbrowser",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793967019358
-    },
-    {
-      "packageName": "com.dotch",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793967019358
+      "lastErrorAt": 1796564149997
     },
     {
       "packageName": "com.google.android.go.documentsui",
@@ -1217,6 +1199,30 @@
       "attempts": 3,
       "lastError": "AppNotFound: null",
       "lastErrorAt": 1796477128873
+    },
+    {
+      "packageName": "com.calibrex.calibrex2",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796564149997
+    },
+    {
+      "packageName": "com.pebblebee.app.hive3",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796564149997
+    },
+    {
+      "packageName": "com.sbla.watchchargenotification",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796564149997
+    },
+    {
+      "packageName": "com.vmaxpro",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796564149997
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1796477128875,
+  "generatedAt": 1796564150001,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -1411,6 +1411,15 @@
       "appName": "Cittamobi: Ônibus e Trilhos",
       "hasBeta": true,
       "productionVersionCode": 908,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "br.com.ctncardoso.ctncar",
+      "appName": "Drivvo - Car Expense Tracker",
+      "hasBeta": true,
+      "productionVersionCode": 269,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -5466,6 +5475,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.chaterminal.deskviewbrowser",
+      "appName": "DeskView Browser",
+      "hasBeta": true,
+      "productionVersionCode": 298,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.cheaf.app",
       "appName": "Cheaf: Salva comida y ahorra",
       "hasBeta": true,
@@ -8079,7 +8097,7 @@
       "packageName": "com.facebook.katana",
       "appName": "Facebook",
       "hasBeta": true,
-      "productionVersionCode": 707827149,
+      "productionVersionCode": 707827228,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10292,7 +10310,7 @@
       "packageName": "com.google.android.youtube",
       "appName": "YouTube",
       "hasBeta": true,
-      "productionVersionCode": 1561317024,
+      "productionVersionCode": 1561317016,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -11801,6 +11819,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.incrowdsports.football.leeds",
+      "appName": "Leeds United Official",
+      "hasBeta": true,
+      "productionVersionCode": 10008,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.indigomadina.basicone",
       "appName": "Basicone",
       "hasBeta": true,
@@ -12282,6 +12309,15 @@
       "appName": "Pie Controls Gestures",
       "hasBeta": true,
       "productionVersionCode": 137,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.iViNi.bmwhatLite",
+      "appName": "Carly — OBD2 car scanner",
+      "hasBeta": true,
+      "productionVersionCode": 50011,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -14654,6 +14690,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.metaflow.lumen",
+      "appName": "Lumen - Metabolic Coach",
+      "hasBeta": true,
+      "productionVersionCode": 3648,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.metalsoft.trackchecker_mobile",
       "appName": "TrackChecker Mobile",
       "hasBeta": true,
@@ -15270,6 +15315,15 @@
       "appName": "MINIMAA: Minimalist Launcher",
       "hasBeta": true,
       "productionVersionCode": 42,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.mipermit.android",
+      "appName": "MiPermit",
+      "hasBeta": true,
+      "productionVersionCode": 2240,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17754,6 +17808,15 @@
       "appName": "PDF Reader, Editor & Scanner",
       "hasBeta": true,
       "productionVersionCode": 163,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.pebblebee.pebblebeeplus",
+      "appName": "Pebblebee",
+      "hasBeta": true,
+      "productionVersionCode": 229,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -27649,6 +27712,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "fit.vitruve.vitruve",
+      "appName": "Speed4Lifts",
+      "hasBeta": true,
+      "productionVersionCode": 35,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "fitapp.fittofit",
       "appName": "FitToFit",
       "hasBeta": true,
@@ -30452,6 +30524,15 @@
       "appName": "Commander Genius",
       "hasBeta": true,
       "productionVersionCode": 340000,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "net.stefano.fitbrowser",
+      "appName": "Fit Companion",
+      "hasBeta": true,
+      "productionVersionCode": 4002017,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"

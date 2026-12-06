@@ -257,10 +257,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "sg.gov.psst",
-      "rejectedAt": 1793967019357
-    },
-    {
       "packageName": "co.pesastack.monee",
       "rejectedAt": 1794136805793
     },
@@ -1175,6 +1171,114 @@
     {
       "packageName": "com.xiaomi.hm.health",
       "rejectedAt": 1796477128871
+    },
+    {
+      "packageName": "com.pixel.widgets.pro",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.dotch",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.urbanpiper.meatigo",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.opera.mini.native",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "org.draken.usagi",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "bbc.iplayer.android",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "bbc.mobile.news.uk",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "bbc.mobile.weather",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.aktiia.android.production",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.andcharge",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.ants360.yicamera.international",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.app.tgtg",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.carlytics.apps",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.channel4.ondemand",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.driivz.liberty",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.google.android.wearable.app",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.healthshield.breezedev",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.mercer.mercermoney",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.theairbolt.airbolt",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.urbandroid.sleep",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.viatom.vihealth",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "org.freepoc.wearbatterymonitor",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "plantup.plantmate",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "se.volvo.vcc",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "uk.co.autotrader.androidconsumersearch",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "uk.co.bbc.android.sportdomestic",
+      "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "uk.co.ee.myee",
+      "rejectedAt": 1796564149996
     }
   ]
 }
