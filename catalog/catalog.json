@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1796564150001,
+  "generatedAt": 1796657426583,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -2445,7 +2445,7 @@
       "packageName": "com.adobe.reader",
       "appName": "Acrobat Reader: PDF Converter",
       "hasBeta": true,
-      "productionVersionCode": 1932251485,
+      "productionVersionCode": 1932452347,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -21308,7 +21308,7 @@
       "packageName": "com.spotify.music",
       "appName": "Spotify: Music and Podcasts",
       "hasBeta": true,
-      "productionVersionCode": 148916405,
+      "productionVersionCode": 149179431,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -28747,6 +28747,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "io.github.lordofpolls.shellwave",
+      "appName": "Shellwave: SSH Client & SFTP",
+      "hasBeta": true,
+      "productionVersionCode": 11100,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "io.github.lydavid.musicsearch",
       "appName": "MusicSearch",
       "hasBeta": true,
@@ -31845,7 +31854,7 @@
       "packageName": "org.telegram.messenger",
       "appName": "Telegram",
       "hasBeta": true,
-      "productionVersionCode": 74071,
+      "productionVersionCode": 74211,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"

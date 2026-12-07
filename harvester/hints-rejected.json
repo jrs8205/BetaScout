@@ -1279,6 +1279,14 @@
     {
       "packageName": "uk.co.ee.myee",
       "rejectedAt": 1796564149996
+    },
+    {
+      "packageName": "com.ptvag.android.adacgasprices",
+      "rejectedAt": 1796657426578
+    },
+    {
+      "packageName": "com.kaholikho.app",
+      "rejectedAt": 1796657426578
     }
   ]
 }

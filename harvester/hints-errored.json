@@ -1202,27 +1202,27 @@
     },
     {
       "packageName": "com.calibrex.calibrex2",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796564149997
+      "lastErrorAt": 1796657426579
     },
     {
       "packageName": "com.pebblebee.app.hive3",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796564149997
+      "lastErrorAt": 1796657426579
     },
     {
       "packageName": "com.sbla.watchchargenotification",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796564149997
+      "lastErrorAt": 1796657426579
     },
     {
       "packageName": "com.vmaxpro",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796564149997
+      "lastErrorAt": 1796657426579
     }
   ]
 }
