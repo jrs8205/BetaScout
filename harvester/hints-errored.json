@@ -248,9 +248,9 @@
     },
     {
       "packageName": "com.advasoft.touchretouch",
-      "attempts": 6,
+      "attempts": 7,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794136805794
+      "lastErrorAt": 1796744052395
     },
     {
       "packageName": "com.x.android.lite",
@@ -830,27 +830,27 @@
     },
     {
       "packageName": "com.clackey.keyboard",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794136805794
+      "lastErrorAt": 1796744052395
     },
     {
       "packageName": "com.catchingnow.share",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794136805794
+      "lastErrorAt": 1796744052395
     },
     {
       "packageName": "com.opera.cryptobrowser",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794136805794
+      "lastErrorAt": 1796744052395
     },
     {
       "packageName": "app.dankium.browser",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794136805794
+      "lastErrorAt": 1796744052395
     },
     {
       "packageName": "com.simpler.contacts",
@@ -1202,27 +1202,33 @@
     },
     {
       "packageName": "com.calibrex.calibrex2",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796657426579
+      "lastErrorAt": 1796744052395
     },
     {
       "packageName": "com.pebblebee.app.hive3",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796657426579
+      "lastErrorAt": 1796744052395
     },
     {
       "packageName": "com.sbla.watchchargenotification",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796657426579
+      "lastErrorAt": 1796744052395
     },
     {
       "packageName": "com.vmaxpro",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796657426579
+      "lastErrorAt": 1796744052395
+    },
+    {
+      "packageName": "com.aklova.duskstoneiconpack",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796744052395
     }
   ]
 }

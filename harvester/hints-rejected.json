@@ -102,11 +102,11 @@
     },
     {
       "packageName": "com.booking",
-      "rejectedAt": 1794136805793
+      "rejectedAt": 1796744052394
     },
     {
       "packageName": "com.einnovation.temu",
-      "rejectedAt": 1794136805793
+      "rejectedAt": 1796744052394
     },
     {
       "packageName": "com.coloros.backuprestore",
@@ -255,46 +255,6 @@
     {
       "packageName": "com.app99.driver",
       "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "co.pesastack.monee",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "com.duo.camisland",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "com.nova.toplegends.gp",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "com.anonlab.voidlauncher",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "com.mgmedia.androidApp",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "uk.latestdeals.blackfriday",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "com.bhanu.colorfromimage",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "com.nimbus.weather",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "eu.woshicado.circletoshare",
-      "rejectedAt": 1794136805793
-    },
-    {
-      "packageName": "com.cosstudios.siftly",
-      "rejectedAt": 1794136805793
     },
     {
       "packageName": "com.prabincode.vanish",
@@ -1287,6 +1247,66 @@
     {
       "packageName": "com.kaholikho.app",
       "rejectedAt": 1796657426578
+    },
+    {
+      "packageName": "com.todoist.comms",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.accuweather.android",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.shanga.walli",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.americanexpress.android.acctsvcs.in",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.bets.airindia.ui",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.c2info.wellnessforever",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.global.foodpanda.android",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.intellihealth.truemeds",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.microsoft.android.smsorganizer",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.miui.android.fashiongallery",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.mobond.mindicator",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.ril.resq",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "com.zerofasting.zero",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "org.cris.aikyam",
+      "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "org.digiyatra.org",
+      "rejectedAt": 1796744052394
     }
   ]
 }
