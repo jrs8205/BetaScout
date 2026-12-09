@@ -140,9 +140,9 @@
     },
     {
       "packageName": "com.ideashower.readitlater.pro",
-      "attempts": 6,
+      "attempts": 7,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793794363491
+      "lastErrorAt": 1796839129311
     },
     {
       "packageName": "com.microsoft.office.officelens",
@@ -854,21 +854,21 @@
     },
     {
       "packageName": "com.simpler.contacts",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794228992931
+      "lastErrorAt": 1796839129311
     },
     {
       "packageName": "com.simplysmartframe.app",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794228992931
+      "lastErrorAt": 1796839129311
     },
     {
       "packageName": "com.webstop.tops",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794228992931
+      "lastErrorAt": 1796839129311
     },
     {
       "packageName": "com.ghostery.android.ghostery",
@@ -1034,15 +1034,9 @@
     },
     {
       "packageName": "com.google.android.go.documentsui",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794228992931
-    },
-    {
-      "packageName": "dev.ruslanbabaiev.tome",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794228992931
+      "lastErrorAt": 1796839129311
     },
     {
       "packageName": "com.at.studio",
@@ -1226,9 +1220,21 @@
     },
     {
       "packageName": "com.aklova.duskstoneiconpack",
+      "attempts": 2,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796839129311
+    },
+    {
+      "packageName": "com.hengye.share",
       "attempts": 1,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796744052395
+      "lastErrorAt": 1796839129311
+    },
+    {
+      "packageName": "com.superartwork.keycaps",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796839129311
     }
   ]
 }

@@ -90,11 +90,11 @@
     },
     {
       "packageName": "com.coloros.gallery3d",
-      "rejectedAt": 1794228992930
+      "rejectedAt": 1796839129310
     },
     {
       "packageName": "com.coloros.phonemanager",
-      "rejectedAt": 1794228992930
+      "rejectedAt": 1796839129310
     },
     {
       "packageName": "app.zophop",
@@ -110,27 +110,15 @@
     },
     {
       "packageName": "com.coloros.backuprestore",
-      "rejectedAt": 1794228992930
+      "rejectedAt": 1796839129310
     },
     {
       "packageName": "com.mcdonalds.au.gma",
-      "rejectedAt": 1794228992930
-    },
-    {
-      "packageName": "com.gruden.redrooster",
-      "rejectedAt": 1794228992930
-    },
-    {
-      "packageName": "com.gyg.gomex",
-      "rejectedAt": 1794228992930
+      "rejectedAt": 1796839129310
     },
     {
       "packageName": "com.ted.android",
-      "rejectedAt": 1794228992930
-    },
-    {
-      "packageName": "com.tomra.digital.returnandearn",
-      "rejectedAt": 1794228992930
+      "rejectedAt": 1796839129310
     },
     {
       "packageName": "com.absa.iotfapp",
@@ -178,11 +166,7 @@
     },
     {
       "packageName": "com.cuvora.carinfo",
-      "rejectedAt": 1794228992930
-    },
-    {
-      "packageName": "br.com.serasaexperian.consumidor",
-      "rejectedAt": 1794228992930
+      "rejectedAt": 1796839129310
     },
     {
       "packageName": "com.br.smiles",
@@ -255,14 +239,6 @@
     {
       "packageName": "com.app99.driver",
       "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "com.prabincode.vanish",
-      "rejectedAt": 1794228992930
-    },
-    {
-      "packageName": "com.vmirchev.volumeinspector",
-      "rejectedAt": 1794228992930
     },
     {
       "packageName": "com.bhanu.datatrafficmonitor",
@@ -1307,6 +1283,70 @@
     {
       "packageName": "org.digiyatra.org",
       "rejectedAt": 1796744052394
+    },
+    {
+      "packageName": "dev.ruslanbabaiev.tome",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.cyberjoy.galaxydefense",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.teekamsuthar.mutifypro",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.vestigeshopping",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "air.com.aceviral.motox3m",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.elamapps.elamlevel",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.homeretailgroup.argos.android",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.moneyboxapp",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.odencat.zelle",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.ozipub.mydressmaker",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.wasteland.heart",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "cz.skodaauto.myskoda",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.miui.videoplayer",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.azefsw.audioconnect",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.medium.reader",
+      "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.sunbird.apps",
+      "rejectedAt": 1796839129310
     }
   ]
 }
