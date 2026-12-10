@@ -53,10 +53,6 @@
       "rejectedAt": 1796361427402
     },
     {
-      "packageName": "br.com.vivo.vivoeasy",
-      "rejectedAt": 1794314594678
-    },
-    {
       "packageName": "com.binance.dev",
       "rejectedAt": 1796270025602
     },
@@ -122,35 +118,35 @@
     },
     {
       "packageName": "com.absa.iotfapp",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "com.afrihost.adslbandwidthmonitor",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "com.d6.schools",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "com.evernote",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "com.joinpanda.panda",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "com.ztesoft.zlife",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "za.co.discovery.consumer.bankmed",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "za.co.wigroup.burgerking",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "eu.weblibre.gecko",
@@ -167,30 +163,6 @@
     {
       "packageName": "com.cuvora.carinfo",
       "rejectedAt": 1796839129310
-    },
-    {
-      "packageName": "com.br.smiles",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.cartaodetodoswalletapp",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.latam.pass",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.samsung.shop",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "net.natura.semprepresente",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "ws.hanzo.Vrrh",
-      "rejectedAt": 1794314594678
     },
     {
       "packageName": "chat.revolt",
@@ -234,147 +206,11 @@
     },
     {
       "packageName": "dev.alenajam.monsterdialer",
-      "rejectedAt": 1794314594678
+      "rejectedAt": 1796931981637
     },
     {
       "packageName": "com.app99.driver",
       "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "com.bhanu.datatrafficmonitor",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.pashapuma.hishoot3i",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.aitask.app",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.app.smytten",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.bharatekkhoj.askmyguru",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.bryancandi.android.updateassistant",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.clue.android",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.daamitt.walnut.app",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.dealshare",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.delhiveryConsigneeApp",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.disha.quickride",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.evamall.evacustomer",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.externally.clenchup",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.jar.app",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.jio.home",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.jio.jse",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.jpl.jiomart",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.licious",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.mobeedom.android.jdirectdial",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.nextbillion.groww",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.olacabs.customer",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.oneplus.opshelf",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.oplus.dialer",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.pdfeditor.reader.document.manager",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.snapwork.sbfc",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.thedermacoapp",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.urbanic",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.vivo.easyshare",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.xiaomi.midrop",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "com.zivame.consumer",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "in.dmart",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "in.gokiwi.kiwitpap",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "in.gov.umang.negd.g2c",
-      "rejectedAt": 1794314594678
-    },
-    {
-      "packageName": "in.swiggy.android",
-      "rejectedAt": 1794314594678
     },
     {
       "packageName": "app.ijp.mechanly",
@@ -1347,6 +1183,66 @@
     {
       "packageName": "com.sunbird.apps",
       "rejectedAt": 1796839129310
+    },
+    {
+      "packageName": "com.at.studio",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.dotwatt",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.osunalabs.notchy",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.overnotch.app",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "cc.skysparkle.sparkledns",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.cpg1.build.business.empire",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.etrade.mobilepro.activity",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.eventbrite.attendee",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.google.android.apps.chromecast.app",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.google.android.apps.youtube.unplugged",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.opentable",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.paybyphone",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.tmobile.tuesdays",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.ups.mobile.android",
+      "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.wallethub.mywallet",
+      "rejectedAt": 1796931981637
     }
   ]
 }

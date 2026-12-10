@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1796839129313,
+  "generatedAt": 1796931981640,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -3003,7 +3003,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 812710704,
+      "productionVersionCode": 812712504,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -3643,6 +3643,15 @@
       "appName": "DNA Launcher ‧ Home Screen",
       "hasBeta": true,
       "productionVersionCode": 1045,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.atlassian.android.confluence.core",
+      "appName": "Confluence Cloud",
+      "hasBeta": true,
+      "productionVersionCode": 5270026,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -4453,6 +4462,15 @@
       "appName": "BharatMatrimony: NRI Matrimony",
       "hasBeta": true,
       "productionVersionCode": 390,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.bhphoto",
+      "appName": "B&H Photo Video",
+      "hasBeta": true,
+      "productionVersionCode": 7060,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -6141,6 +6159,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.concept2.ergdata",
+      "appName": "ErgData",
+      "hasBeta": true,
+      "productionVersionCode": 2170301,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.conceptworks.spontacts",
       "appName": "Spontacts: Aktivitäten & Leute",
       "hasBeta": true,
@@ -7386,7 +7413,7 @@
       "packageName": "com.dropbox.android",
       "appName": "Dropbox: Secure Cloud Storage",
       "hasBeta": true,
-      "productionVersionCode": 50120200,
+      "productionVersionCode": 50220200,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -8404,6 +8431,15 @@
       "appName": "8 Ball Clash - Pool Billiards",
       "hasBeta": true,
       "productionVersionCode": 72,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.fca.myconnect.dodge.nafta",
+      "appName": "DODGE",
+      "hasBeta": true,
+      "productionVersionCode": 1238,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -10400,7 +10436,7 @@
       "packageName": "com.google.android.youtube",
       "appName": "YouTube",
       "hasBeta": true,
-      "productionVersionCode": 1561317016,
+      "productionVersionCode": 1561319606,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -18284,7 +18320,7 @@
       "packageName": "com.pinterest",
       "appName": "Pinterest",
       "hasBeta": true,
-      "productionVersionCode": 14468010,
+      "productionVersionCode": 14478010,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -19454,7 +19490,7 @@
       "packageName": "com.reddit.frontpage",
       "appName": "Reddit",
       "hasBeta": true,
-      "productionVersionCode": 2648040,
+      "productionVersionCode": 2649050,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -20148,6 +20184,15 @@
       "appName": "SafeInCloud 1",
       "hasBeta": true,
       "productionVersionCode": 270000300,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.safetyinsurance.safetymobile",
+      "appName": "Safety Mobile",
+      "hasBeta": true,
+      "productionVersionCode": 9900000,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -21710,6 +21755,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.stgl.global",
+      "appName": "War and Magic: Kingdom Reborn",
+      "hasBeta": true,
+      "productionVersionCode": 531,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.stickermaker.creator.emojimix",
       "appName": "Sticker Maker: Custom Stickers",
       "hasBeta": true,
@@ -23117,7 +23171,7 @@
       "packageName": "com.todoist",
       "appName": "Todoist: To Do List & Calendar",
       "hasBeta": true,
-      "productionVersionCode": 12356,
+      "productionVersionCode": 12358,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"

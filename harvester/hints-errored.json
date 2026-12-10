@@ -872,9 +872,9 @@
     },
     {
       "packageName": "com.ghostery.android.ghostery",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794314594680
+      "lastErrorAt": 1796931981638
     },
     {
       "packageName": "app.cordaya.android",
@@ -1039,40 +1039,10 @@
       "lastErrorAt": 1796839129311
     },
     {
-      "packageName": "com.at.studio",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794314594680
-    },
-    {
-      "packageName": "com.dotwatt",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794314594680
-    },
-    {
-      "packageName": "com.osunalabs.notchy",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794314594680
-    },
-    {
-      "packageName": "com.overnotch.app",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794314594680
-    },
-    {
       "packageName": "life.andre.message487",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794314594680
-    },
-    {
-      "packageName": "cc.skysparkle.sparkledns",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794314594680
+      "lastErrorAt": 1796931981638
     },
     {
       "packageName": "com.solosignalstudio.ambience",
@@ -1220,21 +1190,27 @@
     },
     {
       "packageName": "com.aklova.duskstoneiconpack",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796839129311
+      "lastErrorAt": 1796931981638
     },
     {
       "packageName": "com.hengye.share",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796839129311
+      "lastErrorAt": 1796931981638
     },
     {
       "packageName": "com.superartwork.keycaps",
+      "attempts": 2,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1796931981638
+    },
+    {
+      "packageName": "lyu.fit",
       "attempts": 1,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796839129311
+      "lastErrorAt": 1796931981638
     }
   ]
 }
