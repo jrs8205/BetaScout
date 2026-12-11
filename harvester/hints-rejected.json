@@ -213,86 +213,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "app.ijp.mechanly",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "cn.danatech.xingseus",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.athermobileapp",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.aum.nammametro",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.digilocker.android",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.excellonsoft.bajajconnect",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.heimdallgames.idlerpg",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.hnhs.endlesssea.gp",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.mygalaxy",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.netmarble.raven2",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.onemt.and.kc.sea",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.photoroom.app",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.runawayplay.dragons",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.runawayplay.fishgame",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.samsung.android.tvplus",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.shadowfax.courier",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.thesouledstore",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.kiwifun.game.android.pop.busters",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "com.rovio.baba",
-      "rejectedAt": 1794398125194
-    },
-    {
-      "packageName": "in.startv.hotstar",
-      "rejectedAt": 1794398125194
-    },
-    {
       "packageName": "com.lightweb",
       "rejectedAt": 1794487695302
     },
@@ -1243,6 +1163,118 @@
     {
       "packageName": "com.wallethub.mywallet",
       "rejectedAt": 1796931981637
+    },
+    {
+      "packageName": "com.solosignalstudio.ambience",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "br.com.serasaexperian.consumidor",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "br.com.vivo.vivoeasy",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.br.smiles",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.cartaodetodoswalletapp",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.latam.pass",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.samsung.shop",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "net.natura.semprepresente",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "ws.hanzo.Vrrh",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.chagee.application",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.shopee.my",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.tencent.qqlivei18n",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.youku.international.phone",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.zte.smarthome.abroad",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.ovelin.guitartuna",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.bybit.app",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.kinoshitaproductions.booru_nav",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "dev.dunno.emula",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "onlymash.flexbooru.play",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "pl.dronline.nettools",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.gruden.redrooster",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.gyg.gomex",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.tomra.digital.returnandearn",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "be.bpost.mybpost",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "be.vrt.mobile.android.deredactie",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.geoguessr.app",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.roidmi.smartlife",
+      "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.xiaomi.midrop",
+      "rejectedAt": 1797022715033
     }
   ]
 }

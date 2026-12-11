@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1796931981640,
+  "generatedAt": 1797022715037,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -1299,6 +1299,33 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "be.belfius.directmobile.android",
+      "appName": "Belfius Mobile",
+      "hasBeta": true,
+      "productionVersionCode": 263231606,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "be.belgacom.hello",
+      "appName": "Proximus",
+      "hasBeta": true,
+      "productionVersionCode": 437960,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "be.bmid.itsme",
+      "appName": "itsme",
+      "hasBeta": true,
+      "productionVersionCode": 1796052242,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "be.casperverswijvelt.unifiedinternetqs",
       "appName": "Better Internet Tiles",
       "hasBeta": true,
@@ -1308,10 +1335,28 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "be.colruyt.xtra",
+      "appName": "Xtra",
+      "hasBeta": true,
+      "productionVersionCode": 1030030007,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "be.robinj.distrohopper",
       "appName": "DistroHopper • Linux desktop",
       "hasBeta": true,
       "productionVersionCode": 114,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "be.vrt.vrtnu",
+      "appName": "VRT MAX",
+      "hasBeta": true,
+      "productionVersionCode": 20232,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -3003,7 +3048,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 812712504,
+      "productionVersionCode": 812710704,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -6393,6 +6438,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.crosspointreader.sync",
+      "appName": "CrossPoint",
+      "hasBeta": true,
+      "productionVersionCode": 1027,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.cryart.sabbathschool",
       "appName": "Sabbath School & PM",
       "hasBeta": true,
@@ -7035,7 +7089,7 @@
       "packageName": "com.discord",
       "appName": "Discord - Talk, Play, Hang Out",
       "hasBeta": true,
-      "productionVersionCode": 357013,
+      "productionVersionCode": 357017,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -8214,7 +8268,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348023597,
+      "productionVersionCode": 348023523,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -12119,7 +12173,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386421837,
+      "productionVersionCode": 386421787,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -13964,7 +14018,7 @@
       "packageName": "com.linkedin.android",
       "appName": "LinkedIn: Community & Network",
       "hasBeta": true,
-      "productionVersionCode": 219001,
+      "productionVersionCode": 219100,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -15260,7 +15314,7 @@
       "packageName": "com.microsoft.skydrive",
       "appName": "Microsoft OneDrive",
       "hasBeta": true,
-      "productionVersionCode": 2027720112,
+      "productionVersionCode": 2027722612,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -18654,6 +18708,15 @@
       "appName": "Polarsteps",
       "hasBeta": true,
       "productionVersionCode": 2000010306,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.pollenrobotics.reachymini",
+      "appName": "ReachyMini",
+      "hasBeta": true,
+      "productionVersionCode": 12003,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -22871,6 +22934,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.themobilecompany.delijn",
+      "appName": "De Lijn",
+      "hasBeta": true,
+      "productionVersionCode": 1792569081,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.theone.mazecube",
       "appName": "Maze Cube: Arrow Escape",
       "hasBeta": true,
@@ -23171,7 +23243,7 @@
       "packageName": "com.todoist",
       "appName": "Todoist: To Do List & Calendar",
       "hasBeta": true,
-      "productionVersionCode": 12358,
+      "productionVersionCode": 12360,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -23899,7 +23971,7 @@
       "packageName": "com.twitter.android",
       "appName": "X",
       "hasBeta": true,
-      "productionVersionCode": 312500001,
+      "productionVersionCode": 312510001,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -25294,7 +25366,7 @@
       "packageName": "com.whatsapp",
       "appName": "WhatsApp",
       "hasBeta": true,
-      "productionVersionCode": 264807411,
+      "productionVersionCode": 264807811,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
