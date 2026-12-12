@@ -213,22 +213,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "com.lightweb",
-      "rejectedAt": 1794487695302
-    },
-    {
-      "packageName": "com.dewmobile.kuaiya.play",
-      "rejectedAt": 1794487695302
-    },
-    {
-      "packageName": "com.nexstreaming.app.kinemasterfree",
-      "rejectedAt": 1794487695302
-    },
-    {
-      "packageName": "com.samsung.android.goodlock",
-      "rejectedAt": 1794487695302
-    },
-    {
       "packageName": "com.lightsourcelabs.drift",
       "rejectedAt": 1794572233268
     },
@@ -1275,6 +1259,34 @@
     {
       "packageName": "com.xiaomi.midrop",
       "rejectedAt": 1797022715033
+    },
+    {
+      "packageName": "com.deltaechothree.wayward",
+      "rejectedAt": 1797104644814
+    },
+    {
+      "packageName": "com.digilocker.android",
+      "rejectedAt": 1797104644814
+    },
+    {
+      "packageName": "com.olacabs.customer",
+      "rejectedAt": 1797104644814
+    },
+    {
+      "packageName": "in.startv.hotstar",
+      "rejectedAt": 1797104644814
+    },
+    {
+      "packageName": "in.swiggy.android",
+      "rejectedAt": 1797104644814
+    },
+    {
+      "packageName": "uz.unnarsx.cherrygram",
+      "rejectedAt": 1797104644814
+    },
+    {
+      "packageName": "com.sec.android.app.shealth",
+      "rejectedAt": 1797104644814
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1797022715037,
+  "generatedAt": 1797104644819,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -3048,7 +3048,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 812710704,
+      "productionVersionCode": 812712504,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -8250,7 +8250,7 @@
       "packageName": "com.facebook.katana",
       "appName": "Facebook",
       "hasBeta": true,
-      "productionVersionCode": 707827228,
+      "productionVersionCode": 708024990,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -12173,7 +12173,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386421787,
+      "productionVersionCode": 386421837,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"

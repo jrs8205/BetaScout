@@ -704,9 +704,9 @@
     },
     {
       "packageName": "br.gov.caixa.loterias.apostas",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794487695303
+      "lastErrorAt": 1797104644815
     },
     {
       "packageName": "com.norton.genieapp",
@@ -878,15 +878,15 @@
     },
     {
       "packageName": "app.cordaya.android",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794487695303
+      "lastErrorAt": 1797104644815
     },
     {
       "packageName": "com.top.notch",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794487695303
+      "lastErrorAt": 1797104644815
     },
     {
       "packageName": "com.codebrewgames.pocketcity",
@@ -1045,16 +1045,10 @@
       "lastErrorAt": 1796931981638
     },
     {
-      "packageName": "com.deltaechothree.wayward",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794487695303
-    },
-    {
       "packageName": "in.gov.uidai.mAadhaarPlus",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794487695303
+      "lastErrorAt": 1797104644815
     },
     {
       "packageName": "com.higame.par.my.perfect.hospital",
@@ -1202,9 +1196,21 @@
     },
     {
       "packageName": "lyu.fit",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797022715034
+      "lastErrorAt": 1797104644815
+    },
+    {
+      "packageName": "app.localfrontier.android",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1797104644815
+    },
+    {
+      "packageName": "com.lohe.app",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1797104644815
     }
   ]
 }
