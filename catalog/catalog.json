@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1797104644819,
+  "generatedAt": 1797189026244,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -907,6 +907,15 @@
       "appName": "Getcontact",
       "hasBeta": true,
       "productionVersionCode": 16468,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "app.submersion",
+      "appName": "Submersion Dive Log",
+      "hasBeta": true,
+      "productionVersionCode": 10056,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -2064,6 +2073,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "co.happybits.marcopolo",
+      "appName": "Marco Polo - Video Messenger",
+      "hasBeta": true,
+      "productionVersionCode": 2001088,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "co.hinge.app",
       "appName": "Hinge Dating App: Match & Date",
       "hasBeta": true,
@@ -3048,7 +3066,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 812712504,
+      "productionVersionCode": 812710704,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -4570,6 +4588,15 @@
       "appName": "BimmerLight for BMW, MINI & RR",
       "hasBeta": true,
       "productionVersionCode": 32,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.birdnee.release",
+      "appName": "Birdnee",
+      "hasBeta": true,
+      "productionVersionCode": 70,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -6645,6 +6672,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.danlev.dododex",
+      "appName": "Dododex: ARK Survival Ascended",
+      "hasBeta": true,
+      "productionVersionCode": 119,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.dapascript.mever",
       "appName": "MEVER - Downloader & Saver",
       "hasBeta": true,
@@ -8004,6 +8040,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.everaccountable.android",
+      "appName": "Ever Accountable - Quit Porn",
+      "hasBeta": true,
+      "productionVersionCode": 641,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.evo.inware",
       "appName": "Inware",
       "hasBeta": true,
@@ -8250,7 +8295,7 @@
       "packageName": "com.facebook.katana",
       "appName": "Facebook",
       "hasBeta": true,
-      "productionVersionCode": 708024990,
+      "productionVersionCode": 708024874,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -8268,7 +8313,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348023523,
+      "productionVersionCode": 348023597,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -8521,6 +8566,15 @@
       "appName": "EKG Updater",
       "hasBeta": true,
       "productionVersionCode": 12,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.fender.tuner",
+      "appName": "Fender Guitar Tuner",
+      "hasBeta": true,
+      "productionVersionCode": 8892,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -8908,6 +8962,15 @@
       "appName": "Fluid Magic: 4D Live Wallpaper",
       "hasBeta": true,
       "productionVersionCode": 58,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.fluxer",
+      "appName": "Fluxer",
+      "hasBeta": true,
+      "productionVersionCode": 3124,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -9736,6 +9799,15 @@
       "appName": "Mentorist: Learn, Act Achieve",
       "hasBeta": true,
       "productionVersionCode": 329,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.getsubwave.app",
+      "appName": "SUB/WAVE: Internet Radio",
+      "hasBeta": true,
+      "productionVersionCode": 23,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -12381,6 +12453,24 @@
       "appName": "Neptune - Hub Browser",
       "hasBeta": true,
       "productionVersionCode": 52,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.ironhidegames.android.kingdomrush4",
+      "appName": "Kingdom Rush Vengeance TD Game",
+      "hasBeta": true,
+      "productionVersionCode": 160906,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.ironhidegames.android.kingdomrushfrontiers",
+      "appName": "Kingdom Rush Frontiers TD",
+      "hasBeta": true,
+      "productionVersionCode": 1920006418,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -16364,6 +16454,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.mytowntonight.aviationweather",
+      "appName": "Avia Weather - METAR & TAF",
+      "hasBeta": true,
+      "productionVersionCode": 187,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.myvodafone.app",
       "appName": "Telecel Play (Ghana)",
       "hasBeta": true,
@@ -16404,6 +16503,15 @@
       "appName": "AOD Editor - Add Images & Text",
       "hasBeta": true,
       "productionVersionCode": 17,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.naturallybeing.fireready",
+      "appName": "VicEmergency",
+      "hasBeta": true,
+      "productionVersionCode": 604104,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17367,6 +17475,15 @@
       "appName": "Pomodoro",
       "hasBeta": true,
       "productionVersionCode": 164,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.one4studio.slimpix",
+      "appName": "SlimPix - Compress & Cleanup",
+      "hasBeta": true,
+      "productionVersionCode": 11,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -20576,6 +20693,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.searcho.minimal.search.launcher",
+      "appName": "Searcho - Search Launcher",
+      "hasBeta": true,
+      "productionVersionCode": 11,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.seattleapplab.jerseymikes",
       "appName": "Jersey Mike's",
       "hasBeta": true,
@@ -21371,7 +21497,7 @@
       "packageName": "com.snapchat.android",
       "appName": "Snapchat",
       "hasBeta": true,
-      "productionVersionCode": 334222,
+      "productionVersionCode": 334322,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -22290,6 +22416,15 @@
       "appName": "DS finder",
       "hasBeta": true,
       "productionVersionCode": 484,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.synology.dsnote",
+      "appName": "DS note",
+      "hasBeta": true,
+      "productionVersionCode": 346,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -26749,6 +26884,24 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "de.ard.audiothek",
+      "appName": "ARD Sounds: Podcast & Radio",
+      "hasBeta": true,
+      "productionVersionCode": 45146,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "de.astubenbord.paperless_mobile",
+      "appName": "Paperless Mobile",
+      "hasBeta": true,
+      "productionVersionCode": 710,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "de.blau.android",
       "appName": "Vespucci - an OSM Editor",
       "hasBeta": true,
@@ -27149,6 +27302,15 @@
       "appName": "Nearby Sharing",
       "hasBeta": true,
       "productionVersionCode": 41,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "de.solvis.solvisportal",
+      "appName": "Solvis Portal",
+      "hasBeta": true,
+      "productionVersionCode": 2514875,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -30970,6 +31132,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "net.vonforst.evmap",
+      "appName": "EVMap - EV chargers",
+      "hasBeta": true,
+      "productionVersionCode": 282,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "net.wigle.wigleandroid",
       "appName": "WiGLE WiFi Wardriving",
       "hasBeta": true,
@@ -33300,6 +33471,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "se.dagsappar.beer",
+      "appName": "Beer With Me",
+      "hasBeta": true,
+      "productionVersionCode": 290000278,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "se.erikfahlen.obscontroller",
       "appName": "OBS Controller",
       "hasBeta": true,
@@ -33556,6 +33736,15 @@
       "appName": "Solitaire - Classic Card Games",
       "hasBeta": true,
       "productionVersionCode": 26080645,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "solutions.saubeo.rdioScanner",
+      "appName": "Rdio Scanner",
+      "hasBeta": true,
+      "productionVersionCode": 231,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -33910,6 +34099,15 @@
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
+    },
+    {
+      "packageName": "tz.co.uttamis",
+      "appName": "UTT AMIS",
+      "hasBeta": true,
+      "productionVersionCode": 31,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
     },
     {
       "packageName": "tz.go.ictc.jamiipocket",

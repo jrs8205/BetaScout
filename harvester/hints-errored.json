@@ -1052,9 +1052,9 @@
     },
     {
       "packageName": "com.higame.par.my.perfect.hospital",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794572233269
+      "lastErrorAt": 1797189026242
     },
     {
       "packageName": "au.com.impactapps.wollongong.wasteinfo",
@@ -1202,15 +1202,15 @@
     },
     {
       "packageName": "app.localfrontier.android",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797104644815
+      "lastErrorAt": 1797189026242
     },
     {
       "packageName": "com.lohe.app",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797104644815
+      "lastErrorAt": 1797189026242
     }
   ]
 }

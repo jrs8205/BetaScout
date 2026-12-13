@@ -213,14 +213,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "com.lightsourcelabs.drift",
-      "rejectedAt": 1794572233268
-    },
-    {
-      "packageName": "com.syntheone.alertinbox",
-      "rejectedAt": 1794572233268
-    },
-    {
       "packageName": "com.akshayysk.pixelbattery",
       "rejectedAt": 1794655966625
     },
@@ -1287,6 +1279,70 @@
     {
       "packageName": "com.sec.android.app.shealth",
       "rejectedAt": 1797104644814
+    },
+    {
+      "packageName": "com.bumbayaya.uwacam",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.divinglog.divelog",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "me.fup.joyapp",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.amoledwatchfaces.ultra",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.cyberlink.youperfect",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.dolby.dolby234",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.hitrolab.audio_video_noise_reducer.noise.remover",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.imageresizer.imagecompressor",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.pieyel.scrabble",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "org.freepoc.wearinstaller2",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.officedepot.mobile.ui",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.codeway.pixelup",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.dennys.mobile",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.heritageunits.app",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.mill.android",
+      "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.wawa.android.appv2",
+      "rejectedAt": 1797189026240
     }
   ]
 }
