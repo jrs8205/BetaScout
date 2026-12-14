@@ -213,22 +213,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "com.akshayysk.pixelbattery",
-      "rejectedAt": 1794655966625
-    },
-    {
-      "packageName": "com.ayman.keyboard",
-      "rejectedAt": 1794655966625
-    },
-    {
-      "packageName": "com.ayman.launcher",
-      "rejectedAt": 1794655966625
-    },
-    {
-      "packageName": "com.kaadan.Netumi",
-      "rejectedAt": 1794655966625
-    },
-    {
       "packageName": "com.cat.sudoku.puzzle.brain.logic.meawdoku",
       "rejectedAt": 1794743996216
     },
@@ -1343,6 +1327,30 @@
     {
       "packageName": "com.wawa.android.appv2",
       "rejectedAt": 1797189026240
+    },
+    {
+      "packageName": "com.asteroid365.asteroid365",
+      "rejectedAt": 1797281959323
+    },
+    {
+      "packageName": "dev.lknninex.chic",
+      "rejectedAt": 1797281959323
+    },
+    {
+      "packageName": "com.sticknovagames.infinitylegends",
+      "rejectedAt": 1797281959323
+    },
+    {
+      "packageName": "gg.livepix.app",
+      "rejectedAt": 1797281959323
+    },
+    {
+      "packageName": "com.yoyowallet.coffeeone",
+      "rejectedAt": 1797281959323
+    },
+    {
+      "packageName": "com.dream11.fantasy.cricket.football.kabaddi",
+      "rejectedAt": 1797281959323
     }
   ]
 }

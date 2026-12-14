@@ -890,15 +890,15 @@
     },
     {
       "packageName": "com.codebrewgames.pocketcity",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794655966627
+      "lastErrorAt": 1797281959324
     },
     {
       "packageName": "com.sonymobile.sketch",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1794655966627
+      "lastErrorAt": 1797281959324
     },
     {
       "packageName": "com.andrewshu.android.reddit",
@@ -1202,15 +1202,15 @@
     },
     {
       "packageName": "app.localfrontier.android",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797189026242
+      "lastErrorAt": 1797281959324
     },
     {
       "packageName": "com.lohe.app",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797189026242
+      "lastErrorAt": 1797281959324
     }
   ]
 }
