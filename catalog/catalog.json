@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1797380815021,
+  "generatedAt": 1797434846795,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -2307,6 +2307,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.abi.cozy.sort",
+      "appName": "Cozy Sort: Tidy Room",
+      "hasBeta": true,
+      "productionVersionCode": 15,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.abisoft.loadsheddingnotifier",
       "appName": "Load Shedding Notifier",
       "hasBeta": true,
@@ -3066,7 +3075,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 815405804,
+      "productionVersionCode": 815408104,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -7611,7 +7620,7 @@
       "packageName": "com.duolingo",
       "appName": "Duolingo: Learn Languages",
       "hasBeta": true,
-      "productionVersionCode": 2514,
+      "productionVersionCode": 2520,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10562,7 +10571,7 @@
       "packageName": "com.google.android.youtube",
       "appName": "YouTube",
       "hasBeta": true,
-      "productionVersionCode": 1561319606,
+      "productionVersionCode": 1561322576,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -11450,6 +11459,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.hostelworld.app",
+      "appName": "Hostelworld: Hostel Travel App",
+      "hasBeta": true,
+      "productionVersionCode": 670911401,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.hotelengine.app",
       "appName": "Engine Corporate Travel",
       "hasBeta": true,
@@ -12245,7 +12263,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386513445,
+      "productionVersionCode": 386513489,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -12399,6 +12417,15 @@
       "appName": "Cigar Scanner",
       "hasBeta": true,
       "productionVersionCode": 410105,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.iphonedroid.marca",
+      "appName": "MARCA - Sports Newspaper",
+      "hasBeta": true,
+      "productionVersionCode": 60103,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15968,6 +15995,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.MojoFilterMediaLLC.RPGSoundSystem",
+      "appName": "Pocket Bard",
+      "hasBeta": true,
+      "productionVersionCode": 245,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.molina.mobile.myhealthinhand",
       "appName": "My Molina",
       "hasBeta": true,
@@ -17066,6 +17102,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.nooie.home",
+      "appName": "Nooie",
+      "hasBeta": true,
+      "productionVersionCode": 904,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.nordskog.LesserAudioSwitch",
       "appName": "Lesser AudioSwitch",
       "hasBeta": true,
@@ -17340,6 +17385,15 @@
       "appName": "Wordy Birdie",
       "hasBeta": true,
       "productionVersionCode": 32,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.obreey.reader",
+      "appName": "PocketBook reader - EPUB, PDF",
+      "hasBeta": true,
+      "productionVersionCode": 56600300,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -18060,6 +18114,15 @@
       "appName": "Patreon",
       "hasBeta": true,
       "productionVersionCode": 231017,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.pau.liqlauncher",
+      "appName": "True Liquid Glass Launcher",
+      "hasBeta": true,
+      "productionVersionCode": 29,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -21506,7 +21569,7 @@
       "packageName": "com.snapchat.android",
       "appName": "Snapchat",
       "hasBeta": true,
-      "productionVersionCode": 334322,
+      "productionVersionCode": 335872,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -24638,6 +24701,15 @@
       "appName": "Thor App Manager",
       "hasBeta": true,
       "productionVersionCode": 1930,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.valueme",
+      "appName": "ValueMe",
+      "hasBeta": true,
+      "productionVersionCode": 100076,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -27964,6 +28036,24 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "es.cecotec.forceclima",
+      "appName": "Cecotec",
+      "hasBeta": true,
+      "productionVersionCode": 33,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "es.enaire.androiddrones",
+      "appName": "ENAIRE Drones",
+      "hasBeta": true,
+      "productionVersionCode": 3220,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "es.vodafone.mobile.mivodafone",
       "appName": "Mi Vodafone",
       "hasBeta": true,
@@ -28607,6 +28697,15 @@
       "appName": "PHapp AZ",
       "hasBeta": true,
       "productionVersionCode": 301009,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "gov.es.segsocial.lanzadera",
+      "appName": "Seg-Social Seg. Social Móvil",
+      "hasBeta": true,
+      "productionVersionCode": 107,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -30047,6 +30146,15 @@
       "appName": "m.Ticket",
       "hasBeta": true,
       "productionVersionCode": 10162006,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "ltd.love8.couples.relationship",
+      "appName": "Love8 - App for Couples",
+      "hasBeta": true,
+      "productionVersionCode": 246,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"

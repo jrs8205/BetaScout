@@ -1211,6 +1211,12 @@
       "attempts": 3,
       "lastError": "AppNotFound: null",
       "lastErrorAt": 1797281959324
+    },
+    {
+      "packageName": "com.marcanditasl.bnext",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1797434846793
     }
   ]
 }

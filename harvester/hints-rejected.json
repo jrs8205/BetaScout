@@ -213,14 +213,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "com.voidware.voidcaller",
-      "rejectedAt": 1794833373114
-    },
-    {
-      "packageName": "com.plussa.mobileplussacard",
-      "rejectedAt": 1794833373114
-    },
-    {
       "packageName": "com.jinultimate.klikey",
       "rejectedAt": 1794922255080
     },
@@ -1331,6 +1323,70 @@
     {
       "packageName": "com.dream11.fantasy.cricket.football.kabaddi",
       "rejectedAt": 1797281959323
+    },
+    {
+      "packageName": "com.sh.ring.puzzle.rotate.cube.game",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.sh.slide.shapes.ring.rotate.puzzle.game",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.mad1.the.relaxing.game",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "mx.shosvb.whatcompany",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.civitatis.civitatis",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.dgt.midgt",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.goeuro.rosie",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.jd.jdsports",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.kabi.app",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.pocketwidget.veinte_minutos",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.tripadvisor.tripadvisor",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.wallapop",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "com.wood.block.sudoku.puzzle.bm",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "es.plus.yomvi",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "io.voodoo.holeio",
+      "rejectedAt": 1797434846793
+    },
+    {
+      "packageName": "top.tags.copy.and.paste",
+      "rejectedAt": 1797434846793
     }
   ]
 }
