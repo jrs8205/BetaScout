@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1797434846795,
+  "generatedAt": 1797505220836,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -1528,6 +1528,15 @@
       "appName": "Banco will: Cartão de crédito",
       "hasBeta": true,
       "productionVersionCode": 82940316,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "br.com.mrrocco.bibliaia",
+      "appName": "Bible AI: Study & Devotional",
+      "hasBeta": true,
+      "productionVersionCode": 212,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -3075,7 +3084,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 815408104,
+      "productionVersionCode": 815405804,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -3904,6 +3913,15 @@
       "appName": "Hero of Aethric Turn Based RPG",
       "hasBeta": true,
       "productionVersionCode": 30026004,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.avangrid.rgecustomer",
+      "appName": "RG&E",
+      "hasBeta": true,
+      "productionVersionCode": 26100516,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -12263,7 +12281,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386513489,
+      "productionVersionCode": 386421837,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -19742,7 +19760,7 @@
       "packageName": "com.reddit.frontpage",
       "appName": "Reddit",
       "hasBeta": true,
-      "productionVersionCode": 2649050,
+      "productionVersionCode": 2650080,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -21989,6 +22007,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.stencil.create.show.stencilcreate",
+      "appName": "Mondo Now",
+      "hasBeta": true,
+      "productionVersionCode": 2,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.stepsappgmbh.stepsapp",
       "appName": "StepsApp – Step Counter",
       "hasBeta": true,
@@ -23450,7 +23477,7 @@
       "packageName": "com.todoist",
       "appName": "Todoist: To Do List & Calendar",
       "hasBeta": true,
-      "productionVersionCode": 12364,
+      "productionVersionCode": 12366,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -25591,7 +25618,7 @@
       "packageName": "com.whatsapp",
       "appName": "WhatsApp",
       "hasBeta": true,
-      "productionVersionCode": 264807811,
+      "productionVersionCode": 264908000,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"

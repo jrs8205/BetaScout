@@ -170,9 +170,9 @@
     },
     {
       "packageName": "com.ss.android.ugc.trill",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1791285594120
+      "lastErrorAt": 1797505220833
     },
     {
       "packageName": "com.microsoft.lists.public",
@@ -1214,9 +1214,9 @@
     },
     {
       "packageName": "com.marcanditasl.bnext",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797434846793
+      "lastErrorAt": 1797505220833
     }
   ]
 }
