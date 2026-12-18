@@ -213,90 +213,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "com.jinultimate.klikey",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "app.whisperian.client",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "au.com.bitbot.phonetowers",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "au.com.danmurphys",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "com.c71.battery",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "com.google.android.aicore",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "dev.zwander.cellreader",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "com.udrama.ruiqilin",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "com.yum.kfc",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "gomechanic.retail",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "in.gov.uidai.facerd",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "in.medibuddy",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "in.redbus.android",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "live.traverseai.raheeai",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "me.timschneeberger.rootlessjamesdsp",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "br.com.iwof",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "bitpit.launcher",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "com.nlsn.psc",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "flar2.devcheck",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "org.wikipedia",
-      "rejectedAt": 1794922255080
-    },
-    {
-      "packageName": "com.vlv.aravali.reels",
-      "rejectedAt": 1794922255080
-    },
-    {
       "packageName": "air.RTE.OSMF.Minimal",
       "rejectedAt": 1795007263635
     },
@@ -1403,6 +1319,22 @@
     {
       "packageName": "za.co.wigroup.vidacafe",
       "rejectedAt": 1797505220832
+    },
+    {
+      "packageName": "com.actionkey.quantumloop",
+      "rejectedAt": 1797590245390
+    },
+    {
+      "packageName": "com.Fateless.Godforge",
+      "rejectedAt": 1797590245390
+    },
+    {
+      "packageName": "com.silentlexx.ffmpeggui",
+      "rejectedAt": 1797590245390
+    },
+    {
+      "packageName": "uk.co.britishgas.bgmobilenep",
+      "rejectedAt": 1797590245390
     }
   ]
 }
