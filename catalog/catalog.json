@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1797590245393,
+  "generatedAt": 1797674780666,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -1632,6 +1632,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "ca.gc.cbsa.coronavirus",
+      "appName": "ArriveCAN",
+      "hasBeta": true,
+      "productionVersionCode": 1792675353,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "ca.marcusds.FifteenMinuteWorkout",
       "appName": "15 Minute Workout",
       "hasBeta": true,
@@ -3084,7 +3093,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 815410904,
+      "productionVersionCode": 815410704,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -3697,6 +3706,15 @@
       "appName": "AstroSure: 24x7 AI Astrology",
       "hasBeta": true,
       "productionVersionCode": 185,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.asurion.solutohome.verizon",
+      "appName": "Tech Coach",
+      "hasBeta": true,
+      "productionVersionCode": 305017113,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -6636,6 +6654,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.cz.czeye",
+      "appName": "Tris Home",
+      "hasBeta": true,
+      "productionVersionCode": 10710,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.d4rk.cleaner",
       "appName": "Smart Cleaner for Android",
       "hasBeta": true,
@@ -7161,7 +7188,7 @@
       "packageName": "com.discord",
       "appName": "Discord - Talk, Play, Hang Out",
       "hasBeta": true,
-      "productionVersionCode": 358015,
+      "productionVersionCode": 359020,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -8331,7 +8358,7 @@
       "packageName": "com.facebook.katana",
       "appName": "Facebook",
       "hasBeta": true,
-      "productionVersionCode": 708024990,
+      "productionVersionCode": 708120004,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -8349,7 +8376,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348023597,
+      "productionVersionCode": 348119574,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -12290,7 +12317,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386514763,
+      "productionVersionCode": 386514750,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -13209,6 +13236,15 @@
       "appName": "Monster Job Search",
       "hasBeta": true,
       "productionVersionCode": 227,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.joinsuperset.studentapp",
+      "appName": "Superset",
+      "hasBeta": true,
+      "productionVersionCode": 136,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15467,7 +15503,7 @@
       "packageName": "com.microsoft.skydrive",
       "appName": "Microsoft OneDrive",
       "hasBeta": true,
-      "productionVersionCode": 2027722612,
+      "productionVersionCode": 2027742712,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -18599,7 +18635,7 @@
       "packageName": "com.pinterest",
       "appName": "Pinterest",
       "hasBeta": true,
-      "productionVersionCode": 14478010,
+      "productionVersionCode": 14478020,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -20891,6 +20927,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.seekingalpha.webwrapper",
+      "appName": "Seeking Alpha: News & Analysis",
+      "hasBeta": true,
+      "productionVersionCode": 1014,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.seenfinance.app",
       "appName": "Seen Mobile - Build Credit",
       "hasBeta": true,
@@ -21830,7 +21875,7 @@
       "packageName": "com.spotify.music",
       "appName": "Spotify: Music and Podcasts",
       "hasBeta": true,
-      "productionVersionCode": 149442989,
+      "productionVersionCode": 149705504,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -22011,6 +22056,15 @@
       "appName": "Squid: Take Notes, Markup PDFs",
       "hasBeta": true,
       "productionVersionCode": 4005003,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.stealthcopter.nexusrevamped",
+      "appName": "Nexus Revamped",
+      "hasBeta": true,
+      "productionVersionCode": 126,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -23513,7 +23567,7 @@
       "packageName": "com.todoist",
       "appName": "Todoist: To Do List & Calendar",
       "hasBeta": true,
-      "productionVersionCode": 12366,
+      "productionVersionCode": 12368,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -25075,6 +25129,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.vinous.android",
+      "appName": "Vinous: Wine Reviews & Ratings",
+      "hasBeta": true,
+      "productionVersionCode": 20,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.viraldevelopment.calai",
       "appName": "Cal AI - Food Calorie Tracker",
       "hasBeta": true,
@@ -25654,7 +25717,7 @@
       "packageName": "com.whatsapp",
       "appName": "WhatsApp",
       "hasBeta": true,
-      "productionVersionCode": 264909300,
+      "productionVersionCode": 264909700,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"

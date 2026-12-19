@@ -213,26 +213,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "air.RTE.OSMF.Minimal",
-      "rejectedAt": 1795007263635
-    },
-    {
-      "packageName": "com.agni.dina.weather.ai",
-      "rejectedAt": 1795007263635
-    },
-    {
-      "packageName": "org.kustom.konsole",
-      "rejectedAt": 1795007263635
-    },
-    {
-      "packageName": "org.kustom.lockscreen",
-      "rejectedAt": 1795007263635
-    },
-    {
-      "packageName": "org.kustom.lockscreen.pro",
-      "rejectedAt": 1795007263635
-    },
-    {
       "packageName": "eu.darken.butler",
       "rejectedAt": 1795094219045
     },
@@ -1335,6 +1315,22 @@
     {
       "packageName": "uk.co.britishgas.bgmobilenep",
       "rejectedAt": 1797590245390
+    },
+    {
+      "packageName": "co.feeld",
+      "rejectedAt": 1797674780662
+    },
+    {
+      "packageName": "com.cellartracker.appV2",
+      "rejectedAt": 1797674780662
+    },
+    {
+      "packageName": "com.vzw.ecid",
+      "rejectedAt": 1797674780662
+    },
+    {
+      "packageName": "nl.jumbo.hitster",
+      "rejectedAt": 1797674780662
     }
   ]
 }
