@@ -1052,15 +1052,15 @@
     },
     {
       "packageName": "au.com.impactapps.wollongong.wasteinfo",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795094219046
+      "lastErrorAt": 1797761524769
     },
     {
       "packageName": "com.virtual.video.i18n",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795094219046
+      "lastErrorAt": 1797761524769
     },
     {
       "packageName": "com.google.android.apps.yourwidget",
@@ -1214,21 +1214,33 @@
     },
     {
       "packageName": "app.fluidvoice",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797674780663
+      "lastErrorAt": 1797761524769
     },
     {
       "packageName": "com.squaretrade.android.ppa",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797674780663
+      "lastErrorAt": 1797761524769
     },
     {
       "packageName": "com.arror.todo",
+      "attempts": 2,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1797761524769
+    },
+    {
+      "packageName": "com.gismart.guitar.tuner",
       "attempts": 1,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797674780663
+      "lastErrorAt": 1797761524769
+    },
+    {
+      "packageName": "com.chaozh.iReader",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1797761524769
     }
   ]
 }

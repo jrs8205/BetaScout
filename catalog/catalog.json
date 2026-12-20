@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1797674780666,
+  "generatedAt": 1797761524772,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -2190,6 +2190,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "co.yellw.yellowapp",
+      "appName": "Yubo: Make friends & chat now",
+      "hasBeta": true,
+      "productionVersionCode": 20018202,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "code.devil.gifhomewidget",
       "appName": "GIF HOME WIDGET",
       "hasBeta": true,
@@ -3093,7 +3102,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 815410704,
+      "productionVersionCode": 815410904,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -5133,6 +5142,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.bscotch.hmd",
+      "appName": "How Many Dudes?",
+      "hasBeta": true,
+      "productionVersionCode": 100001078,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.bubbleshooter.popbubbles.shootbubblesgame",
       "appName": "Bubble Shooter - Pop Bubbles",
       "hasBeta": true,
@@ -5767,6 +5785,15 @@
       "appName": "Chollometro – Chollos, ofertas",
       "hasBeta": true,
       "productionVersionCode": 81702,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.chordai",
+      "appName": "Chord ai - learn any song",
+      "hasBeta": true,
+      "productionVersionCode": 30002,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -7149,6 +7176,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.digipom.easyvoicerecorder.pro",
+      "appName": "Easy Voice Recorder Pro",
+      "hasBeta": true,
+      "productionVersionCode": 363100301,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.digitalextremes.warframenexus",
       "appName": "Warframe Companion",
       "hasBeta": true,
@@ -8358,7 +8394,7 @@
       "packageName": "com.facebook.katana",
       "appName": "Facebook",
       "hasBeta": true,
-      "productionVersionCode": 708120004,
+      "productionVersionCode": 708120120,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -8376,7 +8412,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348119574,
+      "productionVersionCode": 348119500,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -12317,7 +12353,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386514750,
+      "productionVersionCode": 386514807,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -13808,6 +13844,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.kwasow.musekit",
+      "appName": "Musekit (Tuner & Metronome)",
+      "hasBeta": true,
+      "productionVersionCode": 1721768606,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.kyivstar.mykyivstar",
       "appName": "My Kyivstar: mobile services",
       "hasBeta": true,
@@ -14613,6 +14658,15 @@
       "appName": "Meta App Info & Manager Pro",
       "hasBeta": true,
       "productionVersionCode": 26070800,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.MadOut.BIG",
+      "appName": "MadOut 2: Grand Auto Racing",
+      "hasBeta": true,
+      "productionVersionCode": 200388,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -16346,6 +16400,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.mtp.mimicForOverwolf",
+      "appName": "Mimic for Overwolf",
+      "hasBeta": true,
+      "productionVersionCode": 15,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.mubi",
       "appName": "MUBI: Curated Cinema",
       "hasBeta": true,
@@ -16989,6 +17052,15 @@
       "appName": "Barcode & QR Scanner Keyboard",
       "hasBeta": true,
       "productionVersionCode": 2026093099,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.ninefolders.hd3",
+      "appName": "Nine - Email & Calendar",
+      "hasBeta": true,
+      "productionVersionCode": 1409830,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -20634,6 +20706,15 @@
       "appName": "Samsung Digital HealthResearch",
       "hasBeta": true,
       "productionVersionCode": 131,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.sand.aircast",
+      "appName": "AirDroid Cast-screen mirroring",
+      "hasBeta": true,
+      "productionVersionCode": 10109000,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -32931,6 +33012,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "pdb.app",
+      "appName": "Pdb: Personality & Friends",
+      "hasBeta": true,
+      "productionVersionCode": 2793,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "pdf.tap.scanner",
       "appName": "PDF Scanner app - TapScanner",
       "hasBeta": true,
@@ -33637,6 +33727,15 @@
       "appName": "Yandex Keyboard",
       "hasBeta": true,
       "productionVersionCode": 31250200,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "ru.yandex.key",
+      "appName": "Yandex ID (ex-Key)",
+      "hasBeta": true,
+      "productionVersionCode": 51401,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"

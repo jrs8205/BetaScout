@@ -213,18 +213,6 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "eu.darken.butler",
-      "rejectedAt": 1795094219045
-    },
-    {
-      "packageName": "com.snapbreak.solcesto",
-      "rejectedAt": 1795094219045
-    },
-    {
-      "packageName": "br.gov.caixa.superapp",
-      "rejectedAt": 1795094219045
-    },
-    {
       "packageName": "com.himavarshan.dialdeck",
       "rejectedAt": 1795179540356
     },
@@ -1331,6 +1319,50 @@
     {
       "packageName": "nl.jumbo.hitster",
       "rejectedAt": 1797674780662
+    },
+    {
+      "packageName": "ar.com.cablevision.attv.android.myminerva",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "ar.com.personal",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "com.luutinhit.launcherios",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "org.akanework.gramophone",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "eu.depau.etchdroid",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "com.mrsrechapp",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "com.AlderonGames.PathOfTitansGame",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "com.vivo.browser",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "com.vivo.easyshare",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "tech.lausiv.luckarchitect",
+      "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "au.com.amaysim.android",
+      "rejectedAt": 1797761524768
     }
   ]
 }
