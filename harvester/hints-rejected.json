@@ -213,28 +213,8 @@
       "rejectedAt": 1795351141373
     },
     {
-      "packageName": "com.himavarshan.dialdeck",
-      "rejectedAt": 1795179540356
-    },
-    {
       "packageName": "com.kotak811mobilebankingapp.instantsavingsupiscanandpayrecharge",
-      "rejectedAt": 1795179540356
-    },
-    {
-      "packageName": "com.embarcadero.VpMobil24",
-      "rejectedAt": 1795179540356
-    },
-    {
-      "packageName": "com.itslearning.main",
-      "rejectedAt": 1795179540356
-    },
-    {
-      "packageName": "com.playrix.fishdomdd.gplay",
-      "rejectedAt": 1795179540356
-    },
-    {
-      "packageName": "de.indiware.abimobil",
-      "rejectedAt": 1795179540356
+      "rejectedAt": 1797854072629
     },
     {
       "packageName": "com.sankuai.sailor.afooddelivery",
@@ -1363,6 +1343,114 @@
     {
       "packageName": "au.com.amaysim.android",
       "rejectedAt": 1797761524768
+    },
+    {
+      "packageName": "com.inn.nvengineer",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.eva.quickdial",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.home",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.jiobusiness",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.jioplay.tv",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.jiosmartliving",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.jpss",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.jpwnetwork",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.jse",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.jsmelite",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.photos",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.poslite",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.smartliving",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.surveillance",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.telematics",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jio.web",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jiotesseract.mr.jxr",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jiotesseract.pages",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.jpl.jiomart",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.rjil.lbs.mhereplus",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "jio.cloud.drive",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "fi.finnkino",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.devlaps.harekat2",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.gametov.deformx",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.gp.primal.isle.evolution.dinosaur.clash.simulator",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.wonder.oil.gp.global",
+      "rejectedAt": 1797854072629
+    },
+    {
+      "packageName": "com.aavtor.ai",
+      "rejectedAt": 1797854072629
     }
   ]
 }

@@ -1063,16 +1063,10 @@
       "lastErrorAt": 1797761524769
     },
     {
-      "packageName": "com.google.android.apps.yourwidget",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795179540357
-    },
-    {
       "packageName": "com.vidhatch.play",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795179540357
+      "lastErrorAt": 1797854072630
     },
     {
       "packageName": "app.ouspix.voice_keyboard",
@@ -1220,27 +1214,27 @@
     },
     {
       "packageName": "com.squaretrade.android.ppa",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797761524769
+      "lastErrorAt": 1797854072630
     },
     {
       "packageName": "com.arror.todo",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797761524769
+      "lastErrorAt": 1797854072630
     },
     {
       "packageName": "com.gismart.guitar.tuner",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797761524769
+      "lastErrorAt": 1797854072630
     },
     {
       "packageName": "com.chaozh.iReader",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797761524769
+      "lastErrorAt": 1797854072630
     }
   ]
 }

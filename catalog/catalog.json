@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1797761524772,
+  "generatedAt": 1797854072633,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -1465,6 +1465,15 @@
       "appName": "iFood comida e mercado em casa",
       "hasBeta": true,
       "productionVersionCode": 361013405,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "br.com.capivapp.connect",
+      "appName": "CapivaConnect",
+      "hasBeta": true,
+      "productionVersionCode": 5,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -3102,7 +3111,7 @@
       "packageName": "com.android.chrome",
       "appName": "Google Chrome",
       "hasBeta": true,
-      "productionVersionCode": 815410904,
+      "productionVersionCode": 815411204,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10515,6 +10524,15 @@
       "notes": "Confirmed via Google Play"
     },
     {
+      "packageName": "com.google.android.apps.yourwidget",
+      "appName": "Create My Widget",
+      "hasBeta": true,
+      "productionVersionCode": 0,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.google.android.as",
       "appName": "Android System Intelligence",
       "hasBeta": true,
@@ -11400,6 +11418,15 @@
       "appName": "Lock Screen Magazine",
       "hasBeta": true,
       "productionVersionCode": 1421000,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.hh.healthhub",
+      "appName": "JioHealthHub",
+      "hasBeta": true,
+      "productionVersionCode": 4045,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -13142,6 +13169,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.jio.web.androidtv",
+      "appName": "JioSphere - Web Browser for TV",
+      "hasBeta": true,
+      "productionVersionCode": 8142,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.jndapp.recticons.iconpack",
       "appName": "Recticons - Icon Pack",
       "hasBeta": true,
@@ -14487,6 +14523,15 @@
       "appName": "Work Shift Calendar",
       "hasBeta": true,
       "productionVersionCode": 250,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.lsdroid.lsp",
+      "appName": "Cerberus Lock Screen Protector",
+      "hasBeta": true,
+      "productionVersionCode": 45,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -16017,6 +16062,15 @@
       "appName": "Mobileraker",
       "hasBeta": true,
       "productionVersionCode": 755,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.mobirix.swipebrick2",
+      "appName": "Bricks Breaker Quest",
+      "hasBeta": true,
+      "productionVersionCode": 261012001,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -20801,6 +20855,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.saunalahti.oma",
+      "appName": "OmaElisa",
+      "hasBeta": true,
+      "productionVersionCode": 24438,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.sc.na.gp",
       "appName": "Last Echo",
       "hasBeta": true,
@@ -21174,6 +21237,15 @@
       "appName": "SGX Mobile",
       "hasBeta": true,
       "productionVersionCode": 5240,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.sh.coloring.page.asmr.drawing",
+      "appName": "Coloring Page ASMR Drawing",
+      "hasBeta": true,
+      "productionVersionCode": 138,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -21620,6 +21692,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.skyvora.vpn",
+      "appName": "Skyvora VPN – Fast VPN Proxy",
+      "hasBeta": true,
+      "productionVersionCode": 88,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.Slack",
       "appName": "Slack",
       "hasBeta": true,
@@ -22038,6 +22119,15 @@
       "appName": "Cuto Wallpaper",
       "hasBeta": true,
       "productionVersionCode": 1653260729,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.ssurebrec",
+      "appName": "Anti-theft Alarm Phone Tracker",
+      "hasBeta": true,
+      "productionVersionCode": 300,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -24076,6 +24166,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.trenara.trenara",
+      "appName": "Trenara: Running Plans & Coach",
+      "hasBeta": true,
+      "productionVersionCode": 138,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.trianguloy.clipboardeditor",
       "appName": "Simple Clipboard Editor",
       "hasBeta": true,
@@ -24385,7 +24484,7 @@
       "packageName": "com.twitter.android",
       "appName": "X",
       "hasBeta": true,
-      "productionVersionCode": 312520001,
+      "productionVersionCode": 312530001,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -26159,6 +26258,15 @@
       "appName": "Flip Clock: World Clock",
       "hasBeta": true,
       "productionVersionCode": 1549,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.wtmp.svdsoftware",
+      "appName": "WTMP — Who touched my phone?",
+      "hasBeta": true,
+      "productionVersionCode": 203,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -29678,6 +29786,15 @@
       "appName": "GM5: MindFit",
       "hasBeta": true,
       "productionVersionCode": 351,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "io.heckel.ntfy",
+      "appName": "ntfy - PUT/POST to your phone",
+      "hasBeta": true,
+      "productionVersionCode": 63,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
