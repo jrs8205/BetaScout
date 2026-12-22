@@ -932,15 +932,15 @@
     },
     {
       "packageName": "com.ikusa.netsamurai",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795264999064
+      "lastErrorAt": 1797939709529
     },
     {
       "packageName": "com.frzzy.vozma26",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795264999064
+      "lastErrorAt": 1797939709529
     },
     {
       "packageName": "com.norton.safesearch",
@@ -1070,9 +1070,9 @@
     },
     {
       "packageName": "app.ouspix.voice_keyboard",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795264999064
+      "lastErrorAt": 1797939709529
     },
     {
       "packageName": "com.adobe.premiererush.videoeditor",
@@ -1226,15 +1226,27 @@
     },
     {
       "packageName": "com.gismart.guitar.tuner",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797854072630
+      "lastErrorAt": 1797939709529
     },
     {
       "packageName": "com.chaozh.iReader",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797854072630
+      "lastErrorAt": 1797939709529
+    },
+    {
+      "packageName": "com.tmfxin.DLauncher1",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1797939709529
+    },
+    {
+      "packageName": "fr.exyneel_27.albalauncher",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1797939709529
     }
   ]
 }
