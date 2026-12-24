@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1797939709533,
+  "generatedAt": 1798112051928,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -574,6 +574,15 @@
       "appName": "Dogo — Puppy and Dog Training",
       "hasBeta": true,
       "productionVersionCode": 100490100,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "app.dopita.smsn.updater",
+      "appName": "Update Sleeping Apps",
+      "hasBeta": true,
+      "productionVersionCode": 0,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -2833,6 +2842,15 @@
       "appName": "Zombero: Archero Doom Shooter",
       "hasBeta": true,
       "productionVersionCode": 231,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.alex_ip.coins",
+      "appName": "My Coins (Numismatics)",
+      "hasBeta": true,
+      "productionVersionCode": 670,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -6510,6 +6528,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.credly.android",
+      "appName": "Credly",
+      "hasBeta": true,
+      "productionVersionCode": 2025080601,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.creed.statuszone_downloadermanager",
       "appName": "Status Downloader",
       "hasBeta": true,
@@ -8439,7 +8466,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348119484,
+      "productionVersionCode": 348119574,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10697,7 +10724,7 @@
       "packageName": "com.google.android.youtube",
       "appName": "YouTube",
       "hasBeta": true,
-      "productionVersionCode": 1561322576,
+      "productionVersionCode": 1561325216,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -12398,7 +12425,7 @@
       "packageName": "com.instagram.android",
       "appName": "Instagram",
       "hasBeta": true,
-      "productionVersionCode": 386614049,
+      "productionVersionCode": 386614099,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -13925,6 +13952,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.kyivstar.tv.mobile",
+      "appName": "Kyivstar TV: HD movie, cartoon",
+      "hasBeta": true,
+      "productionVersionCode": 253,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.kyun.flashgame",
       "appName": "Retro Flash Game Player",
       "hasBeta": true,
@@ -14315,7 +14351,7 @@
       "packageName": "com.linkedin.android",
       "appName": "LinkedIn: Community & Network",
       "hasBeta": true,
-      "productionVersionCode": 219400,
+      "productionVersionCode": 219600,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -14928,6 +14964,15 @@
       "appName": "Mekorama",
       "hasBeta": true,
       "productionVersionCode": 44,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.marveltimeline",
+      "appName": "Marvel Timeline",
+      "hasBeta": true,
+      "productionVersionCode": 17,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15638,7 +15683,7 @@
       "packageName": "com.microsoft.teams",
       "appName": "Microsoft Teams",
       "hasBeta": true,
-      "productionVersionCode": 2026223225,
+      "productionVersionCode": 2026224525,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -16053,6 +16098,15 @@
       "appName": "Storage Analyzer & Disk Usage",
       "hasBeta": true,
       "productionVersionCode": 41754,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.mobile.myeye",
+      "appName": "XMEye",
+      "hasBeta": true,
+      "productionVersionCode": 16672,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -16638,6 +16692,15 @@
       "appName": "myFICO - Credit Score Tracking",
       "hasBeta": true,
       "productionVersionCode": 119,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.myfishka.android",
+      "appName": "Fishka: Fuel & Promotions",
+      "hasBeta": true,
+      "productionVersionCode": 8976,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -19154,6 +19217,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.pomelogames.TowerGame",
+      "appName": "Once Upon a Tower",
+      "hasBeta": true,
+      "productionVersionCode": 141,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.poncle.vampiresurvivors",
       "appName": "Vampire Survivors",
       "hasBeta": true,
@@ -20009,6 +20081,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.redspell.nanotanks",
+      "appName": "Tanks vs Bugs",
+      "hasBeta": true,
+      "productionVersionCode": 553,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.redtooth.buzzer",
       "appName": "Redtooth SmartQuiz",
       "hasBeta": true,
@@ -20409,6 +20490,15 @@
       "appName": "Adblock Fast",
       "hasBeta": true,
       "productionVersionCode": 16,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.rockhead.starlit",
+      "appName": "Starlit Adventures",
+      "hasBeta": true,
+      "productionVersionCode": 82,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -21845,6 +21935,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.smgstudio.thumbdrift",
+      "appName": "Thumb Drift Fast Furious Cars",
+      "hasBeta": true,
+      "productionVersionCode": 200391,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.smp.musicspeed",
       "appName": "Music Speed Changer",
       "hasBeta": true,
@@ -22893,6 +22992,15 @@
       "appName": "Tv Overlay Remote",
       "hasBeta": true,
       "productionVersionCode": 10025,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.tabletkiua.tabletki",
+      "appName": "Tabletki.ua: пошук ліків",
+      "hasBeta": true,
+      "productionVersionCode": 856,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -23995,6 +24103,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.toursprung.bikemap",
+      "appName": "Bikemap: Cycling Tracker & GPS",
+      "hasBeta": true,
+      "productionVersionCode": 1500000707,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.tozelabs.tvshowtime",
       "appName": "TV Time - Track Shows & Movies",
       "hasBeta": true,
@@ -24448,7 +24565,7 @@
       "packageName": "com.tumblr",
       "appName": "Tumblr: Social Media & Art",
       "hasBeta": true,
-      "productionVersionCode": 1470600109,
+      "productionVersionCode": 1470700108,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -24538,7 +24655,7 @@
       "packageName": "com.twitter.android",
       "appName": "X",
       "hasBeta": true,
-      "productionVersionCode": 312540001,
+      "productionVersionCode": 312542001,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -25867,6 +25984,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.weintek.easyaccess",
+      "appName": "EasyAccess 2.0",
+      "hasBeta": true,
+      "productionVersionCode": 321757,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.weirdjohnny.idle.rpg",
       "appName": "Hero Tale - Idle RPG",
       "hasBeta": true,
@@ -27172,6 +27298,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.ztgame.yyzy",
+      "appName": "Night of the Full Moon",
+      "hasBeta": true,
+      "productionVersionCode": 358,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.ztnstudio.notepad",
       "appName": "Notepad – Notes and To Do List",
       "hasBeta": true,
@@ -28045,6 +28180,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "dev.dimension.flare",
+      "appName": "Flare Mastodon/Bluesky/Misskey",
+      "hasBeta": true,
+      "productionVersionCode": 6128,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "dev.dworks.apps.anexplorer",
       "appName": "AnExplorer Share File Manager",
       "hasBeta": true,
@@ -28200,6 +28344,15 @@
     {
       "packageName": "dev.skiff",
       "appName": "Skiff: Send to TV",
+      "hasBeta": true,
+      "productionVersionCode": 14,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "dev.vmellos.leonidalauncher",
+      "appName": "Leonida Launcher: Retro Neon",
       "hasBeta": true,
       "productionVersionCode": 14,
       "liveStatus": "UNKNOWN",
@@ -34200,6 +34353,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "skins.v3.poweramp.apowerampskin",
+      "appName": "Yaps",
+      "hasBeta": true,
+      "productionVersionCode": 316,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "slide.watchFrenzy",
       "appName": "WatchMaker Watch Faces",
       "hasBeta": true,
@@ -34348,6 +34510,15 @@
       "appName": "Stretch Exercise - Flexibility",
       "hasBeta": true,
       "productionVersionCode": 54,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "studio.banditos.banditos6",
+      "appName": "Heroes & Dragons",
+      "hasBeta": true,
+      "productionVersionCode": 1232,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -34533,6 +34704,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "to.boosty.android",
+      "appName": "Boosty: Content just for fans",
+      "hasBeta": true,
+      "productionVersionCode": 1479,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "todolist.scheduleplanner.dailyplanner.todo.reminders",
       "appName": "Todoery: To Do List & Planner",
       "hasBeta": true,
@@ -34695,6 +34875,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "ua.com.rozetka.shop",
+      "appName": "ROZETKA — Online market & shop",
+      "hasBeta": true,
+      "productionVersionCode": 60181,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "ua.com.wifisolutions.wifiheatmap",
       "appName": "WiFi Heatmap",
       "hasBeta": true,
@@ -34713,6 +34902,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "ua.gas.app",
+      "appName": "KUB: Gas Bills & Meter Reading",
+      "hasBeta": true,
+      "productionVersionCode": 1001021,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "ua.gov.diia.app",
       "appName": "Дія",
       "hasBeta": true,
@@ -34726,6 +34924,15 @@
       "appName": "Natal Chart: Birth Horoscope",
       "hasBeta": true,
       "productionVersionCode": 121,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "ua.otaxi.client",
+      "appName": "Opti - Taxi 579 online",
+      "hasBeta": true,
+      "productionVersionCode": 606,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"

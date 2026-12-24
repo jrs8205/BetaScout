@@ -210,35 +210,15 @@
     },
     {
       "packageName": "com.app99.driver",
-      "rejectedAt": 1795351141373
+      "rejectedAt": 1798112051924
     },
     {
       "packageName": "com.kotak811mobilebankingapp.instantsavingsupiscanandpayrecharge",
       "rejectedAt": 1797854072629
     },
     {
-      "packageName": "com.instagram.lite",
-      "rejectedAt": 1795351141373
-    },
-    {
       "packageName": "br.com.uol.mail.uolhost",
-      "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "com.rovio.abcasual",
-      "rejectedAt": 1795351141373
-    },
-    {
-      "packageName": "com.drumlessai.drumless_mobile",
-      "rejectedAt": 1795445070861
-    },
-    {
-      "packageName": "de.hafas.android.db",
-      "rejectedAt": 1795445070861
-    },
-    {
-      "packageName": "de.telekom.android.customercenter",
-      "rejectedAt": 1795445070861
+      "rejectedAt": 1798112051924
     },
     {
       "packageName": "com.offerup",
@@ -1455,6 +1435,82 @@
     {
       "packageName": "com.prisma3D.prisma3D",
       "rejectedAt": 1797939709528
+    },
+    {
+      "packageName": "br.com.rjconsultores.rotatransportes",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "com.clickbus.mobile",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "com.tapcheer.hotslide",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "com.vega.seriennrsuche",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "com.vkontakte.android",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "hmel.h65",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "mcfvc.owen",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "net.ukr.mail",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "ua.com.uklontaxi",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "ua.epicentrk",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "ua.privatbank.ap24",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "ua.prom.b2c",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "ua.silpo.android",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "ua.slando",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "com.flipkart.shopsy",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "com.onehandcontrol.app",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "com.damediaco.bestkeyboard",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "in.jfs.jiofinance",
+      "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "my.com.hongleongconnect.mobileconnect",
+      "rejectedAt": 1798112051924
     }
   ]
 }

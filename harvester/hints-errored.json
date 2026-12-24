@@ -110,9 +110,9 @@
     },
     {
       "packageName": "com.mxtech.videoplayer.pro",
-      "attempts": 6,
+      "attempts": 7,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1793794363491
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "com.mobile.legends",
@@ -260,9 +260,9 @@
     },
     {
       "packageName": "com.jio.media.ondemand",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1791544957140
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "com.verimi",
@@ -440,9 +440,9 @@
     },
     {
       "packageName": "com.opera.max.oem",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1791892354200
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "app.fanclubs.android",
@@ -944,27 +944,27 @@
     },
     {
       "packageName": "com.norton.safesearch",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795351141374
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "org.mistergroup.shouldianswerpersonal",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795351141374
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "com.opera.touch",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795351141374
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "com.marc.browse",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795445070862
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "pl.krzyzvibe.game",
@@ -1076,9 +1076,9 @@
     },
     {
       "packageName": "com.adobe.premiererush.videoeditor",
-      "attempts": 3,
+      "attempts": 4,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795351141374
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "com.lamina.launcher",
@@ -1238,15 +1238,21 @@
     },
     {
       "packageName": "com.tmfxin.DLauncher1",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797939709529
+      "lastErrorAt": 1798112051926
     },
     {
       "packageName": "fr.exyneel_27.albalauncher",
+      "attempts": 2,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1798112051926
+    },
+    {
+      "packageName": "com.sameerasw.island",
       "attempts": 1,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1797939709529
+      "lastErrorAt": 1798112051926
     }
   ]
 }
