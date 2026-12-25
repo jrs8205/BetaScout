@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1798112051928,
+  "generatedAt": 1798198542836,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -8466,7 +8466,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348119574,
+      "productionVersionCode": 348119553,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -20382,6 +20382,15 @@
       "appName": "GIF Keyboard by Tenor",
       "hasBeta": true,
       "productionVersionCode": 374,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.righthear",
+      "appName": "RightHear - Blind Assistant",
+      "hasBeta": true,
+      "productionVersionCode": 105,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -34303,6 +34312,15 @@
       "appName": "Sheer  KWGT",
       "hasBeta": true,
       "productionVersionCode": 2288445,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "shlager.il.swipbox.consigneeapp",
+      "appName": "Shlager (שלאגר)",
+      "hasBeta": true,
+      "productionVersionCode": 20102,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"

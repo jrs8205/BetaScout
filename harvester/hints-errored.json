@@ -1081,18 +1081,6 @@
       "lastErrorAt": 1798112051926
     },
     {
-      "packageName": "com.lamina.launcher",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795532158500
-    },
-    {
-      "packageName": "com.spareroom.locator",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795532158500
-    },
-    {
       "packageName": "com.aklova.brightlimit",
       "attempts": 3,
       "lastError": "AppNotFound: null",
@@ -1238,21 +1226,27 @@
     },
     {
       "packageName": "com.tmfxin.DLauncher1",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798112051926
+      "lastErrorAt": 1798198542833
     },
     {
       "packageName": "fr.exyneel_27.albalauncher",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798112051926
+      "lastErrorAt": 1798198542833
     },
     {
       "packageName": "com.sameerasw.island",
+      "attempts": 2,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1798198542833
+    },
+    {
+      "packageName": "com.imtrinity94.palmrest",
       "attempts": 1,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798112051926
+      "lastErrorAt": 1798198542833
     }
   ]
 }

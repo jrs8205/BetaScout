@@ -221,14 +221,6 @@
       "rejectedAt": 1798112051924
     },
     {
-      "packageName": "com.offerup",
-      "rejectedAt": 1795532158499
-    },
-    {
-      "packageName": "org.torproject.torbrowser",
-      "rejectedAt": 1795532158499
-    },
-    {
       "packageName": "com.cedarworks.standby",
       "rejectedAt": 1795616935921
     },
@@ -1511,6 +1503,34 @@
     {
       "packageName": "my.com.hongleongconnect.mobileconnect",
       "rejectedAt": 1798112051924
+    },
+    {
+      "packageName": "com.lamina.launcher",
+      "rejectedAt": 1798198542832
+    },
+    {
+      "packageName": "com.spareroom.locator",
+      "rejectedAt": 1798198542832
+    },
+    {
+      "packageName": "com.flyscoot.android",
+      "rejectedAt": 1798198542832
+    },
+    {
+      "packageName": "com.mobarco.roadlifeeurope",
+      "rejectedAt": 1798198542832
+    },
+    {
+      "packageName": "io.github.xntso.vendroid",
+      "rejectedAt": 1798198542832
+    },
+    {
+      "packageName": "io.github.itsmelissadev.swiftsense",
+      "rejectedAt": 1798198542832
+    },
+    {
+      "packageName": "com.one4studio.one4home",
+      "rejectedAt": 1798198542832
     }
   ]
 }
