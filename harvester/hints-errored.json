@@ -236,9 +236,9 @@
     },
     {
       "packageName": "com.happymod.apk",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1791458720463
+      "lastErrorAt": 1798282867069
     },
     {
       "packageName": "com.larus.wolf",
@@ -1238,15 +1238,27 @@
     },
     {
       "packageName": "com.sameerasw.island",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798198542833
+      "lastErrorAt": 1798282867069
     },
     {
       "packageName": "com.imtrinity94.palmrest",
+      "attempts": 2,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1798282867069
+    },
+    {
+      "packageName": "com.pixelsms.app",
       "attempts": 1,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798198542833
+      "lastErrorAt": 1798282867069
+    },
+    {
+      "packageName": "com.watchfacestudio.pt69",
+      "attempts": 1,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1798282867069
     }
   ]
 }

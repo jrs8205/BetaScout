@@ -221,34 +221,6 @@
       "rejectedAt": 1798112051924
     },
     {
-      "packageName": "com.cedarworks.standby",
-      "rejectedAt": 1795616935921
-    },
-    {
-      "packageName": "com.stunt.race.star.game",
-      "rejectedAt": 1795616935921
-    },
-    {
-      "packageName": "com.reedcouk.jobs",
-      "rejectedAt": 1795616935921
-    },
-    {
-      "packageName": "com.tesco.grocery.view",
-      "rejectedAt": 1795616935921
-    },
-    {
-      "packageName": "uk.co.next.android",
-      "rejectedAt": 1795616935921
-    },
-    {
-      "packageName": "uk.co.very.myvery",
-      "rejectedAt": 1795616935921
-    },
-    {
-      "packageName": "com.krafton.bgmilite",
-      "rejectedAt": 1795616935921
-    },
-    {
       "packageName": "com.jackallalone.dev.vpkeyboard",
       "rejectedAt": 1795701451107
     },
@@ -1531,6 +1503,38 @@
     {
       "packageName": "com.one4studio.one4home",
       "rejectedAt": 1798198542832
+    },
+    {
+      "packageName": "app.whisperian.client",
+      "rejectedAt": 1798282867068
+    },
+    {
+      "packageName": "au.com.bitbot.phonetowers",
+      "rejectedAt": 1798282867068
+    },
+    {
+      "packageName": "au.com.danmurphys",
+      "rejectedAt": 1798282867068
+    },
+    {
+      "packageName": "com.c71.battery",
+      "rejectedAt": 1798282867068
+    },
+    {
+      "packageName": "com.c71.task",
+      "rejectedAt": 1798282867068
+    },
+    {
+      "packageName": "com.google.android.aicore",
+      "rejectedAt": 1798282867068
+    },
+    {
+      "packageName": "dev.zwander.cellreader",
+      "rejectedAt": 1798282867068
+    },
+    {
+      "packageName": "com.megadeveloper.app",
+      "rejectedAt": 1798282867068
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1798198542836,
+  "generatedAt": 1798282867071,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -5358,6 +5358,24 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.c71.backup",
+      "appName": "3C NG Backup",
+      "hasBeta": true,
+      "productionVersionCode": 710,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.c71.tools",
+      "appName": "3C NG Tools",
+      "hasBeta": true,
+      "productionVersionCode": 500,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.caddish_hedgehog.hedgecam2",
       "appName": "HedgeCam 2: Advanced Camera",
       "hasBeta": true,
@@ -7095,6 +7113,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.devmarques.dsp",
+      "appName": "Marques DSP: Audio & Equalizer",
+      "hasBeta": true,
+      "productionVersionCode": 35,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.devmarques.gcambrasil",
       "appName": "GB Clube",
       "hasBeta": true,
@@ -8466,7 +8493,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348119553,
+      "productionVersionCode": 348119574,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10222,6 +10249,15 @@
       "appName": "Glance for Motorola",
       "hasBeta": true,
       "productionVersionCode": 0,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.glassesusa.app",
+      "appName": "GlassesUSA.com",
+      "hasBeta": true,
+      "productionVersionCode": 328,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -24664,7 +24700,7 @@
       "packageName": "com.twitter.android",
       "appName": "X",
       "hasBeta": true,
-      "productionVersionCode": 312542001,
+      "productionVersionCode": 312543001,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
