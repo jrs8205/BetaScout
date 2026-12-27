@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1798282867071,
+  "generatedAt": 1798369988645,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -3540,6 +3540,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.arad.realtime.metropoline",
+      "appName": "Bus Realtime מתי האוטובוס הבא",
+      "hasBeta": true,
+      "productionVersionCode": 400000,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.aranoah.healthkart.plus",
       "appName": "TATA 1mg Online Healthcare App",
       "hasBeta": true,
@@ -4660,6 +4669,15 @@
       "appName": "Speed Cameras Radar",
       "hasBeta": true,
       "productionVersionCode": 35174,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.bikroy",
+      "appName": "Bikroy - Everything Sells",
+      "hasBeta": true,
+      "productionVersionCode": 1400429,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -7666,6 +7684,15 @@
       "appName": "Transparent clock and weather",
       "hasBeta": true,
       "productionVersionCode": 1411,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.droid27.transparentclockweather.premium",
+      "appName": "Transparent clock weather Pro",
+      "hasBeta": true,
+      "productionVersionCode": 1451,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15950,6 +15977,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.mintlane.medifix",
+      "appName": "Medifix: Medication Reminder",
+      "hasBeta": true,
+      "productionVersionCode": 195,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.mipermit.android",
       "appName": "MiPermit",
       "hasBeta": true,
@@ -21206,6 +21242,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.seblit.ssa",
+      "appName": "Southeast Bank Mobile App",
+      "hasBeta": true,
+      "productionVersionCode": 116,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.sec.android.app.music",
       "appName": "Samsung Music",
       "hasBeta": true,
@@ -22010,7 +22055,7 @@
       "packageName": "com.snapchat.android",
       "appName": "Snapchat",
       "hasBeta": true,
-      "productionVersionCode": 335872,
+      "productionVersionCode": 335922,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -22767,6 +22812,15 @@
       "appName": "syncVol - Auto Volume Control",
       "hasBeta": true,
       "productionVersionCode": 26,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.sun.tender",
+      "appName": "Tender: Creature Comforts",
+      "hasBeta": true,
+      "productionVersionCode": 31,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -25534,6 +25588,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.vinalex.vrgb",
+      "appName": "vRGB - LED IR Remote Control",
+      "hasBeta": true,
+      "productionVersionCode": 0,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.vinous.android",
       "appName": "Vinous: Wine Reviews & Ratings",
       "hasBeta": true,
@@ -26735,6 +26798,15 @@
       "appName": "Yalla Ludo - Ludo&Jackaroo",
       "hasBeta": true,
       "productionVersionCode": 1050104,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.yallatech.yallachat",
+      "appName": "YallaChat: Voice&Video Calls",
+      "hasBeta": true,
+      "productionVersionCode": 113,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"

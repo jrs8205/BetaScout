@@ -221,24 +221,8 @@
       "rejectedAt": 1798112051924
     },
     {
-      "packageName": "com.jackallalone.dev.vpkeyboard",
-      "rejectedAt": 1795701451107
-    },
-    {
-      "packageName": "com.frtam.hf",
-      "rejectedAt": 1795701451107
-    },
-    {
-      "packageName": "com.charge.collect.enjoy.battery",
-      "rejectedAt": 1795701451107
-    },
-    {
-      "packageName": "com.walk.gather.joy.pedometer",
-      "rejectedAt": 1795701451107
-    },
-    {
       "packageName": "za.co.mweb.app",
-      "rejectedAt": 1795701451107
+      "rejectedAt": 1798369988640
     },
     {
       "packageName": "com.dnypnds.short.play.reels.vod",
@@ -1535,6 +1519,18 @@
     {
       "packageName": "com.megadeveloper.app",
       "rejectedAt": 1798282867068
+    },
+    {
+      "packageName": "com.dfninternet.dfncare",
+      "rejectedAt": 1798369988640
+    },
+    {
+      "packageName": "com.imo.android.imoim",
+      "rejectedAt": 1798369988640
+    },
+    {
+      "packageName": "com.teenpatti.hd.gold",
+      "rejectedAt": 1798369988640
     }
   ]
 }

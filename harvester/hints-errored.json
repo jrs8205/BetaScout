@@ -1244,21 +1244,27 @@
     },
     {
       "packageName": "com.imtrinity94.palmrest",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798282867069
+      "lastErrorAt": 1798369988641
     },
     {
       "packageName": "com.pixelsms.app",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798282867069
+      "lastErrorAt": 1798369988641
     },
     {
       "packageName": "com.watchfacestudio.pt69",
+      "attempts": 2,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1798369988641
+    },
+    {
+      "packageName": "com.aklova.deptheffectmaker",
       "attempts": 1,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798282867069
+      "lastErrorAt": 1798369988641
     }
   ]
 }
