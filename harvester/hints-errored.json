@@ -968,15 +968,9 @@
     },
     {
       "packageName": "pl.krzyzvibe.game",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795787788946
-    },
-    {
-      "packageName": "com.sol.Runefall",
-      "attempts": 4,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795871082191
+      "lastErrorAt": 1798463680568
     },
     {
       "packageName": "com.careerbuilder.SugarDrone",
@@ -1250,21 +1244,27 @@
     },
     {
       "packageName": "com.pixelsms.app",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798369988641
+      "lastErrorAt": 1798463680568
     },
     {
       "packageName": "com.watchfacestudio.pt69",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798369988641
+      "lastErrorAt": 1798463680568
     },
     {
       "packageName": "com.aklova.deptheffectmaker",
+      "attempts": 2,
+      "lastError": "AppNotFound: null",
+      "lastErrorAt": 1798463680568
+    },
+    {
+      "packageName": "com.darkflippers.qunleashed",
       "attempts": 1,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798369988641
+      "lastErrorAt": 1798463680568
     }
   ]
 }

@@ -158,7 +158,7 @@
     },
     {
       "packageName": "com.appsomniacs.mmc",
-      "rejectedAt": 1795871082189
+      "rejectedAt": 1798463680566
     },
     {
       "packageName": "com.cuvora.carinfo",
@@ -198,7 +198,7 @@
     },
     {
       "packageName": "com.power.wash.simulator.game",
-      "rejectedAt": 1795871082189
+      "rejectedAt": 1798463680566
     },
     {
       "packageName": "com.tvsm.connect",
@@ -223,38 +223,6 @@
     {
       "packageName": "za.co.mweb.app",
       "rejectedAt": 1798369988640
-    },
-    {
-      "packageName": "com.dnypnds.short.play.reels.vod",
-      "rejectedAt": 1795787788945
-    },
-    {
-      "packageName": "com.shieldpower.cellshield.coreamp",
-      "rejectedAt": 1795787788945
-    },
-    {
-      "packageName": "com.ceceapp.chargeapp",
-      "rejectedAt": 1795787788945
-    },
-    {
-      "packageName": "com.remindmenow.app",
-      "rejectedAt": 1795787788945
-    },
-    {
-      "packageName": "com.ar.ruler.camera.measure.metter",
-      "rejectedAt": 1795787788945
-    },
-    {
-      "packageName": "com.havenmind.tilesanctuary.zenmj",
-      "rejectedAt": 1795787788945
-    },
-    {
-      "packageName": "com.michael.smartrecallv2",
-      "rejectedAt": 1795871082189
-    },
-    {
-      "packageName": "com.Avenza",
-      "rejectedAt": 1795871082189
     },
     {
       "packageName": "com.sparkine.widgets",
@@ -1531,6 +1499,18 @@
     {
       "packageName": "com.teenpatti.hd.gold",
       "rejectedAt": 1798369988640
+    },
+    {
+      "packageName": "com.sol.Runefall",
+      "rejectedAt": 1798463680566
+    },
+    {
+      "packageName": "com.mappls.next",
+      "rejectedAt": 1798463680566
+    },
+    {
+      "packageName": "com.rovio.baba",
+      "rejectedAt": 1798463680566
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1798369988645,
+  "generatedAt": 1798463680570,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -8520,7 +8520,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348119574,
+      "productionVersionCode": 348119500,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -11139,6 +11139,15 @@
       "appName": "Wellhub (Gympass)",
       "hasBeta": true,
       "productionVersionCode": 21462,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.h.zoo.prank",
+      "appName": "Zoo Prank: Crazy Animals",
+      "hasBeta": true,
+      "productionVersionCode": 1003006,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17453,6 +17462,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.noodlecake.gettingoverit",
+      "appName": "Getting Over It",
+      "hasBeta": true,
+      "productionVersionCode": 38,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.noodlecake.lichtspeer",
       "appName": "Lichtspeer",
       "hasBeta": true,
@@ -18618,6 +18636,15 @@
       "appName": "Spot Gym Buddy",
       "hasBeta": true,
       "productionVersionCode": 52,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.pedepe.ctm",
+      "appName": "City Transport Manager",
+      "hasBeta": true,
+      "productionVersionCode": 43,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -20796,6 +20823,24 @@
       "appName": "RYOBI",
       "hasBeta": true,
       "productionVersionCode": 166,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.ryosoftware.batterymonitor",
+      "appName": "Battery Monitor",
+      "hasBeta": true,
+      "productionVersionCode": 75,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.ryosoftware.monitorizebluetoothdevices",
+      "appName": "Monitorize Bluetooth Devices",
+      "hasBeta": true,
+      "productionVersionCode": 50,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
