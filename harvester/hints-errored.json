@@ -1256,15 +1256,15 @@
     },
     {
       "packageName": "com.aklova.deptheffectmaker",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798463680568
+      "lastErrorAt": 1798547944976
     },
     {
       "packageName": "com.darkflippers.qunleashed",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798463680568
+      "lastErrorAt": 1798547944976
     }
   ]
 }

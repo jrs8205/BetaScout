@@ -1511,6 +1511,14 @@
     {
       "packageName": "com.rovio.baba",
       "rejectedAt": 1798463680566
+    },
+    {
+      "packageName": "com.gtsy.capturing.heroes",
+      "rejectedAt": 1798547944976
+    },
+    {
+      "packageName": "com.mardous.booming",
+      "rejectedAt": 1798547944976
     }
   ]
 }
