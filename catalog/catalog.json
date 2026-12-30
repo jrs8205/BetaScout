@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1798547944979,
+  "generatedAt": 1798631812255,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -304,6 +304,15 @@
       "appName": "The Battle of Polytopia",
       "hasBeta": true,
       "productionVersionCode": 2016375,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "air.com.vudu.air.DownloaderTablet",
+      "appName": "Fandango - Movies, TV & Sports",
+      "hasBeta": true,
+      "productionVersionCode": 179623139,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -3117,6 +3126,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.andreasabbatini.logicgamestk",
+      "appName": "100 Logic Games - Time Killers",
+      "hasBeta": true,
+      "productionVersionCode": 1242,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.andrerinas.headunitrevived",
       "appName": "Open Headunit",
       "hasBeta": true,
@@ -5272,6 +5290,15 @@
       "appName": "Busuu: Learn & Speak Languages",
       "hasBeta": true,
       "productionVersionCode": 1717099,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.buyhatke.assistant",
+      "appName": "Buyhatke:AI Shopping assistant",
+      "hasBeta": true,
+      "productionVersionCode": 816,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -8520,7 +8547,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348119574,
+      "productionVersionCode": 348119553,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10204,6 +10231,15 @@
       "appName": "Credit Card Reader NFC (EMV)",
       "hasBeta": true,
       "productionVersionCode": 153,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.github.jamesgay.fitnotes",
+      "appName": "FitNotes - Gym Workout Log",
+      "hasBeta": true,
+      "productionVersionCode": 64,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -19536,6 +19572,15 @@
       "appName": "Route Planner, Delivery, MyWay",
       "hasBeta": true,
       "productionVersionCode": 95,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.producdevity.emureadylite",
+      "appName": "EmuReady Lite",
+      "hasBeta": true,
+      "productionVersionCode": 26,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -33276,7 +33321,7 @@
       "packageName": "org.telegram.messenger",
       "appName": "Telegram",
       "hasBeta": true,
-      "productionVersionCode": 74211,
+      "productionVersionCode": 74941,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"

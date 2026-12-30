@@ -788,15 +788,15 @@
     },
     {
       "packageName": "com.google.android.ext.services",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1798631812251
     },
     {
       "packageName": "com.google.android.permissioncontroller",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1798631812251
     },
     {
       "packageName": "com.ducky.android.app.tool.adsdetectorandcloser",
@@ -974,27 +974,27 @@
     },
     {
       "packageName": "com.careerbuilder.SugarDrone",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1798631812251
     },
     {
       "packageName": "com.springbig.muv",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1798631812251
     },
     {
       "packageName": "de.mdiener.rain.usa.plus",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1798631812251
     },
     {
       "packageName": "mindware.wordgamespro",
-      "attempts": 4,
+      "attempts": 5,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795958882309
+      "lastErrorAt": 1798631812251
     },
     {
       "packageName": "app.dnsotg",
@@ -1262,9 +1262,9 @@
     },
     {
       "packageName": "com.darkflippers.qunleashed",
-      "attempts": 2,
+      "attempts": 3,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1798547944976
+      "lastErrorAt": 1798631812251
     }
   ]
 }
