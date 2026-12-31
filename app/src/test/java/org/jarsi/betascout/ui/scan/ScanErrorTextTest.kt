@@ -35,4 +35,8 @@ class ScanErrorTextTest {
         assertNull(scanErrorRes("scan_failed"))
         assertNull(scanErrorRes("java.io.IOException: timeout"))
     }
+
+    @Test fun missingHistoryExplainsThatTheScanNeverStarted() {
+        assertEquals(R.string.scan_not_started, scanErrorRes("history_unavailable"))
+    }
 }

@@ -322,6 +322,7 @@ internal class ScanWorkTracker {
 internal fun scanErrorRes(error: String): Int? = when (error) {
     BetaScanWorker.ERROR_SCAN_IN_PROGRESS -> R.string.account_scan_in_progress
     BetaScanWorker.ERROR_SCAN_BLOCKED -> R.string.account_scan_blocked
+    BetaScanWorker.ERROR_HISTORY_UNAVAILABLE -> R.string.scan_not_started
     BetaScanWorker.ERROR_UNRECORDED -> R.string.scan_unrecorded
     else -> null
 }

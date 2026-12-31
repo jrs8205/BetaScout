@@ -1,8 +1,15 @@
 package org.jarsi.betascout.work
 
+import androidx.work.ListenableWorker.Result as WorkResult
 import androidx.work.WorkInfo
 import androidx.work.workDataOf
+import com.google.common.util.concurrent.ListenableFuture
 import java.util.UUID
+import java.util.concurrent.Executor
+import java.util.concurrent.FutureTask
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runTest
 import org.jarsi.betascout.domain.DataError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -166,5 +173,56 @@ class ScanRecordPolicyTest {
         assertTrue(delayed.intervalDuration > 0)
         assertEquals(delayed.intervalDuration, delayed.initialDelay)
         assertEquals(0L, BetaScanScheduler.periodicRequest(delayFirst = false).workSpec.initialDelay)
+    }
+
+    @Test
+    fun historyFailureStopsAfterThreeRetriesWithAnOwnedManualFallback() {
+        for (manual in listOf(true, false)) {
+            for (attempt in 0..2) assertEquals(WorkResult.retry(), historyFailure(manual, attempt))
+        }
+        assertEquals(WorkResult.success(), historyFailure(false, 3))
+        val expected = workDataOf(
+            BetaScanWorker.KEY_OUTCOME to BetaScanWorker.OUTCOME_UNRECORDED,
+            BetaScanWorker.KEY_ERROR to "history_unavailable",
+            BetaScanWorker.KEY_ORDER to 0L,
+        )
+        assertEquals(WorkResult.failure(expected), historyFailure(true, 3))
+        assertEquals(WorkResult.failure(expected), historyFailure(true, 10))
+    }
+
+    private class HistoryRead(private val result: () -> List<WorkInfo>) :
+        FutureTask<List<WorkInfo>>({ result() }), ListenableFuture<List<WorkInfo>> {
+        private var notifyDone: (() -> Unit)? = null
+
+        override fun addListener(listener: Runnable, executor: Executor) {
+            notifyDone = { executor.execute(listener) }
+            if (isDone) done()
+        }
+
+        override fun done() {
+            notifyDone?.invoke()
+        }
+    }
+
+    @Test
+    fun workHistoryResumesOnCompletionAndCancelsWithTheCaller() = runTest {
+        val read = HistoryRead {
+            listOf(
+                WorkInfo(
+                    UUID.randomUUID(), WorkInfo.State.FAILED, emptySet(),
+                    workDataOf(BetaScanWorker.KEY_ORDER to 17L),
+                ),
+            )
+        }
+        val waiting = async(start = CoroutineStart.UNDISPATCHED) { awaitHistoryOrder(read) }
+        assertFalse(waiting.isCompleted)
+        read.run()
+        assertEquals(17L, waiting.await())
+
+        val pending = HistoryRead { error("cancelled history must not run") }
+        val cancelled = async(start = CoroutineStart.UNDISPATCHED) { awaitHistoryOrder(pending) }
+        cancelled.cancel()
+        cancelled.join()
+        assertTrue(pending.isCancelled)
     }
 }

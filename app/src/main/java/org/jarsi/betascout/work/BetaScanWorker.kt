@@ -14,12 +14,14 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.google.common.util.concurrent.ListenableFuture
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.suspendCancellableCoroutine
+import androidx.work.ListenableWorker.Result as WorkResult
 import org.jarsi.betascout.R
 import org.jarsi.betascout.data.crowd.DiscoveryReporter
 import org.jarsi.betascout.data.settings.LastScanInfo
@@ -73,6 +75,31 @@ internal fun requestIsFor(requestedFor: Long?, generation: Long): Boolean =
  */
 internal fun highestOrderOnRecord(infos: List<WorkInfo>): Long =
     infos.maxOfOrNull { it.outputData.getLong(BetaScanWorker.KEY_ORDER, 0L) } ?: 0L
+
+internal suspend fun awaitHistoryOrder(history: ListenableFuture<List<WorkInfo>>): Long =
+    suspendCancellableCoroutine { continuation ->
+        continuation.invokeOnCancellation { history.cancel(false) }
+        history.addListener({
+            // The listener runs only after completion, so get never blocks.
+            continuation.resumeWith(runCatching { highestOrderOnRecord(history.get()) })
+        }, { it.run() })
+    }
+
+private const val HISTORY_RETRIES = 3
+
+internal fun historyFailure(manual: Boolean, attempt: Int): WorkResult = when {
+    attempt < HISTORY_RETRIES -> WorkResult.retry()
+    !manual -> WorkResult.success()
+    // No ordering base. Even computing a fallback via scanOrder would settle
+    // the sequence below potentially newer records from the previous process.
+    else -> WorkResult.failure(
+        workDataOf(
+            BetaScanWorker.KEY_OUTCOME to BetaScanWorker.OUTCOME_UNRECORDED,
+            BetaScanWorker.KEY_ERROR to BetaScanWorker.ERROR_HISTORY_UNAVAILABLE,
+            BetaScanWorker.KEY_ORDER to 0L,
+        ),
+    )
+}
 
 /** How often a run that could not read the stored session is started again. */
 private const val UNREADABLE_SESSION_RETRIES = 3
@@ -139,12 +166,10 @@ class BetaScanWorker @AssistedInject constructor(
         // Establish that older outcomes can be ordered before fetching any pages.
         // WorkManager will retry the same request if its history is temporarily unavailable.
         val priorOrder = settings.priorScanOrder {
-            highestOrderOnRecord(
-                WorkManager.getInstance(applicationContext)
-                    .getWorkInfosForUniqueWorkFlow(BetaScanScheduler.MANUAL_WORK_NAME)
-                    .first(),
-            )
-        } ?: return Result.retry()
+            val history = WorkManager.getInstance(applicationContext)
+                .getWorkInfosForUniqueWork(BetaScanScheduler.MANUAL_WORK_NAME)
+            awaitHistoryOrder(history)
+        } ?: return historyFailure(manual, runAttemptCount)
 
         if (manual) {
             // Best effort: without foreground promotion the scan still runs, it just
@@ -419,6 +444,7 @@ class BetaScanWorker @AssistedInject constructor(
         const val KEY_ORDER = "order"
 
         /** Code for "ended badly, and nothing more is known". */
+        const val ERROR_HISTORY_UNAVAILABLE = "history_unavailable"
         const val ERROR_UNRECORDED = "unrecorded"
 
         private const val SESSION_TAG = "session:"

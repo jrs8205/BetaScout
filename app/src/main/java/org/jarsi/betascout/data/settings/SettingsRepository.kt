@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 import org.jarsi.betascout.domain.PlaySession
+import org.jarsi.betascout.localFailureText
 
 // Legacy and uninterrupted installations count up from zero. Reserve a distinct
 // negative range for each replacement, outside the file that just failed. An
@@ -775,11 +776,11 @@ class SettingsRepository internal constructor(
     /** Before the first ordered write, an unavailable work history leaves the starting order unknown. */
     internal suspend fun priorScanOrder(readWorkOrder: suspend () -> Long): Long? =
         scanSequence.start ?: try {
-            readWorkOrder()
+            kotlinx.coroutines.withTimeoutOrNull(5_000L) { readWorkOrder() }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.w("BetaScout", "scan: the work record could not be read", e)
+            android.util.Log.w("BetaScout", "scan: the work record could not be read: " + localFailureText(e))
             null
         }
 

@@ -110,4 +110,19 @@ class ScanOrderTest {
 
         assertNull(settings(store).scanOrder(1, ordersOnRecord = 0))
     }
+
+    @Test
+    fun stalledHistoryTimesOutWithoutSettingTheBaseOrSwallowingCancellation() = runTest {
+        val settings = settings(FlakyStore())
+        val result = settings.priorScanOrder {
+            kotlinx.coroutines.delay(5_001)
+            42
+        }
+        assertNull(result)
+        assertEquals(5_000L, testScheduler.currentTime)
+        assertNull(settings.priorScanOrder { throw IOException("history") })
+        val cancelled = runCatching { settings.priorScanOrder { throw kotlinx.coroutines.CancellationException() } }
+        assertTrue(cancelled.exceptionOrNull() is kotlinx.coroutines.CancellationException)
+        assertEquals(14L, settings.priorScanOrder { 14 })
+    }
 }
