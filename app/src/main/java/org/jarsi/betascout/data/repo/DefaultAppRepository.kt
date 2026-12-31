@@ -175,7 +175,6 @@ class DefaultAppRepository(
         takeScanLock()?.let { refusedAt ->
             return@withContext Result.failure(DataError.ScanInProgress(refusedAt))
         }
-        _scanRunning.value = true
         var releasedAt = 0L
         val run = try {
             try {
@@ -193,6 +192,7 @@ class DefaultAppRepository(
                 // and hold this lock while the scan the new sign-in starts is
                 // turned away.
                 sessionError(session)?.let { return@withContext Result.failure(it) }
+                _scanRunning.value = true
                 android.util.Log.d(TAG, "refreshBetaStatus: start force=$force")
                 // One-shot suspend queries, NOT observeAll().first(): a flow's initial
                 // emission can be lost to an invalidation-tracker race, after which

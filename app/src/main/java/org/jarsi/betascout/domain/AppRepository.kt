@@ -13,7 +13,7 @@ interface AppRepository {
      *  suspends forever because nothing rewrites the underlying tables. */
     suspend fun getApps(): List<AppBetaOverview>
 
-    /** True while a status scan holds the scan lock — including the tail of a
+    /** True after a batch scan passes its locked cooldown and session checks — including the tail of a
      *  cancelled run that is still unwinding its in-flight page fetch. UIs gate
      *  their scan controls on this, not on WorkManager state, which reports
      *  CANCELLED before the run has actually released the lock. */

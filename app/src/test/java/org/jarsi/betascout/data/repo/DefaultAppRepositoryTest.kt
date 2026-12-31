@@ -1408,4 +1408,33 @@ class DefaultAppRepositoryTest {
         assertEquals(900L, userDao.get("com.other")!!.lastRemindedAt)
         assertEquals(UserBetaState.JOINED, userDao.get("com.whatsapp")!!.state)
     }
+
+    @Test
+    fun admissionChecksNeverAdvertiseARunningScan() = runTest {
+        for (result in listOf("blocked", "stale", "unreadable", "admitted")) {
+            val cooldown = kotlinx.coroutines.CompletableDeferred<Long?>()
+            val ownership = kotlinx.coroutines.CompletableDeferred<Boolean>()
+            val repo = repository(
+                blockedUntil = { cooldown.await() },
+                ownsSession = { ownership.await() },
+            )
+            val run = async { repo.refreshBetaStatus(session, force = true) }
+            testScheduler.runCurrent()
+            assertFalse(run.isCompleted)
+            assertFalse(repo.scanRunning.value)
+            cooldown.complete(if (result == "blocked") 999L else null)
+            testScheduler.runCurrent()
+            assertFalse(repo.scanRunning.value)
+            if (result == "unreadable") ownership.completeExceptionally(java.io.IOException())
+            else ownership.complete(result == "admitted")
+            val error = run.await().exceptionOrNull()
+            when (result) {
+                "blocked" -> assertTrue(error is DataError.ScanBlocked)
+                "stale" -> assertTrue(error is DataError.StaleSession)
+                "unreadable" -> assertTrue(error is DataError.UnreadableSession)
+                else -> assertTrue(error == null)
+            }
+            assertFalse(repo.scanRunning.value)
+        }
+    }
 }
