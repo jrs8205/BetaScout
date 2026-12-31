@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { mergeCatalogEntries, accumulateCatalog } from '../src/merge.js';
+import { mergeCatalogEntries } from '../src/merge.js';
+import { restore, harvest } from '../src/state.js';
+import { buildCatalogEntry } from '../src/catalog.js';
 
 test('gplay data enriches a discovered app as authoritative', () => {
   const entries = mergeCatalogEntries(
     [{ packageName: 'com.a', appName: 'A' }],
-    [{ packageName: 'com.a', available: true, subscribed: false, versionCode: 100, name: 'App A' }],
+    [{ packageName: 'com.a', kind: 'present', subscribed: false, versionCode: 100, name: 'App A' }],
   );
 
   const entry = entries.find((e) => e.packageName === 'com.a');
@@ -16,10 +18,10 @@ test('gplay data enriches a discovered app as authoritative', () => {
   assert.equal(entry.source, 'GPLAYAPI');
 });
 
-test('gplay availability=false overrides APKMirror discovery', () => {
+test('unrestricted no program overrides APKMirror discovery', () => {
   const entries = mergeCatalogEntries(
     [{ packageName: 'com.b', appName: 'B' }],
-    [{ packageName: 'com.b', available: false, versionCode: 5, name: 'B' }],
+    [{ packageName: 'com.b', kind: 'noProgram', restriction: 1, versionCode: 5, name: 'B' }],
   );
 
   assert.equal(entries.find((e) => e.packageName === 'com.b').hasBeta, false);
@@ -46,57 +48,53 @@ test('a gplay error counts as no data', () => {
 test('a gplay-only package is included', () => {
   const entries = mergeCatalogEntries(
     [],
-    [{ packageName: 'com.e', available: true, versionCode: 9, name: 'E' }],
+    [{ packageName: 'com.e', kind: 'present', versionCode: 9, name: 'E' }],
   );
 
   assert.equal(entries.find((e) => e.packageName === 'com.e').source, 'GPLAYAPI');
 });
 
-test('an unverified sighting cannot downgrade a verified entry', () => {
-  // One night with gplay down turns a re-appearing package into a bare
-  // APKMIRROR entry; overwriting would lose the versionCode and verified name.
-  const merged = accumulateCatalog(
-    [
-      { packageName: 'com.a', productionVersionCode: 7, source: 'GPLAYAPI', appName: 'App A' },
-      { packageName: 'com.b', productionVersionCode: 9, source: 'CROWD', appName: 'App B' },
-    ],
-    [
-      { packageName: 'com.a', source: 'APKMIRROR', appName: 'A (beta) APK' },
-      { packageName: 'com.b', source: 'APKMIRROR', appName: 'B beta' },
-    ],
-  );
+function feedRun(source, response) {
+  const pkg = 'com.a';
+  const original = { ...buildCatalogEntry({ packageName: pkg, appName: 'Original' }), source };
+  const legacy = { version: 2, programs: [original] };
+  const state = restore({ legacy, now: 1 });
+  harvest(state, {
+    now: 2, recheckCap: 0, verify: () => response,
+    discovered: [{ packageName: pkg, appName: 'New sighting' }, { packageName: 'com.b', appName: 'B' }],
+  });
+  return state.programs;
+}
 
-  const byPackage = Object.fromEntries(merged.map((e) => [e.packageName, e]));
-  assert.equal(byPackage['com.a'].source, 'GPLAYAPI');
-  assert.equal(byPackage['com.a'].productionVersionCode, 7);
-  assert.equal(byPackage['com.b'].source, 'CROWD');
-  assert.equal(byPackage['com.b'].productionVersionCode, 9);
+test('an unverified sighting cannot downgrade either verified source', () => {
+  for (const source of ['CROWD', 'GPLAYAPI']) {
+    const rows = feedRun(source, null);
+    assert.equal(rows['com.a'].legacy.source, source);
+    assert.equal(rows['com.a'].legacy.appName, 'Original');
+    assert.equal(rows['com.b'].legacy.source, 'APKMIRROR');
+  }
 });
 
-test('an apkmirror entry still updates an apkmirror entry', () => {
-  const merged = accumulateCatalog(
-    [{ packageName: 'com.a', source: 'APKMIRROR', appName: 'Old Name' }],
-    [{ packageName: 'com.a', source: 'APKMIRROR', appName: 'New Name' }],
-  );
-
-  assert.equal(merged.find((e) => e.packageName === 'com.a').appName, 'New Name');
+test('a failed verification keeps earlier evidence intact even for a feed row', () => {
+  const rows = feedRun('APKMIRROR', [{ packageName: 'com.a', kind: 'error', error: 'slow' }]);
+  assert.equal(rows['com.a'].legacy.appName, 'Original');
+  assert.equal(rows['com.a'].checkedAt, null);
 });
 
-test('accumulate updates existing entries, keeps unseen ones and adds new ones', () => {
-  const merged = accumulateCatalog(
-    [
-      { packageName: 'com.a', productionVersionCode: 1, source: 'APKMIRROR' },
-      { packageName: 'com.old', productionVersionCode: 7, source: 'GPLAYAPI' },
-    ],
-    [
-      { packageName: 'com.a', productionVersionCode: 2, source: 'GPLAYAPI' },
-      { packageName: 'com.new', productionVersionCode: 3, source: 'GPLAYAPI' },
-    ],
-  );
+test('Play details upgrade a sighting and preserve the original admission day', () => {
+  const rows = feedRun('APKMIRROR', [
+    { packageName: 'com.a', kind: 'present', name: 'Verified', versionCode: 9 },
+  ]);
+  assert.equal(rows['com.a'].legacy.productionVersionCode, 9);
+  assert.equal(rows['com.a'].legacy.source, 'GPLAYAPI');
+  assert.equal(rows['com.a'].addedDay, null);
+});
 
-  const byPackage = Object.fromEntries(merged.map((e) => [e.packageName, e]));
-  assert.equal(merged.length, 3);
-  assert.equal(byPackage['com.a'].productionVersionCode, 2); // fresh wins
-  assert.equal(byPackage['com.old'].productionVersionCode, 7); // kept
-  assert.ok(byPackage['com.new']); // added
+test('restricted absence cannot turn an independent feed sighting into a negative', () => {
+  const feed = [{ packageName: 'org.sighting', appName: 'App' }];
+  const entries = mergeCatalogEntries(feed, [
+    { packageName: 'org.sighting', kind: 'noProgram', restriction: 7 },
+    { packageName: 'org.unknown', kind: 'noProgram' },
+  ]);
+  assert.deepEqual(entries, mergeCatalogEntries(feed, []));
 });

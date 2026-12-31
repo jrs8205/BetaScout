@@ -15,23 +15,14 @@ export function buildCatalogEntry({ packageName, appName }) {
   };
 }
 
-/**
- * Reads the previously published catalog via [read] and returns its programs.
- * A missing file (first run) yields []; any other failure — unreadable file,
- * corrupt JSON, missing programs array — throws, because accumulating from an
- * empty "existing" list would republish a near-empty catalog to every device.
- */
-export function loadPublishedPrograms(read) {
-  let text;
-  try {
-    text = read();
-  } catch (error) {
-    if (error?.code === 'ENOENT') return [];
-    throw error;
+// The existing v2 document is needed even on the first stateful harvest.
+// Losing that baseline must never turn a handful of discoveries into a full replacement.
+export function readPublishedCatalog(read) {
+  const catalog = JSON.parse(read());
+  if (catalog.version !== 2 || !Array.isArray(catalog.programs) || !catalog.programs.length) {
+    throw Error('Expected a non-empty v2 programs array');
   }
-  const programs = JSON.parse(text).programs;
-  if (!Array.isArray(programs)) throw new Error('published catalog has no programs array');
-  return programs;
+  return catalog;
 }
 
 /** Wraps entries into a versioned catalog, deduplicated by package name and sorted. */

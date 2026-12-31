@@ -1,14 +1,11 @@
-// Harvest pipeline: discover beta apps from APKMirror, confirm/enrich a curated
-// seed + the discoveries via the authoritative gplayapi tool, merge, accumulate
-// into the published catalog, and write catalog/catalog.json.
-//
+// The nightly harvest updates one durable state and derives both public catalogs.
 // Only metadata is read (no APK downloads). APKMirror requests are spaced by the
 // robots.txt crawl delay and capped per run; anything skipped is logged.
 //
 // Set GPLAY_ENABLED=1 (with a JDK and harvester/.gplay.local) to add the
 // authoritative Google Play data; otherwise the APKMirror signal stands alone.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   parseFeed,
@@ -17,21 +14,11 @@ import {
   extractPackageName,
   appNameFromTitle,
 } from './apkmirror.js';
-import { buildCatalog, loadPublishedPrograms } from './catalog.js';
-import { mergeCatalogEntries, accumulateCatalog } from './merge.js';
-import { runGplay } from './gplay.js';
+import { readPublishedCatalog } from './catalog.js';
+import { restore, harvest, documents, serialize, validateRemovalDays } from './state.js';
+import { runGplay, SAFE_PACKAGE_RE, bridgeDiagnostic } from './gplay.js';
 import { fetchText, sleep } from './fetch.js';
-import {
-  selectHintsToVerify,
-  updateRejected,
-  pruneRejected,
-  updateErrored,
-  clearErrored,
-  partitionVerifyResults,
-  settledForConsume,
-  crowdEntry,
-  fetchHints,
-} from './hints.js';
+import { fetchHints } from './hints.js';
 
 const FEEDS = ['https://www.apkmirror.com/feed/'];
 const CRAWL_DELAY_MS = 3000; // robots.txt: Crawl-delay: 3
@@ -41,28 +28,21 @@ const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url)).replace(/[/\
 const SEED_URL = new URL('../seed-packages.json', import.meta.url);
 const PUBLISHED_URL = new URL('../../catalog/catalog.json', import.meta.url);
 
-const GPLAY_ENABLED = process.env.GPLAY_ENABLED === '1';
-const HINTS_URL = process.env.HINTS_URL;
-const HINTS_TOKEN = process.env.HINTS_TOKEN;
-const GPLAY_HINTS_CAP = Number(process.env.GPLAY_HINTS_CAP ?? 25);
+const STATE_URL = new URL('../../catalog/state.json', import.meta.url);
+const SLIM_URL = new URL('../../catalog/catalog-v3.json', import.meta.url);
+
 const REJECTED_URL = new URL('../hints-rejected.json', import.meta.url);
 const ERRORED_URL = new URL('../hints-errored.json', import.meta.url);
 const CONSUME_PENDING_URL = new URL('../hints-consume-pending.json', import.meta.url);
-const GRADLEW = process.env.GRADLEW || `${REPO_ROOT}${process.platform === 'win32' ? '/gradlew.bat' : '/gradlew'}`;
-const JAVA_HOME = process.env.GPLAY_JAVA_HOME || process.env.JAVA_HOME;
+const GRADLEW = `${REPO_ROOT}${process.platform === 'win32' ? '/gradlew.bat' : '/gradlew'}`;
 
-function loadSeedPackages() {
+function optionalText(read, url) {
   try {
-    return JSON.parse(readFileSync(SEED_URL, 'utf8')).packages ?? [];
-  } catch {
-    return [];
+    return read(url, 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return undefined;
   }
-}
-
-function loadExistingPrograms() {
-  // Missing file = first run; anything else (corrupt JSON, unreadable file)
-  // aborts the run — see loadPublishedPrograms.
-  return loadPublishedPrograms(() => readFileSync(PUBLISHED_URL, 'utf8'));
 }
 
 async function collectBetaAppPages() {
@@ -98,7 +78,7 @@ async function discoverPackages(betaByAppPage) {
       continue;
     }
     const packageName = extractPackageName(text);
-    if (!packageName) {
+    if (!packageName || !SAFE_PACKAGE_RE.test(packageName)) {
       console.error(`  no package on ${page} (skipped)`);
       continue;
     }
@@ -114,154 +94,107 @@ async function discoverPackages(betaByAppPage) {
 /** Returns per-package results, or null when the whole batch could not run
  *  (tool disabled or crashed) — null carries "this says nothing about the
  *  individual packages" through to the callers. */
-function enrichViaGplay(packageNames) {
-  if (!GPLAY_ENABLED) {
-    console.error('gplay enrichment disabled (set GPLAY_ENABLED=1 to confirm via Google Play).');
+export function enrichViaGplay(packageNames, { env, log, exec }) {
+  if (env.GPLAY_ENABLED !== '1') {
+    log('gplay enrichment disabled (set GPLAY_ENABLED=1 to confirm via Google Play).');
     return null;
   }
-  console.error(`Confirming ${packageNames.length} package(s) via gplayapi...`);
+  log(`Confirming ${packageNames.length} package(s) via gplayapi...`);
   try {
-    return runGplay(packageNames, { gradlew: GRADLEW, projectRoot: REPO_ROOT, javaHome: JAVA_HOME });
-  } catch (error) {
-    console.error(`gplay enrichment failed (continuing with APKMirror only): ${error.message}`);
-    return null;
-  }
-}
-
-function loadRejected() {
-  try {
-    return JSON.parse(readFileSync(REJECTED_URL, 'utf8')).rejected ?? [];
-  } catch {
-    return [];
-  }
-}
-
-function saveRejected(rejected) {
-  writeFileSync(REJECTED_URL, JSON.stringify({ rejected }, null, 2) + '\n');
-}
-
-function loadErrored() {
-  try {
-    return JSON.parse(readFileSync(ERRORED_URL, 'utf8')).errored ?? [];
-  } catch {
-    return [];
-  }
-}
-
-function saveErrored(errored) {
-  writeFileSync(ERRORED_URL, JSON.stringify({ errored }, null, 2) + '\n');
-}
-
-/**
- * Fetches crowd hints from the Worker, verifies at most GPLAY_HINTS_CAP new
- * packages via gplayapi and returns the verified ones as CROWD catalog entries.
- * Every failure path degrades to "skip" — the normal harvest must never depend
- * on the hints pipeline being up.
- */
-async function processHints(knownPrograms) {
-  if (!HINTS_URL || !HINTS_TOKEN) {
-    console.error('hints step skipped (HINTS_URL/HINTS_TOKEN not set).');
-    return [];
-  }
-  let hints;
-  try {
-    hints = await fetchHints(HINTS_URL, HINTS_TOKEN, fetch);
-  } catch (error) {
-    console.error(`hints fetch failed (skipping the step): ${error.message}`);
-    return [];
-  }
-  if (hints.length === 0) {
-    console.log('Hints: none pending.');
-    return [];
-  }
-
-  const rejected = loadRejected();
-  const priorErrored = loadErrored();
-  const { verify, alreadyInCatalog, cooling, retired, erroring, overflow } =
-    selectHintsToVerify(hints, {
-      catalogPackages: new Set(knownPrograms.map((p) => p.packageName)),
-      rejected,
-      errored: priorErrored,
-      now: Date.now(),
-      cap: GPLAY_HINTS_CAP,
+    return runGplay(packageNames, {
+      gradlew: env.GRADLEW || GRADLEW, projectRoot: REPO_ROOT,
+      javaHome: env.GPLAY_JAVA_HOME || env.JAVA_HOME, exec,
     });
-  console.log(
-    `Hints: ${hints.length} pending; verifying ${verify.length} ` +
+  } catch (error) {
+    log(`gplay enrichment failed (${bridgeDiagnostic(error)}). Batch stays pending.`);
+    return null;
+  }
+}
+
+async function readHints(env, fetchImpl, log) {
+  if (!env.HINTS_URL || !env.HINTS_TOKEN) {
+    log('hints step skipped (HINTS_URL/HINTS_TOKEN not set).');
+    return null;
+  }
+  try {
+    return await fetchHints(env.HINTS_URL, env.HINTS_TOKEN, fetchImpl);
+  } catch {
+    log('hints fetch failed (skipping the step).');
+    return null;
+  }
+}
+
+function logResults({ queue, removed, summary, warnOpenMisses }, log, listed) {
+  const { controls, rotation, deferred } = summary;
+  if (controls.unconfirmed?.length) {
+    log('::warning::Play controls not confirmed: ' + controls.unconfirmed.join(', '));
+  }
+  if (!controls.passed) {
+    log(`::warning::Play controls failed (${controls.present} present, ${controls.conclusive} conclusive, ` +
+      `${controls.expected} expected). Ignored ${summary.suppressedNegatives} negative results.`);
+  }
+  if (rotation.suppressed) {
+    log(`::warning::Play rotation suppressed (${rotation.negatives}/${rotation.conclusive} negative today). ` +
+      `Ignored ${summary.suppressedNegatives} negative results.`);
+  }
+  if (warnOpenMisses) {
+    log(`::warning::Unconfirmed programs: ${summary.openMisses.total}/${summary.programs} ` +
+      '(more than 10% of the catalog). Check Play visibility and recheck results.');
+  }
+  if (deferred) {
+    log(`::warning::Deferred ${deferred} removals at the daily cap of ${summary.removalCap}. ` +
+      'These packages will be checked again next night.');
+  }
+  const { verify, alreadyInCatalog, cooling, retired, erroring, overflow } = queue.selection;
+  if (queue.pending) {
+    log(`Hints: ${queue.pending} pending; verifying ${verify.length} ` +
       `(in catalog ${alreadyInCatalog.length}, cooling ${cooling.length}, ` +
-      `retired ${retired.length}, error-cooldown ${erroring.length}, ` +
-      `over cap ${overflow.length}).`,
-  );
+      `retired ${retired.length}, error-cooldown ${erroring.length}, over cap ${overflow.length}).`);
+    if (queue.failed) {
+      log(`gplay batch failed: ${queue.failed} hint(s) stay pending untouched (no error cooldown).`);
+    }
+    for (const { packageName, error } of queue.errors) log(`  hint ${packageName}: ${error}`);
+    log(`Hints verified: ${queue.added} added as CROWD, ${queue.rejected} rejected, ` +
+      `${queue.errors.length} errored (stay pending).`);
+  } else if (listed) {
+    log('Hints: none pending.');
+  }
+  for (const row of removed) log('Removed ' + JSON.stringify(row));
+  log('Harvest ' + JSON.stringify(summary));
+}
 
-  const results = verify.length > 0 ? enrichViaGplay(verify) : [];
-  const { confirmed, rejected: rejectedNow, errored, batchFailed } =
-    partitionVerifyResults(verify, results);
-  if (batchFailed) {
-    console.error(
-      `gplay batch failed: ${verify.length} hint(s) stay pending untouched (no error cooldown).`,
-    );
-  }
-  // Errored hints stay pending on the Worker; after ERROR_COOLDOWN_ATTEMPTS
-  // failures they stop occupying verify slots (see selectHintsToVerify).
-  for (const { packageName, error } of errored) {
-    console.error(`  hint ${packageName}: ${error}`);
-  }
-  const entries = confirmed.map(crowdEntry);
-  const nextRejected = pruneRejected(updateRejected(rejected, rejectedNow, Date.now()), Date.now());
-  if (rejectedNow.length > 0 || nextRejected.length !== rejected.length) {
-    saveRejected(nextRejected);
-  }
-  if (verify.length > 0 && !batchFailed) {
-    const settled = [...confirmed.map((r) => r.packageName), ...rejectedNow];
-    saveErrored(updateErrored(clearErrored(priorErrored, settled), errored, Date.now()));
-  }
-
-  // Merged, rejected, already-in-catalog, retired (erroring past
-  // ERROR_RETIRE_ATTEMPTS) and cooling (rejected on an earlier run whose
-  // consume failed) hints are all settled; only pending ones (over cap, gplay
-  // errors still below the retire limit) stay on the Worker. Settled hints are NOT consumed
-  // here: the list is recorded for the workflow's final step, which consumes
-  // only after the catalog has been durably published (KV + git). A failed
-  // publish leaves them pending, and the next run settles them again instead
-  // of losing verified candidates.
-  const consumed = settledForConsume({
-    confirmedPackages: entries.map((e) => e.packageName),
-    rejectedNow,
-    alreadyInCatalog,
-    cooling,
-    retired,
+export async function main({
+  now = Date.now(), env = process.env, read = readFileSync, write = writeFileSync,
+  discover = async () => discoverPackages(await collectBetaAppPages()),
+  fetchImpl = fetch, log = console.log,
+  verify = names => enrichViaGplay(names, { env, log }),
+} = {}) {
+  const removalDays = validateRemovalDays(env.GPLAY_REMOVAL_DAYS === undefined
+    ? undefined : Number(env.GPLAY_REMOVAL_DAYS));
+  const legacy = readPublishedCatalog(() => read(PUBLISHED_URL, 'utf8'));
+  const slimText = optionalText(read, SLIM_URL);
+  const slim = JSON.parse(slimText ?? 'null');
+  const state = restore({
+    legacy, saved: optionalText(read, STATE_URL), now,
+    initialized: slimText !== undefined || env.CATALOG_INITIALIZED === '1',
   });
-  writeFileSync(CONSUME_PENDING_URL, JSON.stringify({ packages: consumed }, null, 2) + '\n');
-  console.log(
-    `Hints verified: ${entries.length} added as CROWD, ${rejectedNow.length} rejected, ` +
-      `${errored.length} errored (stay pending).`,
-  );
-  return entries;
+  const seeds = JSON.parse(read(SEED_URL, 'utf8')).packages;
+  const discovered = await discover();
+  const hints = await readHints(env, fetchImpl, log);
+  const result = harvest(state, {
+    now, discovered, seeds, hints: hints ?? [], verify,
+    rejected: JSON.parse(optionalText(read, REJECTED_URL) ?? '{}').rejected,
+    errored: JSON.parse(optionalText(read, ERRORED_URL) ?? '{}').errored,
+    hintCap: Number(env.GPLAY_HINTS_CAP ?? 25), recheckCap: Number(env.GPLAY_RECHECK_CAP ?? 150),
+    removalCap: Number(env.GPLAY_REMOVAL_CAP ?? 10), removalDays,
+  });
+  const outputs = documents(state, { legacy, slim, now });
+  const writeJson = (url, obj, indent) => write(url, JSON.stringify(obj, null, indent) + '\n');
+  write(STATE_URL, serialize(state));
+  writeJson(PUBLISHED_URL, outputs.legacy, 2);
+  writeJson(SLIM_URL, outputs.slim);
+  writeJson(REJECTED_URL, { rejected: result.rejected }, 2);
+  writeJson(ERRORED_URL, { errored: result.errored }, 2);
+  writeJson(CONSUME_PENDING_URL, { packages: result.consumed }, 2);
+  logResults(result, log, hints !== null);
 }
-
-async function main() {
-  const betaByAppPage = await collectBetaAppPages();
-  console.log(`Beta uploads found in feeds: ${betaByAppPage.size}`);
-
-  const discovered = await discoverPackages(betaByAppPage);
-  const seed = loadSeedPackages();
-  const packagesToConfirm = [...new Set([...discovered.map((d) => d.packageName), ...seed])];
-  const gplayResults = enrichViaGplay(packagesToConfirm) ?? [];
-
-  const fresh = mergeCatalogEntries(discovered, gplayResults);
-  const existing = loadExistingPrograms();
-  const crowd = await processHints([...existing, ...fresh]);
-  const accumulated = accumulateCatalog(existing, [...fresh, ...crowd]);
-  const published = accumulated.filter((e) => e.hasBeta === true);
-
-  const catalog = buildCatalog(published, { generatedAt: Date.now() });
-  mkdirSync(fileURLToPath(new URL('.', PUBLISHED_URL)), { recursive: true });
-  writeFileSync(PUBLISHED_URL, JSON.stringify(catalog, null, 2) + '\n');
-
-  const confirmed = published.filter((e) => e.source === 'GPLAYAPI').length;
-  console.log(`\nWrote catalog/catalog.json: ${catalog.programs.length} program(s), ${confirmed} confirmed via Google Play.`);
-}
-
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});

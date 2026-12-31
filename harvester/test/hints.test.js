@@ -199,15 +199,15 @@ test('re-rejecting refreshes the timestamp', () => {
 test('verify results split into confirmed, rejected and errored', () => {
   const verify = ['com.ok', 'com.gone', 'com.broken'];
   const results = [
-    { packageName: 'com.ok', available: true, versionCode: 7, name: 'Ok App' },
-    { packageName: 'com.gone', available: false },
+    { packageName: 'com.ok', kind: 'present', versionCode: 7, name: 'Ok App' },
+    { packageName: 'com.gone', kind: 'noProgram', restriction: 1 },
     { packageName: 'com.broken', error: 'Status{code=NOT_FOUND}' },
   ];
 
   const { confirmed, rejected, errored } = partitionVerifyResults(verify, results);
 
   assert.deepEqual(confirmed, [
-    { packageName: 'com.ok', available: true, versionCode: 7, name: 'Ok App' },
+    { packageName: 'com.ok', kind: 'present', versionCode: 7, name: 'Ok App' },
   ]);
   assert.deepEqual(rejected, ['com.gone']);
   assert.deepEqual(errored, [
@@ -215,9 +215,9 @@ test('verify results split into confirmed, rejected and errored', () => {
   ]);
 });
 
-test('an app with no testing program at all is rejected, not errored', () => {
+test('only unrestricted absence permits a hint rejection', () => {
   const verify = ['com.noprogram'];
-  const results = [{ packageName: 'com.noprogram', available: null, name: 'Plain App' }];
+  const results = [{ packageName: 'com.noprogram', kind: 'noProgram', restriction: 1, name: 'Plain App' }];
 
   const { confirmed, rejected, errored } = partitionVerifyResults(verify, results);
 
@@ -228,7 +228,7 @@ test('an app with no testing program at all is rejected, not errored', () => {
 
 test('packages without a usable gplayapi result are errored, not dropped', () => {
   const verify = ['com.missing', 'com.noavail'];
-  const results = [{ packageName: 'com.noavail', available: undefined, name: 'X' }];
+  const results = [{ packageName: 'com.noavail', kind: 'missing', status: 404, name: 'X' }];
 
   const { confirmed, rejected, errored } = partitionVerifyResults(verify, results);
 
@@ -236,7 +236,7 @@ test('packages without a usable gplayapi result are errored, not dropped', () =>
   assert.deepEqual(rejected, []);
   assert.deepEqual(errored, [
     { packageName: 'com.missing', error: 'no result from gplayapi' },
-    { packageName: 'com.noavail', error: 'no availability in gplayapi output' },
+    { packageName: 'com.noavail', error: 'HTTP 404' },
   ]);
 });
 
@@ -320,7 +320,7 @@ test('a missing or empty pending file is a consume no-op', async () => {
 test('a verified hint becomes a CROWD catalog entry', () => {
   const entry = crowdEntry({
     packageName: 'com.crowd.app',
-    available: true,
+    kind: 'present',
     versionCode: 42,
     name: 'Crowd App',
   });
@@ -334,4 +334,15 @@ test('a verified hint becomes a CROWD catalog entry', () => {
     source: 'CROWD',
     notes: 'Reported by users, confirmed via Google Play',
   });
+});
+
+test('hint partitioning never treats restricted or unknown availability as a rejection', () => {
+  const names = ['org.restricted', 'org.unknown'];
+  const result = partitionVerifyResults(names, [
+    { packageName: names[0], kind: 'noProgram', restriction: 2 },
+    { packageName: names[1], kind: 'noProgram' },
+  ]);
+  assert.deepEqual(result.rejected, []);
+  assert.deepEqual(result.confirmed, []);
+  assert.deepEqual(result.errored, names.map(packageName => ({ packageName, error: 'restricted' })));
 });

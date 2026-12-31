@@ -11,6 +11,7 @@ repositories {
 // classes.jar directly and supply tiny android.* stubs (see src/main/java/android).
 // Transitive deps mirror gplayapi's POM, with coroutines-core instead of -android.
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation(files("libs/gplayapi-3.4.2.jar"))
     implementation("org.jetbrains.kotlin:kotlin-parcelize-runtime:2.0.20")
     implementation("com.google.code.gson:gson:2.11.0")
@@ -21,4 +22,9 @@ dependencies {
 
 application {
     mainClass.set("MainKt")
+}
+
+tasks.test {
+    // Node discovers every .js under a directory named "test", including Gradle's report.js.
+    reports.html.outputLocation.set(layout.buildDirectory.dir("reports/verification"))
 }

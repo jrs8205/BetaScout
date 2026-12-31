@@ -7,6 +7,6 @@
   "license": "GPL-3.0-or-later",
   "scripts": {
     "test": "node --test",
-    "harvest": "node src/run.js"
+    "harvest": "node src/harvest-cli.js"
   }
 }

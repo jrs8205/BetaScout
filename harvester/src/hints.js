@@ -3,6 +3,8 @@
 // are only candidates — nothing reaches the catalog without gplayapi saying
 // the package really has a testing program.
 
+import { restrictedNoProgram } from './checks.js';
+
 export const REJECTED_TTL_MS = 30 * 24 * 3600 * 1000;
 // A hint that keeps erroring in gplayapi stops occupying verify slots after
 // this many attempts and gets one retry per TTL window.
@@ -18,12 +20,12 @@ export const ERROR_RETIRE_ATTEMPTS = 5;
  * Splits pending hints into what this run verifies and what it skips.
  * @param hints [{packageName, firstSeen, count}]
  * @param options {catalogPackages: Set, rejected: [{packageName, rejectedAt}],
- *   errored: [{packageName, attempts, lastError, lastErrorAt}], now, cap}
- * @returns {verify, alreadyInCatalog, cooling, retired, erroring, overflow} —
+ *   errored: [{packageName, attempts, lastError, lastErrorAt}], now, cap, attempted: Set}
+ * @returns {verify, alreadyInCatalog, cooling, retired, erroring, attemptedToday, overflow} —
  *   package name arrays; verify is oldest-first so long-waiting hints go before
  *   fresh ones.
  */
-export function selectHintsToVerify(hints, { catalogPackages, rejected, errored = [], now, cap }) {
+export function selectHintsToVerify(hints, { catalogPackages, rejected, errored = [], now, cap, attempted = new Set() }) {
   const coolingSet = new Set(
     rejected
       .filter((entry) => now - entry.rejectedAt < REJECTED_TTL_MS)
@@ -45,6 +47,7 @@ export function selectHintsToVerify(hints, { catalogPackages, rejected, errored 
   const retired = [];
   const erroring = [];
   const overflow = [];
+  const attemptedToday = [];
   const oldestFirst = [...hints].sort((a, b) => (a.firstSeen ?? 0) - (b.firstSeen ?? 0));
   for (const hint of oldestFirst) {
     const packageName = hint.packageName;
@@ -56,13 +59,15 @@ export function selectHintsToVerify(hints, { catalogPackages, rejected, errored 
       retired.push(packageName);
     } else if (erroringSet.has(packageName)) {
       erroring.push(packageName);
+    } else if (attempted.has(packageName)) {
+      attemptedToday.push(packageName);
     } else if (verify.length < cap) {
       verify.push(packageName);
     } else {
       overflow.push(packageName);
     }
   }
-  return { verify, alreadyInCatalog, cooling, retired, erroring, overflow };
+  return { verify, alreadyInCatalog, cooling, retired, erroring, attemptedToday, overflow };
 }
 
 /**
@@ -89,14 +94,15 @@ export function partitionVerifyResults(verify, results) {
       errored.push({ packageName, error: 'no result from gplayapi' });
     } else if (result.error !== undefined) {
       errored.push({ packageName, error: result.error });
-    } else if (result.available === true) {
+    } else if (result.kind === 'present') {
       confirmed.push(result);
-    } else if (result.available === false || result.available === null) {
-      // false = program exists but is unavailable; null = no program at all.
-      // Both mean "no joinable beta" — reject with the 30-day cooldown.
+    } else if (restrictedNoProgram(result)) {
+      errored.push({ packageName, error: 'restricted' });
+    } else if (result.kind === 'noProgram') {
       rejected.push(packageName);
     } else {
-      errored.push({ packageName, error: 'no availability in gplayapi output' });
+      // Unlisted or region-limited apps keep the existing retry and retirement policy.
+      errored.push({ packageName, error: result.kind === 'missing' ? 'HTTP 404' : 'invalid result' });
     }
   }
   return { confirmed, rejected, errored, batchFailed: false };
@@ -161,7 +167,7 @@ export function crowdEntry(gplayResult) {
   return {
     packageName: gplayResult.packageName,
     appName: gplayResult.name || gplayResult.packageName,
-    hasBeta: gplayResult.available,
+    hasBeta: true,
     productionVersionCode: gplayResult.versionCode,
     liveStatus: 'UNKNOWN',
     source: 'CROWD',

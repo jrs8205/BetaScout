@@ -1,13 +1,11 @@
 # Scheduled harvest: refresh the beta catalog from APKMirror + Google Play
-# (via gplayapi) and commit catalog/catalog.json.
+# (via gplayapi) and publish the two catalogs from Git to KV.
 #
 # Requires two repository secrets for a THROWAWAY Google account (never a
 # personal one — this uses Google Play's unofficial API):
 #   GPLAY_EMAIL       the account email
 #   GPLAY_AAS_TOKEN   its AAS master token (from harvester/tools/get-aas-token.mjs)
 #
-# Until Cloudflare serving is set up, the catalog is published by committing it
-# here (fetchable via GitHub raw); that publish step will later target KV instead.
 
 name: Harvest beta catalog
 
@@ -15,6 +13,11 @@ on:
   schedule:
     - cron: '17 4 * * *' # daily at 04:17 UTC
   workflow_dispatch:
+    inputs:
+      removal_cap:
+        description: 'Maximum removals this UTC day (0 pauses removals)'
+        type: string
+        default: '10'
 
 permissions:
   contents: write
@@ -28,6 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Reruns and queued dispatches must include the last successful harvest.
+          ref: main
+          # Distinguish initial bootstrap from a deleted state, even if both outputs went away.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -60,7 +68,13 @@ jobs:
           HINTS_URL: https://betascout-catalog.jarsi.workers.dev/hints
           HINTS_TOKEN: ${{ secrets.HINTS_TOKEN }}
           GPLAY_HINTS_CAP: '100'
-        run: node harvester/src/run.js
+          GPLAY_RECHECK_CAP: '150'
+          GPLAY_REMOVAL_DAYS: '90'
+          GPLAY_REMOVAL_CAP: ${{ inputs.removal_cap || '10' }}
+        run: |
+          previous=$(git log -1 --format=%H -- catalog/state.json)
+          if [ -n "$previous" ]; then export CATALOG_INITIALIZED=1; fi
+          node harvester/src/harvest-cli.js
 
       - name: Remove credentials
         if: always()
@@ -72,9 +86,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add catalog/catalog.json
-          git add harvester/hints-rejected.json 2>/dev/null || true
-          git add harvester/hints-errored.json 2>/dev/null || true
+          git add catalog/catalog.json catalog/catalog-v3.json catalog/state.json
+          git add harvester/hints-rejected.json harvester/hints-errored.json
           if git diff --staged --quiet; then
             echo "No catalog changes."
           else
@@ -105,11 +118,8 @@ jobs:
             echo "CLOUDFLARE_API_TOKEN not set; failing so hints are not consumed." >&2
             exit 1
           fi
-          # Pinned: this step holds the Cloudflare token, so it must not pull
-          # whatever wrangler release is newest that night.
-          npx --yes wrangler@4.151.3 kv key put --remote \
-            --namespace-id 5deb2577b8524356a98468b5fb60f5df \
-            catalog --path catalog/catalog.json
+          # The publisher pins wrangler, uploads both digest targets, then switches catalog.
+          node harvester/src/publish-cli.js
 
       # Runs last on purpose: hints are consumed from the Worker only once the
       # catalog they settled into has been durably published to BOTH git and
