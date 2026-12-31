@@ -229,30 +229,6 @@
       "rejectedAt": 1798631812250
     },
     {
-      "packageName": "com.innersloth.spacemafia",
-      "rejectedAt": 1796052810985
-    },
-    {
-      "packageName": "com.totech.phoneasmic",
-      "rejectedAt": 1796052810985
-    },
-    {
-      "packageName": "tk.zwander.rootactivitylauncher",
-      "rejectedAt": 1796052810985
-    },
-    {
-      "packageName": "com.walk.it.win.app",
-      "rejectedAt": 1796052810985
-    },
-    {
-      "packageName": "com.ebates",
-      "rejectedAt": 1796052810985
-    },
-    {
-      "packageName": "com.larks.x15.gplay",
-      "rejectedAt": 1796052810985
-    },
-    {
       "packageName": "com.sameerasw.overcast",
       "rejectedAt": 1796165024353
     },
@@ -1487,6 +1463,34 @@
     {
       "packageName": "tz.go.mawasiliano.jamiiapps",
       "rejectedAt": 1798631812250
+    },
+    {
+      "packageName": "com.aklova.brightlimit",
+      "rejectedAt": 1798719887422
+    },
+    {
+      "packageName": "com.clipoverflow",
+      "rejectedAt": 1798719887422
+    },
+    {
+      "packageName": "com.ronald.atrium",
+      "rejectedAt": 1798719887422
+    },
+    {
+      "packageName": "com.robinhomeai.app",
+      "rejectedAt": 1798719887422
+    },
+    {
+      "packageName": "com.estmob.android.sendanywhere",
+      "rejectedAt": 1798719887422
+    },
+    {
+      "packageName": "com.instagram.lite",
+      "rejectedAt": 1798719887422
+    },
+    {
+      "packageName": "org.torproject.torbrowser",
+      "rejectedAt": 1798719887422
     }
   ]
 }

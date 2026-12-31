@@ -98,9 +98,9 @@
     },
     {
       "packageName": "com.xiaomi.calendar",
-      "attempts": 5,
+      "attempts": 6,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1791200039225
+      "lastErrorAt": 1798719887424
     },
     {
       "packageName": "com.miui.securitycenter",
@@ -212,9 +212,9 @@
     },
     {
       "packageName": "com.google.android.apps.betterbug",
-      "attempts": 6,
+      "attempts": 7,
       "lastError": "AppNotFound: null",
-      "lastErrorAt": 1795616935922
+      "lastErrorAt": 1798719887424
     },
     {
       "packageName": "com.andreacioccarelli.vmtweaker",
@@ -1073,24 +1073,6 @@
       "attempts": 4,
       "lastError": "AppNotFound: null",
       "lastErrorAt": 1798112051926
-    },
-    {
-      "packageName": "com.aklova.brightlimit",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796052810985
-    },
-    {
-      "packageName": "com.clipoverflow",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796052810985
-    },
-    {
-      "packageName": "com.ronald.atrium",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796052810985
     },
     {
       "packageName": "com.google.android.apps.nbu.society",

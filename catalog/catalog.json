@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": 1798631812255,
+  "generatedAt": 1798719887427,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
@@ -637,6 +637,15 @@
       "appName": "GameNative",
       "hasBeta": true,
       "productionVersionCode": 21,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "app.gem",
+      "appName": "Gem - Find Secondhand Clothing",
+      "hasBeta": true,
+      "productionVersionCode": 356,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -5214,6 +5223,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "com.bryanbarash.fitnesstracker",
+      "appName": "Wellness Project: Fitness AI",
+      "hasBeta": true,
+      "productionVersionCode": 55,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "com.bscotch.hmd",
       "appName": "How Many Dudes?",
       "hasBeta": true,
@@ -5686,6 +5704,15 @@
       "appName": "Inputting Plus: Ctrl + Z/F/C/V",
       "hasBeta": true,
       "productionVersionCode": 65,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.catsbit.oxidesurvivalisland",
+      "appName": "Oxide: Survival Island",
+      "hasBeta": true,
+      "productionVersionCode": 12156,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -8547,7 +8574,7 @@
       "packageName": "com.facebook.orca",
       "appName": "Messenger",
       "hasBeta": true,
-      "productionVersionCode": 348119553,
+      "productionVersionCode": 348119574,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10384,6 +10411,15 @@
       "appName": "Scrinium - Reading tracker",
       "hasBeta": true,
       "productionVersionCode": 10,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.gnavigation.mobile",
+      "appName": "G Navigation: Watch Directions",
+      "hasBeta": true,
+      "productionVersionCode": 2236,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15369,6 +15405,15 @@
       "appName": "Memes.com + Memes Maker",
       "hasBeta": true,
       "productionVersionCode": 4000121,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.mercury.bank",
+      "appName": "Mercury",
+      "hasBeta": true,
+      "productionVersionCode": 593,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -24089,7 +24134,7 @@
       "packageName": "com.todoist",
       "appName": "Todoist: To Do List & Calendar",
       "hasBeta": true,
-      "productionVersionCode": 12368,
+      "productionVersionCode": 12370,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -28333,6 +28378,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "dev.abcapps.sudoku",
+      "appName": "Sudoku, But Hard",
+      "hasBeta": true,
+      "productionVersionCode": 12,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "dev.anilbeesetti.nextplayer",
       "appName": "Next Player",
       "hasBeta": true,
@@ -29507,6 +29561,15 @@
       "appName": "Storytel - Audiobooks & Books",
       "hasBeta": true,
       "productionVersionCode": 2289284,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "gsn.game.zingplaynew",
+      "appName": "ZingPlay - Cổng game - iCa",
+      "hasBeta": true,
+      "productionVersionCode": 635686,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -32392,6 +32455,15 @@
       "notes": "Reported by users, confirmed via Google Play"
     },
     {
+      "packageName": "org.bitcoinppl.cove",
+      "appName": "Cove - Simple Bitcoin Wallet",
+      "hasBeta": true,
+      "productionVersionCode": 61,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
       "packageName": "org.blokada.family",
       "appName": "Parental Control by Blokada",
       "hasBeta": true,
@@ -33268,6 +33340,15 @@
       "appName": "Money Counter: Cash Calculator",
       "hasBeta": true,
       "productionVersionCode": 119,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "org.ssi.iBoardSSI.Pro",
+      "appName": "SSI iBoard Pro",
+      "hasBeta": true,
+      "productionVersionCode": 41955787,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
