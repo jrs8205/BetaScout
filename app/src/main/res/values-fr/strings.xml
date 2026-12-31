@@ -148,6 +148,7 @@
     <string name="account_relogin">Session expirée — veuillez vous reconnecter.</string>
     <string name="account_error">Échec : %1$s</string>
     <string name="account_scan_in_progress">Une analyse est déjà en cours — réessayez quand elle sera terminée.</string>
+    <string name="scan_failed">L’analyse a échoué. Réessayez.</string>
     <string name="scan_not_started">L\'analyse demandée n\'a pas eu lieu. Réessayez.</string>
     <string name="scan_unrecorded">L\'analyse s\'est terminée sur une erreur et son résultat n\'a pas pu être enregistré. Réessayez.</string>
     <string name="account_scan_blocked">Google limite les requêtes en ce moment — l\'analyse est suspendue pendant environ une heure pour protéger votre compte.</string>

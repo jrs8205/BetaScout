@@ -151,6 +151,7 @@
     <string name="account_relogin">Session expired — please sign in again.</string>
     <string name="account_error">Failed: %1$s</string>
     <string name="account_scan_in_progress">A scan is already running — try again once it finishes.</string>
+    <string name="scan_failed">The scan couldn’t finish. Try again.</string>
     <string name="scan_not_started">The scan you asked for did not run. Try again.</string>
     <string name="scan_unrecorded">The scan ended with an error and its result could not be saved. Try again.</string>
     <string name="account_scan_blocked">Google is rate limiting checks right now — scanning is paused for about an hour to protect your account.</string>

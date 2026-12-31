@@ -148,6 +148,7 @@
     <string name="account_relogin">La sesión caducó — inicia sesión de nuevo.</string>
     <string name="account_error">Error: %1$s</string>
     <string name="account_scan_in_progress">Ya hay una verificación en curso — inténtalo de nuevo cuando termine.</string>
+    <string name="scan_failed">No se pudo completar la verificación. Inténtalo de nuevo.</string>
     <string name="scan_not_started">La verificación que pediste no se realizó. Inténtalo de nuevo.</string>
     <string name="scan_unrecorded">La verificación terminó con un error y su resultado no se pudo guardar. Inténtalo de nuevo.</string>
     <string name="account_scan_blocked">Google está limitando las consultas en este momento — la verificación se pausa durante una hora aproximadamente para proteger tu cuenta.</string>

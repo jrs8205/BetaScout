@@ -66,8 +66,8 @@ class ScanRecordPolicyTest {
     }
 
     @Test
-    fun `any other failure is recorded with its message`() {
-        assertEquals("Local storage error", refusalCodeOf(DataError.Local(RuntimeException("boom"))))
+    fun `a failed batch receives a stable code`() {
+        assertEquals("scan_failed", refusalCodeOf(DataError.Local(RuntimeException("boom"))))
         assertEquals("scan_failed", refusalCodeOf(RuntimeException()))
     }
 

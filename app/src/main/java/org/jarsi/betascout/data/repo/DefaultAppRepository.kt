@@ -26,6 +26,7 @@ import org.jarsi.betascout.data.db.toEntity
 import org.jarsi.betascout.data.scanner.PackageScanner
 import org.jarsi.betascout.data.scrape.BetaStatusScraper
 import org.jarsi.betascout.domain.AppBetaOverview
+import org.jarsi.betascout.localFailureText
 import org.jarsi.betascout.domain.AppRepository
 import org.jarsi.betascout.domain.DataError
 import org.jarsi.betascout.domain.LiveBetaStatus
@@ -61,6 +62,7 @@ class DefaultAppRepository(
     /** Hands out the tickets that put scan events in order (the settings
      *  store's sequence in the app). */
     private val scanTicket: () -> Long = { 0L },
+    private val logFailure: (String) -> Unit = { android.util.Log.w(TAG, "Batch scan failed: $it") },
 ) : AppRepository {
 
     /** The manual and the periodic worker share this singleton; a single scan lock
@@ -276,6 +278,7 @@ class DefaultAppRepository(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                logFailure(localFailureText(e))
                 Result.failure(DataError.Local(e))
             }
         } finally {

@@ -31,8 +31,9 @@ class ScanErrorTextTest {
     }
 
     @Test
-    fun `any other error falls back to the generic text with the message`() {
-        assertNull(scanErrorRes("scan_failed"))
+    fun `failed scans including the old label have a translation and unknown errors fall back`() {
+        assertEquals(R.string.scan_failed, scanErrorRes("scan_failed"))
+        assertEquals(scanErrorRes("scan_failed"), scanErrorRes("Local storage error"))
         assertNull(scanErrorRes("java.io.IOException: timeout"))
     }
 

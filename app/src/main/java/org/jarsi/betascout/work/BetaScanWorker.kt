@@ -35,6 +35,7 @@ import org.jarsi.betascout.domain.BetaLinkBuilder
 import org.jarsi.betascout.domain.DataError
 import org.jarsi.betascout.domain.ScanSummary
 import org.jarsi.betascout.domain.SlotOpenPolicy
+import org.jarsi.betascout.localFailureText
 
 /** Whether a finished run replaces the persisted "last scan" summary. A run
  *  that attempted anything always does — [checked] counts successful pages only,
@@ -51,14 +52,15 @@ internal fun recordsLastScan(
 ): Boolean = checked > 0 || failed > 0 || manual && recordEmptyRun
 
 /** Why a scan the user asked for did not run, as the code kept in its
- *  [ScanRefusal]: the two cases the screens have words of their own for, or
+ *  [ScanRefusal]: the cases the screens have words of their own for, or
  *  else the error's message. */
 internal fun refusalCodeOf(error: Throwable): String = when (error) {
     is DataError.ScanInProgress -> BetaScanWorker.ERROR_SCAN_IN_PROGRESS
     is DataError.ScanBlocked -> BetaScanWorker.ERROR_SCAN_BLOCKED
+    is DataError.Local -> BetaScanWorker.ERROR_SCAN_FAILED
     // An exception message of whatever length: it is stored, shown, and may
     // have to travel in the work's result.
-    else -> boundedFailureReason(error.message) ?: "scan_failed"
+    else -> boundedFailureReason(error.message) ?: BetaScanWorker.ERROR_SCAN_FAILED
 }
 
 /** A queued manual request belongs to the sign-in that enqueued it.
@@ -176,7 +178,7 @@ class BetaScanWorker @AssistedInject constructor(
             // loses the exemption from the ~10-minute background execution limit —
             // logged so a long scan that later dies quietly stays diagnosable.
             runCatching { setForeground(createForegroundInfo()) }
-                .onFailure { android.util.Log.w("BetaScout", "manual scan: setForeground failed", it) }
+                .onFailure { android.util.Log.w("BetaScout", "manual scan: setForeground failed: " + localFailureText(it)) }
         }
 
         // The installed-app mirror is otherwise only refreshed by the list screen;
@@ -189,7 +191,7 @@ class BetaScanWorker @AssistedInject constructor(
             android.util.Log.d("BetaScout", "scan: app list just refreshed by the list screen, not re-read")
         } else {
             repository.refreshApps().onFailure {
-                android.util.Log.w("BetaScout", "scan: refreshApps failed, using cached app list", it)
+                android.util.Log.w("BetaScout", "scan: refreshApps failed, using cached app list: " + localFailureText(it))
             }
         }
 
@@ -305,7 +307,7 @@ class BetaScanWorker @AssistedInject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.w("BetaScout", "scan: follow-up after the run failed", e)
+            android.util.Log.w("BetaScout", "scan: follow-up after the run failed: " + localFailureText(e))
         }
         // "Succeeded" only means the run got through. Whether it achieved
         // anything is in the summary saved above, which is what the screens
@@ -324,7 +326,7 @@ class BetaScanWorker @AssistedInject constructor(
     private suspend fun <T : Any> recorded(write: suspend () -> T): T? = try {
         write()
     } catch (e: IOException) {
-        android.util.Log.w("BetaScout", "scan: the outcome could not be stored", e)
+        android.util.Log.w("BetaScout", "scan: the outcome could not be stored: " + localFailureText(e))
         null
     }
 
@@ -444,6 +446,7 @@ class BetaScanWorker @AssistedInject constructor(
         const val KEY_ORDER = "order"
 
         /** Code for "ended badly, and nothing more is known". */
+        const val ERROR_SCAN_FAILED = "scan_failed"
         const val ERROR_HISTORY_UNAVAILABLE = "history_unavailable"
         const val ERROR_UNRECORDED = "unrecorded"
 

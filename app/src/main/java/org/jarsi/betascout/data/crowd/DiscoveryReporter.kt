@@ -7,6 +7,7 @@ import org.jarsi.betascout.data.db.BetaObservationDao
 import org.jarsi.betascout.data.db.BetaObservationEntity
 import org.jarsi.betascout.data.db.BetaProgramDao
 import org.jarsi.betascout.domain.LiveBetaStatus
+import org.jarsi.betascout.localFailureText
 
 /** Statuses that prove the scan saw a real testing-program page. */
 private val DISCOVERY_STATUSES =
@@ -71,7 +72,7 @@ class DiscoveryReporter(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.d("BetaScout", "discovery report failed: $e")
+            android.util.Log.d("BetaScout", "discovery report failed: " + localFailureText(e))
         }
     }
 }

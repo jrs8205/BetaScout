@@ -148,6 +148,7 @@
     <string name="account_relogin">Sitzung abgelaufen — bitte melde dich neu an.</string>
     <string name="account_error">Fehlgeschlagen: %1$s</string>
     <string name="account_scan_in_progress">Es läuft bereits ein Scan — versuche es danach noch einmal.</string>
+    <string name="scan_failed">Der Scan ist fehlgeschlagen. Versuche es noch einmal.</string>
     <string name="scan_not_started">Der angeforderte Scan wurde nicht ausgeführt. Versuche es noch einmal.</string>
     <string name="scan_unrecorded">Der Scan endete mit einem Fehler, und sein Ergebnis konnte nicht gespeichert werden. Versuche es noch einmal.</string>
     <string name="account_scan_blocked">Google drosselt die Abfragen gerade — das Scannen pausiert etwa eine Stunde, um dein Konto zu schützen.</string>

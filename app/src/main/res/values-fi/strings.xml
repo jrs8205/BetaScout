@@ -148,6 +148,7 @@
     <string name="account_relogin">Istunto vanheni — kirjaudu uudelleen.</string>
     <string name="account_error">Epäonnistui: %1$s</string>
     <string name="account_scan_in_progress">Tarkistus on jo käynnissä — yritä uudelleen kun se valmistuu.</string>
+    <string name="scan_failed">Skannaus epäonnistui. Yritä uudelleen.</string>
     <string name="scan_not_started">Pyytämääsi skannausta ei ajettu. Yritä uudelleen.</string>
     <string name="scan_unrecorded">Skannaus päättyi virheeseen, eikä sen tulosta saatu tallennettua. Yritä uudelleen.</string>
     <string name="account_scan_blocked">Google rajoittaa tarkistuksia juuri nyt — skannaus on tauolla noin tunnin tilisi suojaamiseksi.</string>

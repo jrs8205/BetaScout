@@ -148,6 +148,7 @@
     <string name="account_relogin">A sessão expirou — faça login novamente.</string>
     <string name="account_error">Falha: %1$s</string>
     <string name="account_scan_in_progress">Já existe uma verificação em andamento — tente de novo quando ela terminar.</string>
+    <string name="scan_failed">A verificação falhou. Tente de novo.</string>
     <string name="scan_not_started">A verificação que você pediu não foi feita. Tente de novo.</string>
     <string name="scan_unrecorded">A verificação terminou com erro e o resultado não pôde ser salvo. Tente de novo.</string>
     <string name="account_scan_blocked">O Google está limitando as consultas no momento — a verificação ficará pausada por cerca de uma hora para proteger sua conta.</string>

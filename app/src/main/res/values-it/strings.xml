@@ -148,6 +148,7 @@
     <string name="account_relogin">Sessione scaduta — accedi di nuovo.</string>
     <string name="account_error">Errore: %1$s</string>
     <string name="account_scan_in_progress">C\'è già una verifica in corso — riprova quando è terminata.</string>
+    <string name="scan_failed">Verifica non riuscita. Riprova.</string>
     <string name="scan_not_started">La verifica richiesta non è stata eseguita. Riprova.</string>
     <string name="scan_unrecorded">La verifica è terminata con un errore e il risultato non è stato salvato. Riprova.</string>
     <string name="account_scan_blocked">Google sta limitando le richieste in questo momento — la verifica è in pausa per circa un\'ora per proteggere il tuo account.</string>

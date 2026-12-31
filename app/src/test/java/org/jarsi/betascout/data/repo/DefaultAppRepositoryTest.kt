@@ -130,7 +130,10 @@ private class FakeBetaObservationDao : BetaObservationDao {
         state.value = emptyMap()
     }
 
+    var writeFailure: Exception? = null
+
     override suspend fun upsert(observation: BetaObservationEntity) {
+        writeFailure?.let { throw it }
         state.value = state.value + (ObservationKey(observation.accountKey, observation.packageName) to observation)
     }
 }
@@ -219,6 +222,7 @@ class DefaultAppRepositoryTest {
     private var onFetch: suspend (String) -> Unit = {}
 
     /** Scan tickets handed to the repository so far. */
+    private val diagnostics = mutableListOf<String>()
     private var ticketsIssued = 0L
 
     private fun kotlinx.coroutines.test.TestScope.repository(
@@ -265,6 +269,7 @@ class DefaultAppRepositoryTest {
         scanBlockedUntil = blockedUntil,
         setScanBlockedUntil = { savedBlockedUntil = it },
         scanTicket = { ++ticketsIssued },
+        logFailure = { diagnostics.add(it) },
     )
 
     @Test
@@ -1436,5 +1441,19 @@ class DefaultAppRepositoryTest {
             }
             assertFalse(repo.scanRunning.value)
         }
+    }
+
+    @Test
+    fun failedObservationWriteKeepsTheTicketAndLogsOnlySafeLocalDetails() = runTest {
+        val repo = repository()
+        scanner.result = { listOf(app("com.a")) }
+        repo.refreshApps()
+        pageHtml = { """<form id="joinForm"></form>""" }
+        for (message in listOf("No space left on device", "test@example.test SID=secret token=value <html>")) {
+            observationDao.writeFailure = java.io.IOException(message)
+            val failure = repo.refreshBetaStatus(session).exceptionOrNull() as DataError.Local
+            assertTrue(failure.scanTicket > 0)
+        }
+        assertEquals(listOf("IOException: No space left on device", "IOException"), diagnostics)
     }
 }
