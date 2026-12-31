@@ -24,7 +24,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -496,9 +495,7 @@ class SettingsRepository internal constructor(
 
     private val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
 
-    val onboardingDone: Flow<Boolean> = store.data
-        // IOException specifically: a broad catch would swallow CancellationException.
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+    val onboardingDone: Flow<Boolean> = watched
         .map { prefs -> prefs[onboardingDoneKey] ?: false }
 
     suspend fun setOnboardingDone() {
@@ -510,8 +507,7 @@ class SettingsRepository internal constructor(
     private val reportedPackagesKey = stringSetPreferencesKey("reported_packages")
 
     /** Opt-in crowd sharing: anonymous package-name hints after scans. Default off. */
-    val shareDiscoveries: Flow<Boolean> = store.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+    val shareDiscoveries: Flow<Boolean> = watched
         .map { prefs -> prefs[shareDiscoveriesKey] ?: false }
 
     suspend fun setShareDiscoveries(enabled: Boolean) {
@@ -522,8 +518,7 @@ class SettingsRepository internal constructor(
         }
     }
 
-    val sharePromptShown: Flow<Boolean> = store.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+    val sharePromptShown: Flow<Boolean> = watched
         .map { prefs -> prefs[sharePromptShownKey] ?: false }
 
     suspend fun setSharePromptShown() {
@@ -532,9 +527,14 @@ class SettingsRepository internal constructor(
 
     /** Packages already uploaded as hints — updated only after a 2xx upload so a
      *  failed upload retries naturally after the next scan. */
-    val reportedPackages: Flow<Set<String>> = store.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+    val reportedPackages: Flow<Set<String>> = watched
         .map { prefs -> prefs[reportedPackagesKey] ?: emptySet() }
+
+    // A reporter cannot wait for the watch to recover. Propagate read failure to
+    // its batch boundary so an unreadable set never looks like a first upload.
+    suspend fun readShareDiscoveries(): Boolean = store.data.first()[shareDiscoveriesKey] ?: false
+
+    suspend fun readReportedPackages(): Set<String> = store.data.first()[reportedPackagesKey] ?: emptySet()
 
     suspend fun addReportedPackages(packages: Set<String>) {
         store.edit {
@@ -546,8 +546,7 @@ class SettingsRepository internal constructor(
 
     /** Opt-in Material You: the brand palette is the default so the app looks the
      *  same on every device; wallpaper-derived colors only when the user asks. */
-    val useDynamicColor: Flow<Boolean> = store.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+    val useDynamicColor: Flow<Boolean> = watched
         .map { prefs -> prefs[useDynamicColorKey] ?: false }
 
     suspend fun setUseDynamicColor(enabled: Boolean) {

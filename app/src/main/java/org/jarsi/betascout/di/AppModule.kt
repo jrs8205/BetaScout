@@ -15,7 +15,6 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.jarsi.betascout.data.betadb.BetaSeedParser
@@ -65,8 +64,8 @@ object AppModule {
         betaProgramDao: BetaProgramDao,
         catalogWorker: CatalogWorkerClient,
     ): DiscoveryReporter = DiscoveryReporter(
-        shareEnabled = { settings.shareDiscoveries.first() },
-        reportedPackages = { settings.reportedPackages.first() },
+        shareEnabled = settings::readShareDiscoveries,
+        reportedPackages = settings::readReportedPackages,
         markReported = { settings.addReportedPackages(it) },
         betaObservationDao = betaObservationDao,
         betaProgramDao = betaProgramDao,

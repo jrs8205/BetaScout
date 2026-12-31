@@ -153,4 +153,41 @@ class SettingsWatchTest {
 
         assertEquals(listOf(null, 5_000L), seen)
     }
+
+    @Test
+    fun preferenceWatchesSurviveInitialAndLaterReadFailures() = runTest {
+        val store = FlakyStore(failingReads = 5)
+        val settings = settings(store)
+        settings.setOnboardingDone()
+        settings.setShareDiscoveries(true)
+        settings.setUseDynamicColor(true)
+        settings.addReportedPackages(setOf("old"))
+        val (done, stopDone) = watch(settings.onboardingDone)
+        val (consent, stopConsent) = watch(settings.shareDiscoveries)
+        val (prompt, stopPrompt) = watch(settings.sharePromptShown)
+        val (names, stopNames) = watch(settings.reportedPackages)
+        val (color, stopColor) = watch(settings.useDynamicColor)
+        try {
+            testScheduler.runCurrent()
+            assertTrue(done.isEmpty() && prompt.isEmpty())
+            advanceUntilIdle()
+            assertTrue(listOf(done, consent, prompt, color).all { it.last() })
+            assertEquals(setOf("old"), names.last())
+            store.failReaders()
+            testScheduler.runCurrent()
+            settings.setUseDynamicColor(false)
+            settings.setShareDiscoveries(false)
+            settings.addReportedPackages(setOf("new"))
+            advanceUntilIdle()
+            assertTrue(done.all { it } && prompt.all { it })
+            assertTrue(!color.last() && !consent.last())
+            assertEquals(setOf("old", "new"), names.last())
+        } finally {
+            stopDone()
+            stopConsent()
+            stopPrompt()
+            stopNames()
+            stopColor()
+        }
+    }
 }

@@ -1,6 +1,10 @@
 package org.jarsi.betascout.data.crowd
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import org.jarsi.betascout.data.settings.FlakyStore
+import org.jarsi.betascout.data.settings.SessionCookieCipher
+import org.jarsi.betascout.data.settings.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -265,5 +269,45 @@ class DiscoveryReporterTest {
         throwing.reportAfterScan(ACCOUNT)
 
         assertTrue(reported.isEmpty())
+    }
+
+    @Test
+    fun unreadableReportedNamesSkipThisUploadAndRecoverOnNextScan() = runTest {
+        val store = FlakyStore()
+        val io = UnconfinedTestDispatcher(testScheduler)
+        val settings = SettingsRepository(store, SessionCookieCipher(), io)
+        settings.setShareDiscoveries(true)
+        settings.addReportedPackages(setOf("old"))
+        listOf("old", "new").forEach { observationDao.upsert(observation(it, LiveBetaStatus.OPEN)) }
+        var breakNames = true
+        var marks = 0
+        val reporter = DiscoveryReporter(
+            shareEnabled = settings::readShareDiscoveries,
+            reportedPackages = {
+                if (breakNames) store.failingReads = 1
+                settings.readReportedPackages()
+            },
+            markReported = {
+                marks++
+                settings.addReportedPackages(it)
+            },
+            betaObservationDao = observationDao,
+            betaProgramDao = programDao,
+            post = { postedBatches.add(it) },
+            io = io,
+        )
+        reporter.reportAfterScan(ACCOUNT)
+        assertTrue(postedBatches.isEmpty())
+        assertEquals(0, marks)
+        assertEquals(setOf("old"), settings.reportedPackages.first())
+        breakNames = false
+        store.failingReads = 1
+        reporter.reportAfterScan(ACCOUNT)
+        assertTrue(postedBatches.isEmpty())
+        assertEquals(0L, testScheduler.currentTime)
+        reporter.reportAfterScan(ACCOUNT)
+        assertEquals(listOf(listOf("new")), postedBatches)
+        assertEquals(1, marks)
+        assertEquals(setOf("old", "new"), settings.reportedPackages.first())
     }
 }
