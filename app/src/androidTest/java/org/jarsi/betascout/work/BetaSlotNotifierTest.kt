@@ -182,7 +182,7 @@ class BetaSlotNotifierTest {
         val settings = SettingsRepository(context, SessionCookieCipher())
         assumeTrue(
             "needs a signed-out install",
-            runBlocking { settings.playSession.first() } == null,
+            runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT,
         )
         runBlocking { settings.setOnboardingDone() }
 
@@ -246,12 +246,12 @@ class BetaSlotNotifierTest {
         val settings = SettingsRepository(context, SessionCookieCipher())
         assumeTrue(
             "needs a signed-out install",
-            runBlocking { settings.playSession.first() } == null,
+            runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT,
         )
         notifier.showReloginNeeded(generation = 1)
         posted(BetaSlotNotifier.TAG_RELOGIN)
-        try {
-            runBlocking { settings.savePlaySession("test@example.com", "SID=made-up") }
+        settings.withFrozenScans {
+            runBlocking { settings.saveFixture("SID=made-up") }
 
             val deadline = SystemClock.elapsedRealtime() + 5_000
             while (SystemClock.elapsedRealtime() < deadline &&
@@ -263,9 +263,6 @@ class BetaSlotNotifierTest {
                 "the sign-in notification is still shown after a session was stored",
                 manager.activeNotifications.none { it.tag == BetaSlotNotifier.TAG_RELOGIN },
             )
-        } finally {
-            // Leave the install signed out, as it was found.
-            runBlocking { settings.clearPlaySession() }
         }
     }
 
@@ -276,20 +273,17 @@ class BetaSlotNotifierTest {
         val settings = SettingsRepository(context, SessionCookieCipher())
         assumeTrue(
             "needs a signed-out install",
-            runBlocking { settings.playSession.first() } == null,
+            runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT,
         )
-        try {
+        settings.withFrozenScans {
             runBlocking {
-                settings.savePlaySession("test@example.com", "SID=made-up")
+                settings.saveFixture("SID=made-up")
                 val session = settings.playSession.first()!!
                 assertTrue(settings.expirePlaySession(session, tellByNotification = true))
                 ReloginNotice(context, settings).sync()
             }
 
             posted(BetaSlotNotifier.TAG_RELOGIN)
-        } finally {
-            // Signed out and not expired, as it was found.
-            runBlocking { settings.clearPlaySession() }
         }
     }
 
@@ -302,11 +296,11 @@ class BetaSlotNotifierTest {
         val settings = SettingsRepository(context, SessionCookieCipher())
         assumeTrue(
             "needs a signed-out install",
-            runBlocking { settings.playSession.first() } == null,
+            runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT,
         )
-        try {
+        settings.withFrozenScans {
             runBlocking {
-                settings.savePlaySession("test@example.com", "SID=made-up")
+                settings.saveFixture("SID=made-up")
                 val session = settings.playSession.first()!!
                 assertTrue(settings.expirePlaySession(session, tellByNotification = true))
             }
@@ -319,8 +313,6 @@ class BetaSlotNotifierTest {
                 if (owed) SystemClock.sleep(50)
             }
             assertTrue("the notice is still marked as owed after it was shown", !owed)
-        } finally {
-            runBlocking { settings.clearPlaySession() }
         }
     }
 
@@ -331,11 +323,11 @@ class BetaSlotNotifierTest {
         val settings = SettingsRepository(context, SessionCookieCipher())
         assumeTrue(
             "needs a signed-out install",
-            runBlocking { settings.playSession.first() } == null,
+            runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT,
         )
-        try {
+        settings.withFrozenScans {
             runBlocking {
-                settings.savePlaySession("test@example.com", "SID=made-up")
+                settings.saveFixture("SID=made-up")
                 val session = settings.playSession.first()!!
                 assertTrue(settings.expirePlaySession(session))
                 ReloginNotice(context, settings).sync()
@@ -348,8 +340,6 @@ class BetaSlotNotifierTest {
                 seen = manager.activeNotifications.any { it.tag == BetaSlotNotifier.TAG_RELOGIN }
             }
             assertTrue("a notice was posted for an expiry that owed none", !seen)
-        } finally {
-            runBlocking { settings.clearPlaySession() }
         }
     }
 
@@ -361,11 +351,11 @@ class BetaSlotNotifierTest {
         val settings = SettingsRepository(context, SessionCookieCipher())
         assumeTrue(
             "needs a signed-out install",
-            runBlocking { settings.playSession.first() } == null,
+            runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT,
         )
-        try {
+        settings.withFrozenScans {
             runBlocking {
-                settings.savePlaySession("test@example.com", "SID=old")
+                settings.saveFixture("SID=old")
                 val old = settings.playSession.first()!!
                 assertTrue(settings.expirePlaySession(old, tellByNotification = true))
             }
@@ -375,7 +365,7 @@ class BetaSlotNotifierTest {
             // announcement is made, and would tidy up after a wrong one.
             notifier.showReloginNeeded(generation = 1)
             posted(BetaSlotNotifier.TAG_RELOGIN)
-            runBlocking { settings.savePlaySession("test@example.com", "SID=new") }
+            runBlocking { settings.saveFixture("SID=new") }
             val caughtUp = SystemClock.elapsedRealtime() + 5_000
             while (SystemClock.elapsedRealtime() < caughtUp &&
                 manager.activeNotifications.any { it.tag == BetaSlotNotifier.TAG_RELOGIN }
@@ -398,8 +388,6 @@ class BetaSlotNotifierTest {
                 seen = manager.activeNotifications.any { it.tag == BetaSlotNotifier.TAG_RELOGIN }
             }
             assertTrue("a signed-in user was told to sign in", !seen)
-        } finally {
-            runBlocking { settings.clearPlaySession() }
         }
     }
 
@@ -444,5 +432,48 @@ class BetaSlotNotifierTest {
             SystemClock.sleep(50)
         }
         throw AssertionError("no notification with tag $tag was posted")
+    }
+
+    private suspend fun SettingsRepository.saveFixture(cookie: String) {
+        assertTrue("fixture must be protected before saving", (readScanBlockedUntil() ?: 0) > System.currentTimeMillis())
+        savePlaySession("test@example.com", cookie)
+    }
+
+    @Test
+    fun aFailedFixtureRestoresTheCooldown() = runBlocking {
+        val settings = SettingsRepository(context, SessionCookieCipher())
+        assumeTrue(settings.readSessionStanding() == SessionStanding.SIGNED_OUT)
+        val previous = settings.readScanBlockedUntil()
+        // A leaked freeze from another test must not make a missing restore pass.
+        val known = System.currentTimeMillis() - 60_000L
+        try {
+            settings.setScanBlockedUntil(known)
+            val failure = runCatching {
+                settings.withFrozenScans {
+                    assertTrue((runBlocking { settings.readScanBlockedUntil() } ?: 0L) > System.currentTimeMillis())
+                    error("fixture")
+                }
+            }
+            assertEquals("fixture", failure.exceptionOrNull()?.message)
+            assertEquals(known, settings.readScanBlockedUntil())
+        } finally {
+            settings.setScanBlockedUntil(previous)
+        }
+    }
+
+    private fun SettingsRepository.withFrozenScans(block: () -> Unit) {
+        val previous = runBlocking { readScanBlockedUntil() }
+        runBlocking { setScanBlockedUntil(System.currentTimeMillis() + 3_600_000L) }
+        try {
+            block()
+        } finally {
+            runBlocking {
+                try {
+                    clearPlaySession()
+                } finally {
+                    setScanBlockedUntil(previous)
+                }
+            }
+        }
     }
 }

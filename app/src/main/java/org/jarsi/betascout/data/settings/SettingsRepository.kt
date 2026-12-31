@@ -696,8 +696,10 @@ class SettingsRepository internal constructor(
     /** A scan must know the stored cooldown before making a Play request. */
     suspend fun readScanBlockedUntil(): Long? = store.data.first()[scanBlockedUntilKey]
 
-    suspend fun setScanBlockedUntil(until: Long) {
-        store.edit { it[scanBlockedUntilKey] = until }
+    suspend fun setScanBlockedUntil(until: Long?) {
+        store.edit {
+            if (until == null) it.remove(scanBlockedUntilKey) else it[scanBlockedUntilKey] = until
+        }
     }
 
     /** The most recent scan that recorded a summary, or null. It carries the
