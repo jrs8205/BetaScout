@@ -6,9 +6,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.domain.AppRepository
+import org.jarsi.betascout.domain.BetaProgramInfo
 import org.jarsi.betascout.domain.DataError
 import org.jarsi.betascout.domain.InstalledAppInfo
 import org.jarsi.betascout.domain.PlaySession
@@ -30,29 +33,40 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Counts refresh calls; [gate] (when set) makes ensureSeeded suspend so a test
- *  can hold a refresh in flight while another one is attempted. */
+/** The package read and the catalog can be held separately. */
 private class FakeAppRepository : AppRepository {
     var ensureSeededCalls = 0
     var refreshAppsCalls = 0
+    var seedGate: CompletableDeferred<Unit>? = null
+    var seedResult: Result<Unit> = Result.success(Unit)
     var gate: CompletableDeferred<Unit>? = null
-    var rows: List<AppBetaOverview> = emptyList()
+    private val observed = MutableStateFlow<List<AppBetaOverview>>(emptyList())
+    var rows: List<AppBetaOverview>
+        get() = observed.value
+        set(value) { observed.value = value }
 
-    override fun observeApps(): Flow<List<AppBetaOverview>> = flowOf(rows)
+    // A new query can be held after the write has returned, while an
+    // existing observer still has the previous rows.
+    var queryGate: CompletableDeferred<Unit>? = null
+    override fun observeApps(): Flow<List<AppBetaOverview>> = flow {
+        queryGate?.await()
+        emitAll(observed)
+    }
     override suspend fun getApps(): List<AppBetaOverview> = emptyList()
     override val scanRunning: StateFlow<Boolean> = MutableStateFlow(false)
     override suspend fun withScanLock(block: suspend () -> Unit) = block()
 
     override suspend fun ensureSeeded(): Result<Unit> {
         ensureSeededCalls++
-        gate?.await()
-        return Result.success(Unit)
+        seedGate?.await()
+        return seedResult
     }
 
     var refreshAppsResult: Result<Unit> = Result.success(Unit)
 
     override suspend fun refreshApps(): Result<Unit> {
         refreshAppsCalls++
+        gate?.await()
         return refreshAppsResult
     }
 
@@ -374,5 +388,157 @@ class AppListViewModelTest {
 
         assertEquals(listOf("com.example"), viewModel.uiState.value.apps.map { it.app.packageName })
         assertEquals(1, viewModel.uiState.value.counts[AppListTab.ALL])
+    }
+
+    @Test
+    fun pullJoinsOnlyPackagesAndLateCatalogErrorStillShows() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repository = FakeAppRepository().apply {
+            seedGate = CompletableDeferred()
+            gate = CompletableDeferred()
+            seedResult = Result.failure(IllegalStateException())
+        }
+        val model = AppListViewModel(repository)
+        backgroundScope.launch { model.uiState.collect {} }
+        runCurrent()
+        val results = mutableListOf<Boolean>()
+        model.refreshByUser { results += it }
+        runCurrent()
+        assertTrue(results.isEmpty())
+        repository.gate!!.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(true), results)
+        assertEquals(1, repository.refreshAppsCalls)
+        assertTrue(model.uiState.value.isUserRefreshing)
+        advanceTimeBy(600)
+        runCurrent()
+        assertFalse(model.uiState.value.isUserRefreshing)
+        assertFalse(model.uiState.value.hasError)
+        repository.seedGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(model.uiState.value.hasError)
+        assertEquals(listOf(true), results)
+    }
+
+    @Test
+    fun pullAfterInitReadGetsItsOwnFailureWhileTheCatalogIsStillPending() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repository = FakeAppRepository().apply { seedGate = CompletableDeferred() }
+        val model = AppListViewModel(repository)
+        backgroundScope.launch { model.uiState.collect {} }
+        runCurrent()
+        repository.refreshAppsResult = Result.failure(IllegalStateException())
+        val results = mutableListOf<Boolean>()
+        model.refreshByUser { results += it }
+        runCurrent()
+        assertEquals(listOf(false), results)
+        assertEquals(2, repository.refreshAppsCalls)
+        assertEquals(1, repository.ensureSeededCalls)
+        repository.seedGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(model.uiState.value.hasError)
+        assertEquals(listOf(false), results)
+    }
+
+    private val installed = AppBetaOverview(
+        InstalledAppInfo("example.app", "Example", "1", 1L, null, false, true, 0L),
+    )
+
+    @Test
+    fun firstCatalogSuccessEndsLoadingEvenWithoutMatches() = checkFirstCatalog(Result.success(Unit))
+
+    @Test
+    fun firstCatalogFailureEndsLoadingAndShowsError() = checkFirstCatalog(Result.failure(java.io.IOException()))
+
+    private fun checkFirstCatalog(result: Result<Unit>) = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repository = FakeAppRepository().apply {
+            rows = listOf(installed)
+            seedGate = CompletableDeferred()
+            seedResult = result
+        }
+        val model = AppListViewModel(repository)
+        backgroundScope.launch { model.uiState.collect {} }
+        runCurrent()
+        assertTrue(model.uiState.value.firstRefreshDone)
+        assertTrue(model.uiState.value.showLoading)
+        repository.seedGate!!.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(model.uiState.value.showLoading)
+        assertEquals(result.isFailure, model.uiState.value.hasError)
+
+        repository.seedGate = CompletableDeferred()
+        model.refreshByUser()
+        runCurrent()
+        assertFalse(model.uiState.value.showLoading)
+        repository.seedGate!!.complete(Unit)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun knownProgramsAreVisibleDuringTheFirstCatalogAttempt() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repository = FakeAppRepository().apply {
+            rows = listOf(installed)
+            seedGate = CompletableDeferred()
+        }
+        val model = AppListViewModel(repository)
+        backgroundScope.launch { model.uiState.collect {} }
+        runCurrent()
+        assertTrue(model.uiState.value.showLoading)
+        model.selectTab(AppListTab.ALL)
+        runCurrent()
+        assertFalse(model.uiState.value.showLoading)
+        repository.rows = listOf(installed.copy(betaProgram = BetaProgramInfo("example.app", "Example")))
+        model.selectTab(AppListTab.AVAILABLE)
+        runCurrent()
+        assertFalse(model.uiState.value.showLoading)
+        val cached = AppListViewModel(repository)
+        backgroundScope.launch { cached.uiState.collect {} }
+        runCurrent()
+        assertFalse(cached.uiState.value.showLoading)
+        repository.seedGate!!.complete(Unit)
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun catalogReturnsBeforeProgramsReachTheLandingTab() = checkDelayedRows(catalogLast = true)
+
+    @Test
+    fun packagesReturnBeforeInstalledRowsReachTheLandingTab() = checkDelayedRows(catalogLast = false)
+
+    private fun checkDelayedRows(catalogLast: Boolean) = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val repository = FakeAppRepository().apply {
+            if (catalogLast) {
+                rows = listOf(installed)
+                seedGate = CompletableDeferred()
+            } else {
+                gate = CompletableDeferred()
+            }
+        }
+        val model = AppListViewModel(repository)
+        val states = mutableListOf<AppListUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            model.uiState.collect { states += it }
+        }
+        runCurrent()
+        assertTrue(states.last().showLoading)
+        assertEquals(catalogLast, states.last().hasApps)
+
+        repository.queryGate = CompletableDeferred()
+        (repository.seedGate ?: repository.gate)!!.complete(Unit)
+        runCurrent()
+        assertTrue(states.last().firstRefreshDone)
+
+        val match = installed.copy(betaProgram = BetaProgramInfo("example.app", "Example"))
+        repository.rows = listOf(match)
+        repository.queryGate!!.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(match), states.last().apps)
+        assertFalse(states.last().showLoading)
+        assertTrue("Empty state before the first match: $states", states.none {
+            !it.showLoading && it.apps.isEmpty()
+        })
     }
 }

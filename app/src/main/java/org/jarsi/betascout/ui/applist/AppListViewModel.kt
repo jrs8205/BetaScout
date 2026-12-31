@@ -4,12 +4,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -36,11 +42,8 @@ data class AppListUiState(
      *  screen rebuilt mid-refresh shows it too. */
     val isUserRefreshing: Boolean = false,
 ) {
-    /** The full-area spinner belongs to the very first load, when nothing is
-     *  known yet and nothing has been tried. Any later refresh leaves the list
-     *  — or an empty tab's text — where it is: a tab that happens to be empty is
-     *  not "loading", a list left empty by a failed first load is not either,
-     *  and a user-started refresh brings its own indicator. */
+    /** The landing tab can still be waiting for programs after installed
+     *  apps arrive. Later pulls have their own indicator. */
     val showLoading: Boolean
         get() = isLoading || isRefreshing && !hasApps && !firstRefreshDone
 }
@@ -49,7 +52,9 @@ data class AppListUiState(
  *  sees a half-updated combination of its parts. */
 private data class RefreshState(
     val running: Boolean = false,
-    val failed: Boolean = false,
+    val packagesFailed: Boolean = false,
+    val catalogFailed: Boolean = false,
+    val firstCatalogDone: Boolean = false,
     val firstDone: Boolean = false,
     val byUser: Boolean = false,
 )
@@ -58,6 +63,8 @@ private data class RefreshState(
  *  often finishes within a frame; without a floor the gesture would get no
  *  visible acknowledgement (and an indicator that never turns on can stick). */
 private const val USER_REFRESH_MIN_MS = 600L
+
+private enum class InitialRead { CACHED, AFTER_CATALOG, AFTER_BOTH }
 
 @HiltViewModel
 class AppListViewModel @Inject constructor(
@@ -69,14 +76,36 @@ class AppListViewModel @Inject constructor(
     private val selectedTab = MutableStateFlow(AppListTab.AVAILABLE)
     private val refreshState = MutableStateFlow(RefreshState())
 
+    // A write returning does not mean the existing observer has seen it.
+    // Start a fresh query after the catalog, and again if packages finish
+    // last. Keep the query's readiness with its rows, even during invalidation.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val appRows = refreshState.map {
+        when {
+            !it.firstCatalogDone -> InitialRead.CACHED
+            !it.firstDone -> InitialRead.AFTER_CATALOG
+            else -> InitialRead.AFTER_BOTH
+        }
+    }.distinctUntilChanged().flatMapLatest { read ->
+        repository.observeApps().map { rows ->
+            val ready = when (read) {
+                InitialRead.CACHED -> false
+                InitialRead.AFTER_CATALOG -> rows.isNotEmpty()
+                InitialRead.AFTER_BOTH -> true
+            }
+            rows to ready
+        }
+    }
+
     val uiState: StateFlow<AppListUiState> = combine(
-        repository.observeApps(), filters, selectedTab, refreshState,
-    ) { rows, currentFilters, tab, refresh ->
+        appRows, filters, selectedTab, refreshState,
+    ) { (rows, ready), currentFilters, tab, refresh ->
         val filtered = filterApps(rows, currentFilters)
         AppListUiState(
-            isLoading = false,
+            isLoading = tab == AppListTab.AVAILABLE && !ready && !refresh.catalogFailed &&
+                rows.none { it.hasKnownBeta() },
             isRefreshing = refresh.running,
-            hasError = refresh.failed,
+            hasError = refresh.packagesFailed || refresh.catalogFailed,
             firstRefreshDone = refresh.firstDone,
             isUserRefreshing = refresh.byUser,
             filters = currentFilters,
@@ -92,6 +121,9 @@ class AppListViewModel @Inject constructor(
         initialValue = AppListUiState(isLoading = true),
     )
 
+    private var packages: Deferred<Boolean>? = null
+    private var catalog: Job? = null
+
     init {
         refresh()
     }
@@ -100,38 +132,34 @@ class AppListViewModel @Inject constructor(
         selectedTab.value = tab
     }
 
-    private var refreshJob: Job? = null
-
-    /** Outcome of the latest package read, for [refreshByUser]. Main-thread only. */
-    private var lastAppsRefreshSucceeded = false
-
     fun refresh() {
-        // Single-flight: the screen triggers refresh from both init and its
-        // resume effect, and overlapping runs would race two catalog fetches
-        // and Room replaces while the first finisher clears the shared
-        // refreshing flag under the second.
-        if (refreshJob?.isActive == true) return
-        refreshJob = viewModelScope.launch {
-            refreshState.update { it.copy(running = true, failed = false) }
-            val seeded = repository.ensureSeeded()
-            val refreshed = repository.refreshApps()
-            lastAppsRefreshSucceeded = refreshed.isSuccess
-            refreshState.update {
-                it.copy(
-                    running = false,
-                    failed = seeded.isFailure || refreshed.isFailure,
-                    firstDone = true,
-                )
+        startRefresh()
+    }
+
+    /** Init, resume and a gesture can all meet here. Join an active package
+     *  read, but a slow catalog must never stand in for a fresh read. */
+    private fun startRefresh(): Deferred<Boolean> {
+        packages?.takeIf { it.isActive }?.let { return it }
+        refreshState.update { it.copy(running = true, packagesFailed = false) }
+        if (catalog?.isActive != true) {
+            refreshState.update { it.copy(catalogFailed = false) }
+            catalog = viewModelScope.launch {
+                val seeded = repository.ensureSeeded()
+                refreshState.update { it.copy(catalogFailed = seeded.isFailure, firstCatalogDone = true) }
             }
         }
+        return viewModelScope.async {
+            val result = repository.refreshApps()
+            refreshState.update {
+                it.copy(running = false, packagesFailed = result.isFailure, firstDone = true)
+            }
+            result.isSuccess
+        }.also { packages = it }
     }
 
     /**
-     * A refresh the user asked for by hand — a pull, or Retry on the error line.
-     * Refreshes like [refresh], joining a refresh already in flight rather than
-     * starting a second one, and only then runs [afterRefresh], telling it
-     * whether the installed apps were re-read. The scan a pull starts next is
-     * handed that fact so it skips its own package read: one pull, one read.
+     * A pull or Retry. Hand the result of this specific package read to
+     * [afterRefresh] as soon as it finishes so a scan can skip its own read.
      * Doing the read here (not leaving it to the scan) keeps the list updating
      * for signed-out and offline users, whose scan never starts.
      *
@@ -143,12 +171,11 @@ class AppListViewModel @Inject constructor(
     fun refreshByUser(afterRefresh: ((appsRefreshed: Boolean) -> Unit)? = null) {
         if (refreshState.value.byUser) return
         refreshState.update { it.copy(byUser = true) }
-        refresh()
-        val job = refreshJob
+        val read = startRefresh()
         viewModelScope.launch {
             val shownLongEnough = launch { delay(USER_REFRESH_MIN_MS) }
-            job?.join()
-            afterRefresh?.invoke(lastAppsRefreshSucceeded)
+            val refreshed = read.await()
+            afterRefresh?.invoke(refreshed)
             shownLongEnough.join()
             refreshState.update { it.copy(byUser = false) }
         }

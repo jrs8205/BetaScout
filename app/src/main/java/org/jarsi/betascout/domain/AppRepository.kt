@@ -5,7 +5,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 interface AppRepository {
 
-    /** Combined view: installed apps + beta info + the user's own marking. */
+    /** Installed apps, beta info and the user's own marking. Each collection
+     *  starts with a fresh query, including writes completed before it began. */
     fun observeApps(): Flow<List<AppBetaOverview>>
 
     /** One-shot snapshot of [observeApps], for workers: a Room flow's initial
