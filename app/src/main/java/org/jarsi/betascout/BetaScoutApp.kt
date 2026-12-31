@@ -10,13 +10,14 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jarsi.betascout.data.settings.SettingsRepository
+import org.jarsi.betascout.data.settings.pauseBeforeStoreRetry
 import org.jarsi.betascout.work.BetaScanScheduler
 import org.jarsi.betascout.work.ReloginNotice
 import org.jarsi.betascout.work.ReminderScheduler
@@ -57,10 +58,6 @@ class BetaScoutApp : Application(), Configuration.Provider {
             .setWorkerFactory(workerFactory)
             .build()
 
-    private companion object {
-        const val NOTICE_SYNC_RETRY_MS = 2_000L
-    }
-
     internal val activities = StartedActivities()
     private val noticeChecks = MutableStateFlow(0L)
 
@@ -95,12 +92,14 @@ class BetaScoutApp : Application(), Configuration.Provider {
         // and did not get posted itself, is posted then. (Why it goes through
         // ReloginNotice: see there.)
         appScope.launch {
-            settings.reloginNoticeStates.combine(noticeChecks) { _, _ -> Unit }.collectLatest {
-                // A store that cannot be read just now says nothing either
-                // way, and a notice shown has to be noted as shown: ask again,
-                // until that is done or the state changes anew.
-                while (!reloginNotice.sync()) delay(NOTICE_SYNC_RETRY_MS)
-            }
+            settings.reloginNoticeStates.combine(noticeChecks) { _, _ -> Unit }.syncNotices(reloginNotice::sync)
         }
+    }
+}
+
+internal suspend fun Flow<Unit>.syncNotices(sync: suspend () -> Boolean) {
+    collectLatest {
+        var attempt = 0L
+        while (!sync()) pauseBeforeStoreRetry(attempt++)
     }
 }

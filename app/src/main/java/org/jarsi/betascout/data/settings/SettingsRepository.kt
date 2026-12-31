@@ -499,6 +499,11 @@ internal fun Flow<Preferences>.reloginNoticeStates(
     .map(SessionPrefs::noticeState)
     .distinctUntilChanged()
 
+/** Shared by settings reads and the application’s notice acknowledgement. */
+internal suspend fun pauseBeforeStoreRetry(attempt: Long) {
+    delay((1_000L shl attempt.coerceAtMost(6).toInt()).coerceAtMost(60_000L))
+}
+
 /**
  * @param store the preferences file behind every setting. The app always passes
  *   its one "settings" store; a test passes a store of its own, so exercising
@@ -517,17 +522,6 @@ class SettingsRepository internal constructor(
         sessionCookieCipher: SessionCookieCipher,
     ) : this(context.settingsStore(), sessionCookieCipher)
 
-    private companion object {
-        /** First pause before a failed read of the store is tried again, and
-         *  the longest one. */
-        const val READ_RETRY_MS = 1_000L
-        const val READ_RETRY_MAX_MS = 60_000L
-    }
-
-    private suspend fun pauseBeforeReadingAgain(attempt: Long) {
-        delay((READ_RETRY_MS shl attempt.coerceAtMost(6).toInt()).coerceAtMost(READ_RETRY_MAX_MS))
-    }
-
     /**
      * The store as the scan screens and the application watch it. Their
      * collectors are started once and live as long as a view model, or the
@@ -541,8 +535,8 @@ class SettingsRepository internal constructor(
      * not blink out because of it. [watchedOrEmpty]: for the two values that
      * are also asked for once.
      */
-    private val watched: Flow<Preferences> = store.data.outlivingReadFailures(::pauseBeforeReadingAgain)
-    private val watchedOrEmpty: Flow<Preferences> = store.data.emptyOnReadFailure(::pauseBeforeReadingAgain)
+    private val watched: Flow<Preferences> = store.data.outlivingReadFailures(::pauseBeforeStoreRetry)
+    private val watchedOrEmpty: Flow<Preferences> = store.data.emptyOnReadFailure(::pauseBeforeStoreRetry)
 
     private val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
 
@@ -616,7 +610,7 @@ class SettingsRepository internal constructor(
 
     /** A fast sign-in and expiry can leave the standing unchanged. The notice
      *  still has a different owner, even if the intermediate value was conflated. */
-    val reloginNoticeStates = store.data.reloginNoticeStates(::pauseBeforeReadingAgain)
+    val reloginNoticeStates = store.data.reloginNoticeStates(::pauseBeforeStoreRetry)
 
     /** Where the session stands right now, or null if the store cannot be read. */
     suspend fun readSessionStanding(): SessionStanding? = try {
@@ -642,7 +636,7 @@ class SettingsRepository internal constructor(
             isEncrypted = sessionCookieCipher::isEncrypted,
             decrypt = sessionCookieCipher::decrypt,
             io = io,
-            pause = ::pauseBeforeReadingAgain,
+            pause = ::pauseBeforeStoreRetry,
         )
 
     /** The cipher is a Keystore round-trip, so it runs on [io] whoever calls.
@@ -871,7 +865,7 @@ class SettingsRepository internal constructor(
                 if (snapshot != null) {
                     emit(SessionPrefs.holds(snapshot, session) && snapshot[UnknownFailure.key] != id.toString())
                 }
-                pauseBeforeReadingAgain(attempt++)
+                pauseBeforeStoreRetry(attempt++)
             }
         }
         emitAll(watched.map { prefs ->

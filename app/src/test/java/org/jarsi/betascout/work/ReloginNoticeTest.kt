@@ -2,7 +2,12 @@ package org.jarsi.betascout.work
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.currentTime
+import org.jarsi.betascout.syncNotices
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.jarsi.betascout.data.settings.ReloginNoticeState
@@ -350,5 +355,36 @@ class ReloginNoticeTest {
         assertEquals(listOf("show"), done)
         assertEquals(listOf(1L), notes)
         assertEquals(expired(owed = false), stored)
+    }
+
+    @Test
+    fun retryBacksOffAndANewStateStartsWithOneSecondAgain() = runTest {
+        val delivery = notice()
+        stored = expired(owed = true)
+        writable = false
+        val checks = MutableStateFlow(0)
+        val times = mutableListOf<Long>()
+        backgroundScope.launch {
+            checks.map { Unit }.syncNotices {
+                times += currentTime
+                delivery.sync()
+            }
+        }
+        advanceTimeBy(184_000)
+        assertEquals(listOf(0L, 1000L, 3000L, 7000L, 15000L, 31000L, 63000L, 123000L, 183000L), times)
+        assertEquals(listOf("show"), done)
+        checks.value++
+        runCurrent()
+        writable = true
+        advanceTimeBy(100_000)
+        assertEquals(listOf(184000L, 185000L), times.drop(9))
+        assertEquals(listOf("show"), done)
+
+        stored = expired(true, generation = 2)
+        canPost = false
+        checks.value++
+        advanceTimeBy(100_000)
+        assertEquals(12, times.size)
+        assertEquals(true, stored?.owed)
     }
 }
