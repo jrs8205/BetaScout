@@ -2,13 +2,13 @@
 
 Both documents list the same packages, sorted and unique. `generatedAt` is the
 UTC epoch time in milliseconds of the last content change in that document.
-The documents can change independently. Both hosts serve the same paths
-and headers. Released clients keep using `https://betascout-catalog.jarsi.workers.dev/`.
+The documents can change independently. All app versions use the same host.
 
 ## Version 2
 
-`GET /` serves `catalog/catalog.json` from the KV key `catalog`. Released clients
-use the existing object layout. A confirmed example follows.
+`GET https://betascout-catalog.jarsi.workers.dev/` serves `catalog/catalog.json`
+from the KV key `catalog`. Clients before 0.7.0 use this object layout.
+A confirmed example follows.
 
 ```json
 {
@@ -34,7 +34,7 @@ be a beta build sighting alone. The production version code can be absent.
 ## Version 3
 
 Clients from 0.7.0 onward fetch the slim `catalog/catalog-v3.json` with
-`GET https://betascout-catalog.jrs8205.com/v3/catalog.json`.
+`GET https://betascout-catalog.jarsi.workers.dev/v3/catalog.json`.
 **Check `version === 3` and the column order before applying rows.** Older
 Workers return v2 with HTTP 200 on unknown paths. During rollout a missing
 v3 target returns 404. Retain the last valid copy or use the v2 parser on

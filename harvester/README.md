@@ -103,9 +103,9 @@ if the previous publication failed after the Git push.
 ## Publication
 
 Clients from 0.7.0 onward use the slim catalog at
-`https://betascout-catalog.jrs8205.com/v3/catalog.json`. The same Worker
-serves released apps at `https://betascout-catalog.jarsi.workers.dev/`.
-The nightly job keeps listing and consuming hints on that original host.
+`https://betascout-catalog.jarsi.workers.dev/v3/catalog.json`. Earlier clients
+fetch v2 from `/` on the same host. The nightly job lists and consumes hints
+there at `/hints` and `/hints/consume`.
 
 Only the nightly workflow should generate state. Missing state after bootstrap,
 a checksum mismatch or an empty catalog stops publication. Restore damaged

@@ -1,11 +1,10 @@
 # BetaScout catalog Worker
 
-One Worker serves the [catalog formats](../../harvester/SCHEMA.md) and opt-in
-hints on both hosts, with the same paths, responses and headers. Clients from
-0.7.0 onward use `https://betascout-catalog.jrs8205.com/v3/catalog.json` for
-the slim catalog. Released apps and the nightly hint calls continue to use
-`https://betascout-catalog.jarsi.workers.dev`. Keep `workers_dev: true` explicit.
-[Wrangler disables it by default when routes are set](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
+All app versions and the nightly hint calls use
+`https://betascout-catalog.jarsi.workers.dev`. The path selects the
+[catalog format](../../harvester/SCHEMA.md). Clients before 0.7.0 use `/`
+for v2. Clients from 0.7.0 onward use `/v3/catalog.json` for v3. Keep
+`workers_dev: true` explicit and leave routes and custom domains unset.
 
 ## Public documents
 
@@ -44,34 +43,29 @@ to honour the [privacy promise](../../PRIVACY.md).
 ## Rollout
 
 The reviewer created `betascout-hints` in EEUR. The `HINTS` binding pins
-`33259f79-fe27-47fd-9a43-82cc2f6a373b`. Prepare a Worker rollback and check
-the intended account, existing KV namespace, limiter, budget, token and
-publishing permissions (KV list, write and delete) before rollout.
+`33259f79-fe27-47fd-9a43-82cc2f6a373b`. Check the intended account, existing
+KV namespace, limiter, budget, token and publishing permissions (KV list,
+write and delete) before rollout.
 
-1. Apply `migrations/0001_hints.sql` to that existing empty D1 database as
-   the first remote step. Check that `hints` has the five expected columns,
+1. If `migrations/0001_hints.sql` is pending, apply it to the existing empty
+   D1 database first. Check that `hints` has the five expected columns,
    uses `WITHOUT ROWID` and has no pending migrations.
 2. Either side may go first. Only Worker-first needs a manual `legacy-names`
    seed from published v2. Authenticated listing and consumption refresh it
    during v2-only publication. The upgraded publisher writes the fallback
    alongside its digest index. A missing index gives 503 before budget debit.
-3. Before attaching the domain, review the zone's bot protection, firewall,
-   redirects and log exports with the owner. App requests must reach the
-   Worker without a challenge or redirect. Check that no zone export records
-   client addresses. Worker logging settings alone cannot ensure this.
-   Check that the exact hostname is free in the same account's active
-   `jrs8205.com` zone. Stop on a conflicting record or binding. Deploying
-   the [Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
-   creates the DNS record pointing to this Worker and issues the TLS
-   certificate. Wait for HTTPS on the new host and check the existing
-   `workers.dev` address immediately.
-4. Check both hosts after deployment and again after publication. Expect
-   v2 on `/` and v3 on `/v3/catalog.json`. Until v3 exists the new Worker
-   returns 404 with `no-store`. The old Worker returns v2 on unknown paths.
-   Check matching bodies, headers and strong tags through compression.
-   On each available path follow a conditional 304 with an unconditional
-   200 and full body through the same cache URL.
-5. On each host POST `{"packages":[]}` to `/hints` for 204, `{}` for 400
+3. Record the current Worker version and keep it ready for rollback. Deploy
+   `betascout-catalog` and check its `workers.dev` address immediately.
+4. Check both paths through Workers Cache after deployment and again after
+   publication. Expect v2 on `/` and v3 on `/v3/catalog.json`. Until v3 exists
+   the new Worker returns 404 with `no-store` on the slim path. Check the
+   version in the body because the old Worker returns v2 on unknown paths.
+   For each published document, compare the decoded bytes and strong ETag
+   with the published file, including with compression enabled. HEAD should
+   return the same tag and no body. With digest metadata in place, send
+   `If-None-Match` with that tag for a bodyless 304, then immediately GET
+   the same URL without the condition for a 200 with the full document.
+5. POST `{"packages":[]}` to `/hints` for 204, `{}` for 400
    and more than 32 KiB of spaces for 413. Without a token, GET `/hints`
    and POST an empty batch to `/hints/consume` for 401. All use `no-store`.
    These checks submit no package names. Check Git and KV membership,
@@ -79,11 +73,7 @@ publishing permissions (KV list, write and delete) before rollout.
 
 ## Rollback
 
-To remove only the extra host, detach `betascout-catalog.jrs8205.com` under
-**Workers & Pages → betascout-catalog → Settings → Domains & Routes**.
-Remove its Custom Domain entry from the deployment configuration before
-redeploying so it stays detached. Keep the Worker name and `workers_dev: true`.
-Check that the old URL still serves both documents and the hint checks pass.
-A Worker version rollback leaves D1 rows waiting until the upgrade returns.
+Restore the recorded Worker version and recheck the root catalog and hint
+endpoints. D1 rows wait until the upgrade returns.
 A workflow rollback uses the published fallback index. Keep state and
 derived files in Git for forward recovery.

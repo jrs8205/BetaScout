@@ -35,10 +35,9 @@ verified: <https://github.com/jrs8205/BetaScout>.
 
 ## Network use
 
-1. **Beta catalog download** (always): the app fetches the shared catalog from
-   `betascout-catalog.jarsi.workers.dev` (before 0.7.0) or
-   `betascout-catalog.jrs8205.com` (0.7.0 and later). This is a plain GET request; no
-   identifiers, cookies or device data are sent with it.
+1. **Beta catalog download** (always) uses the same address in every app
+   version. The app sends a plain GET request to `betascout-catalog.jarsi.workers.dev`
+   without identifiers, cookies or device data.
 2. **Your own testing pages** (only when signed in): the app loads
    `play.google.com/apps/testing/<package>` pages with your session, throttled
    to one request every few seconds, and stops immediately on rate-limit

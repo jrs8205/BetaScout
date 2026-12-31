@@ -1,10 +1,7 @@
 {
   "name": "betascout-catalog",
-  // With routes configured, Wrangler otherwise disables the address used by released apps.
+  // Keep workers.dev enabled even if a route is added later.
   "workers_dev": true,
-  "routes": [
-    { "pattern": "betascout-catalog.jrs8205.com", "custom_domain": true }
-  ],
   "main": "src/index.js",
   "compatibility_date": "2026-07-01",
   "cache": { "enabled": true },
