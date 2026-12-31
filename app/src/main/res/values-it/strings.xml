@@ -191,4 +191,6 @@
     <string name="scan_notification_cancel">Annulla</string>
     <string name="account_clear_local_data">Elimina i dati locali dell’account</string>
     <string name="account_signout_failed">Disconnessione non riuscita. Riprova.</string>
+    <string name="account_clear_body">BetaScout eliminerà i risultati delle beta di tutti gli account, il riepilogo dell’ultima verifica, la sessione locale e i cookie di accesso. Accedi di nuovo e tocca “%1$s” per aggiornare i risultati delle app installate.</string>
+    <string name="account_clear_confirm">Elimina dati</string>
 </resources>

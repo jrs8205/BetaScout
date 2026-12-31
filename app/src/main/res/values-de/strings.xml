@@ -191,4 +191,6 @@
     <string name="scan_notification_cancel">Abbrechen</string>
     <string name="account_clear_local_data">Lokale Kontodaten löschen</string>
     <string name="account_signout_failed">Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut.</string>
+    <string name="account_clear_body">BetaScout löscht die gespeicherten Beta-Ergebnisse aller Konten, die letzte Scanübersicht, deine lokale Sitzung und die Anmeldecookies. Melde dich erneut an und tippe auf „%1$s“, um aktuelle Ergebnisse für installierte Apps zu erhalten.</string>
+    <string name="account_clear_confirm">Daten löschen</string>
 </resources>

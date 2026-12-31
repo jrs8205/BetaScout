@@ -55,4 +55,14 @@ class LocaleParityTest {
             .toSet()
         assertEquals((localeDirs.values + "en").toSet(), listed)
     }
+
+    @Test
+    fun cleanupExplainsTheActualScanButtonInEveryLanguage() {
+        for (dir in localeDirs.keys + "values") {
+            val strings = File(resDir, "$dir/strings.xml").readText()
+            val body = strings.lineSequence().single { it.contains("name=\"account_clear_body\"") }
+            assertEquals(dir, 1, body.split("%1\$s").size - 1)
+            assertTrue(dir, strings.contains("name=\"account_clear_confirm\""))
+        }
+    }
 }

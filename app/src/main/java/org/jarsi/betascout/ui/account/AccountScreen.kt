@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -271,8 +273,37 @@ private fun AccountCard(
                     Text(stringResource(R.string.account_signin))
                 }
                 if (needsLogin || state.signOutFailed) {
-                    TextButton(onClick = onSignOut) {
+                    var confirming by rememberSaveable { mutableStateOf(false) }
+                    TextButton(onClick = { confirming = true }) {
                         Text(stringResource(R.string.account_clear_local_data))
+                    }
+                    if (confirming) {
+                        AlertDialog(
+                            onDismissRequest = { confirming = false },
+                            title = { Text(stringResource(R.string.account_clear_local_data)) },
+                            text = {
+                                Text(
+                                    stringResource(
+                                        R.string.account_clear_body,
+                                        stringResource(R.string.account_full_scan_button),
+                                    ),
+                                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                                )
+                            },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    if (confirming) {
+                                        confirming = false
+                                        onSignOut()
+                                    }
+                                }) { Text(stringResource(R.string.account_clear_confirm)) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { confirming = false }) {
+                                    Text(stringResource(R.string.scan_notification_cancel))
+                                }
+                            },
+                        )
                     }
                 }
             }

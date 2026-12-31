@@ -191,4 +191,6 @@
     <string name="scan_notification_cancel">Annuler</string>
     <string name="account_clear_local_data">Effacer les données locales du compte</string>
     <string name="account_signout_failed">La déconnexion a échoué. Réessayez.</string>
+    <string name="account_clear_body">BetaScout effacera les résultats des bêtas de tous les comptes, le résumé de la dernière analyse, la session locale et les cookies de connexion. Reconnectez-vous et appuyez sur « %1$s » pour actualiser les résultats des applications installées.</string>
+    <string name="account_clear_confirm">Effacer les données</string>
 </resources>

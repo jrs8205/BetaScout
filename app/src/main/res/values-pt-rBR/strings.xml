@@ -191,4 +191,6 @@
     <string name="scan_notification_cancel">Cancelar</string>
     <string name="account_clear_local_data">Apagar os dados locais da conta</string>
     <string name="account_signout_failed">Não foi possível sair da conta. Tente novamente.</string>
+    <string name="account_clear_body">O BetaScout vai apagar os resultados de betas de todas as contas, o resumo da última verificação, a sessão local e os cookies de login. Faça login novamente e toque em “%1$s” para atualizar os resultados dos apps instalados.</string>
+    <string name="account_clear_confirm">Apagar dados</string>
 </resources>

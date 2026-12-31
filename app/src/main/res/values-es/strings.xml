@@ -191,4 +191,6 @@
     <string name="scan_notification_cancel">Cancelar</string>
     <string name="account_clear_local_data">Borrar los datos locales de la cuenta</string>
     <string name="account_signout_failed">No se pudo cerrar la sesión. Vuelve a intentarlo.</string>
+    <string name="account_clear_body">BetaScout borrará los resultados de las betas de todas las cuentas, el resumen de la última verificación, la sesión local y las cookies de inicio de sesión. Vuelve a iniciar sesión y toca «%1$s» para actualizar los resultados de las aplicaciones instaladas.</string>
+    <string name="account_clear_confirm">Borrar datos</string>
 </resources>
