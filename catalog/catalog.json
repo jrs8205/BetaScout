@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "generatedAt": 1798719887427,
+  "generatedAt": 1798736451411,
   "programs": [
     {
       "packageName": "ad.neko.mithka",
       "appName": "Mithka",
       "hasBeta": true,
-      "productionVersionCode": 1788592019,
+      "productionVersionCode": 1798437184,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -249,7 +249,7 @@
       "packageName": "ai.wajo.mobile",
       "appName": "Fo by Wajo",
       "hasBeta": true,
-      "productionVersionCode": 28244041,
+      "productionVersionCode": 31478779,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -978,7 +978,7 @@
       "packageName": "app.therrmobile",
       "appName": "Therr: Local Social Discovery",
       "hasBeta": true,
-      "productionVersionCode": 462,
+      "productionVersionCode": 478,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -1221,7 +1221,7 @@
       "packageName": "au.com.liven.android",
       "appName": "Liven - Eat, Pay & Earn Food",
       "hasBeta": true,
-      "productionVersionCode": 90355142,
+      "productionVersionCode": 114566467,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -1464,7 +1464,7 @@
       "packageName": "bot.touchkin",
       "appName": "Wysa: Mental Wellbeing AI",
       "hasBeta": true,
-      "productionVersionCode": 950,
+      "productionVersionCode": 968,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -1707,7 +1707,7 @@
       "packageName": "calculator.lock.hidephoto.video.vault",
       "appName": "Calculator Vault - Hide Photos",
       "hasBeta": true,
-      "productionVersionCode": 49,
+      "productionVersionCode": 51,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -1950,7 +1950,7 @@
       "packageName": "ch.viaccoz.callconfirmation",
       "appName": "Call Confirmation",
       "hasBeta": true,
-      "productionVersionCode": 31,
+      "productionVersionCode": 34,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -2193,7 +2193,7 @@
       "packageName": "co.mangotechnologies.clickup",
       "appName": "ClickUp: Tasks, Chat, Docs, AI",
       "hasBeta": true,
-      "productionVersionCode": 44670,
+      "productionVersionCode": 59240,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -2922,7 +2922,7 @@
       "packageName": "com.alien.shooter.galaxy.attack.premium",
       "appName": "Galaxy Attack (Premium)",
       "hasBeta": true,
-      "productionVersionCode": 2689,
+      "productionVersionCode": 2697,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -3651,7 +3651,7 @@
       "packageName": "com.arriveminder.locationreminder",
       "appName": "ArriveMinder: Smart Reminders",
       "hasBeta": true,
-      "productionVersionCode": 40,
+      "productionVersionCode": 46,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -3894,7 +3894,7 @@
       "packageName": "com.audiomack",
       "appName": "Audiomack: Music Downloader",
       "hasBeta": true,
-      "productionVersionCode": 32838,
+      "productionVersionCode": 34196,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -4137,7 +4137,7 @@
       "packageName": "com.axiel7.moelist",
       "appName": "MoeList - MyAnimeList Client",
       "hasBeta": true,
-      "productionVersionCode": 154,
+      "productionVersionCode": 408,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -4380,7 +4380,7 @@
       "packageName": "com.battlelancer.seriesguide",
       "appName": "SeriesGuide: Track TV & Movies",
       "hasBeta": true,
-      "productionVersionCode": 23260300,
+      "productionVersionCode": 23260503,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -4623,7 +4623,7 @@
       "packageName": "com.better.app.torrentsearch",
       "appName": "Torrent-Search",
       "hasBeta": true,
-      "productionVersionCode": 39,
+      "productionVersionCode": 42,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -4866,7 +4866,7 @@
       "packageName": "com.blacklightsw.ludo",
       "appName": "Ludo Superstar - Fun Game",
       "hasBeta": true,
-      "productionVersionCode": 3867,
+      "productionVersionCode": 4032,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -5109,7 +5109,7 @@
       "packageName": "com.br.twelvemin",
       "appName": "12min: Book Summaries Daily",
       "hasBeta": true,
-      "productionVersionCode": 4196338,
+      "productionVersionCode": 4196426,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -5352,7 +5352,7 @@
       "packageName": "com.byairapp.android",
       "appName": "byAir: Flight Tracker & Status",
       "hasBeta": true,
-      "productionVersionCode": 210,
+      "productionVersionCode": 241,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -5595,7 +5595,7 @@
       "packageName": "com.careem.acma",
       "appName": "Careem: Taxi, Food & Delivery",
       "hasBeta": true,
-      "productionVersionCode": 263000,
+      "productionVersionCode": 264902,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -5838,7 +5838,7 @@
       "packageName": "com.cheaf.app",
       "appName": "Cheaf: Salva comida y ahorra",
       "hasBeta": true,
-      "productionVersionCode": 775,
+      "productionVersionCode": 810,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -6324,7 +6324,7 @@
       "packageName": "com.collabora.libreoffice",
       "appName": "Collabora Office",
       "hasBeta": true,
-      "productionVersionCode": 115,
+      "productionVersionCode": 1013,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -6567,7 +6567,7 @@
       "packageName": "com.coulombtech",
       "appName": "ChargePoint",
       "hasBeta": true,
-      "productionVersionCode": 1631,
+      "productionVersionCode": 1655,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -6808,9 +6808,9 @@
     },
     {
       "packageName": "com.cycleai.android",
-      "appName": "Cycle AI: Chat & AI Friends",
+      "appName": "Cycle AI: Interactive Stories",
       "hasBeta": true,
-      "productionVersionCode": 2080014,
+      "productionVersionCode": 3010004,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -7053,7 +7053,7 @@
       "packageName": "com.dci.dev.somethingwidgets",
       "appName": "Something OS Widgets",
       "hasBeta": true,
-      "productionVersionCode": 14006,
+      "productionVersionCode": 300038,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -7539,7 +7539,7 @@
       "packageName": "com.dotfield.dotcal",
       "appName": "DotCal - Calendar & Tasks",
       "hasBeta": true,
-      "productionVersionCode": 34,
+      "productionVersionCode": 62,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -8266,9 +8266,9 @@
     },
     {
       "packageName": "com.esotech.waplus",
-      "appName": "WhatsApp Tool : WAPlus Ultra",
+      "appName": "Wapplus Ultra: Chat Tools",
       "hasBeta": true,
-      "productionVersionCode": 74,
+      "productionVersionCode": 125,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -8511,7 +8511,7 @@
       "packageName": "com.ezetop.world",
       "appName": "Ding Recharge & Giftcards",
       "hasBeta": true,
-      "productionVersionCode": 60301,
+      "productionVersionCode": 61100,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -8754,7 +8754,7 @@
       "packageName": "com.fattureincloud.fattureincloud2",
       "appName": "Fatture in Cloud",
       "hasBeta": true,
-      "productionVersionCode": 1289,
+      "productionVersionCode": 1402,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -8997,7 +8997,7 @@
       "packageName": "com.findmypast.prod",
       "appName": "Findmypast",
       "hasBeta": true,
-      "productionVersionCode": 267000,
+      "productionVersionCode": 268001,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -9240,7 +9240,7 @@
       "packageName": "com.flxrs.dankchat",
       "appName": "DankChat",
       "hasBeta": true,
-      "productionVersionCode": 31111,
+      "productionVersionCode": 40055,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -9483,7 +9483,6 @@
       "packageName": "com.frank.magic8ball",
       "appName": "Magic 8 Ball Glyph Toy",
       "hasBeta": true,
-      "productionVersionCode": 0,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -9726,7 +9725,7 @@
       "packageName": "com.fusionmedia.investing",
       "appName": "Investing.com: Stock Market",
       "hasBeta": true,
-      "productionVersionCode": 1644,
+      "productionVersionCode": 1674,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -9969,7 +9968,7 @@
       "packageName": "com.gems.match.art.jigsaw.puzzle.and",
       "appName": "Gems Match: Color Puzzle",
       "hasBeta": true,
-      "productionVersionCode": 30103,
+      "productionVersionCode": 30104,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -10212,7 +10211,7 @@
       "packageName": "com.giffgaffmobile.controller",
       "appName": "giffgaff",
       "hasBeta": true,
-      "productionVersionCode": 900,
+      "productionVersionCode": 924,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -10455,7 +10454,7 @@
       "packageName": "com.goibibo",
       "appName": "Goibibo: Hotel, Flight & Train",
       "hasBeta": true,
-      "productionVersionCode": 2159,
+      "productionVersionCode": 9135,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -10698,7 +10697,6 @@
       "packageName": "com.google.android.apps.wellbeing",
       "appName": "Digital Wellbeing",
       "hasBeta": true,
-      "productionVersionCode": 0,
       "liveStatus": "UNKNOWN",
       "source": "GPLAYAPI",
       "notes": "Confirmed via Google Play"
@@ -10938,9 +10936,9 @@
     },
     {
       "packageName": "com.gpsmapcamera.geotagginglocationonphoto",
-      "appName": "GPS Map Camera",
+      "appName": "GPS Map Camera - Job Timestamp",
       "hasBeta": true,
-      "productionVersionCode": 187,
+      "productionVersionCode": 217,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -11183,7 +11181,7 @@
       "packageName": "com.guibais.whatsauto",
       "appName": "Whatauto - Auto Reply",
       "hasBeta": true,
-      "productionVersionCode": 460,
+      "productionVersionCode": 474,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -11426,7 +11424,7 @@
       "packageName": "com.hbwares.wordfeud.free",
       "appName": "Wordfeud",
       "hasBeta": true,
-      "productionVersionCode": 4438,
+      "productionVersionCode": 4443,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -11667,9 +11665,9 @@
     },
     {
       "packageName": "com.hitrolab.audioeditor",
-      "appName": "AudioLab Audio Cutter & Editor",
+      "appName": "AudioLab Audio Editor Recorder",
       "hasBeta": true,
-      "productionVersionCode": 5154,
+      "productionVersionCode": 5163,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -11912,7 +11910,7 @@
       "packageName": "com.hualai",
       "appName": "Wyze - Never Wonder",
       "hasBeta": true,
-      "productionVersionCode": 62618,
+      "productionVersionCode": 62765,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -12155,7 +12153,7 @@
       "packageName": "com.ifs.banking.fiid1378",
       "appName": "Town & Country FCU Mobile",
       "hasBeta": true,
-      "productionVersionCode": 2026070001,
+      "productionVersionCode": 2026074001,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -12639,9 +12637,9 @@
     },
     {
       "packageName": "com.interfun.buz",
-      "appName": "buz - voice connects",
+      "appName": "buz - Friends, One Tap Away",
       "hasBeta": true,
-      "productionVersionCode": 26532,
+      "productionVersionCode": 27214,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -12884,7 +12882,6 @@
       "packageName": "com.iunis.hdr.glow",
       "appName": "Glow HDR: Ultra HDR converter",
       "hasBeta": true,
-      "productionVersionCode": 0,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -13127,7 +13124,6 @@
       "packageName": "com.jamworks.notificationlightled",
       "appName": "Notification Light for OnePlus",
       "hasBeta": true,
-      "productionVersionCode": 0,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -13613,7 +13609,7 @@
       "packageName": "com.justgame.jails",
       "appName": "Lands of Jail",
       "hasBeta": true,
-      "productionVersionCode": 94,
+      "productionVersionCode": 98,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -13856,7 +13852,7 @@
       "packageName": "com.kittoboy.repeatalarm",
       "appName": "Repeat Alarm",
       "hasBeta": true,
-      "productionVersionCode": 191,
+      "productionVersionCode": 198,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -14099,7 +14095,7 @@
       "packageName": "com.kyivstar.tv.mobile",
       "appName": "Kyivstar TV: HD movie, cartoon",
       "hasBeta": true,
-      "productionVersionCode": 253,
+      "productionVersionCode": 255,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -14342,7 +14338,7 @@
       "packageName": "com.lemurbrowser.exts",
       "appName": "Lemur Browser: Web Extensions",
       "hasBeta": true,
-      "productionVersionCode": 276034,
+      "productionVersionCode": 276052,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -14828,7 +14824,7 @@
       "packageName": "com.lumiinteractive.vampireselfcare",
       "appName": "Self Care Vampire",
       "hasBeta": true,
-      "productionVersionCode": 165,
+      "productionVersionCode": 178,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15071,7 +15067,7 @@
       "packageName": "com.marc.files",
       "appName": "Files",
       "hasBeta": true,
-      "productionVersionCode": 631,
+      "productionVersionCode": 632,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15314,7 +15310,7 @@
       "packageName": "com.media.zatashima.studio",
       "appName": "GIF Maker, GIF Editor",
       "hasBeta": true,
-      "productionVersionCode": 2912466,
+      "productionVersionCode": 2912486,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15557,7 +15553,6 @@
       "packageName": "com.mi.android.globallauncher",
       "appName": "POCO Launcher 2.0 - Customize,",
       "hasBeta": true,
-      "productionVersionCode": 0,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -15800,7 +15795,7 @@
       "packageName": "com.microsoft.rdc.androidx",
       "appName": "Windows App",
       "hasBeta": true,
-      "productionVersionCode": 10119,
+      "productionVersionCode": 214450,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -16043,7 +16038,7 @@
       "packageName": "com.miniclip.soccerstars",
       "appName": "Soccer Games: Soccer Stars",
       "hasBeta": true,
-      "productionVersionCode": 1025,
+      "productionVersionCode": 1055,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -16286,7 +16281,7 @@
       "packageName": "com.mobileloft.alpha.droid",
       "appName": "myAlpha Mobile",
       "hasBeta": true,
-      "productionVersionCode": 64518,
+      "productionVersionCode": 69138,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -16529,7 +16524,7 @@
       "packageName": "com.moodtools.cbtassistant.app",
       "appName": "Clarity - CBT Thought Diary",
       "hasBeta": true,
-      "productionVersionCode": 122,
+      "productionVersionCode": 126,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -16772,7 +16767,7 @@
       "packageName": "com.mventus.selfcare.activity",
       "appName": "Vi: Recharge & Payments",
       "hasBeta": true,
-      "productionVersionCode": 1922,
+      "productionVersionCode": 1991,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17015,7 +17010,7 @@
       "packageName": "com.naviapp",
       "appName": "Navi: UPI, Payments, Insurance",
       "hasBeta": true,
-      "productionVersionCode": 785,
+      "productionVersionCode": 806,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17258,7 +17253,7 @@
       "packageName": "com.nexters.herowars",
       "appName": "Hero Wars: Alliance RPG Legend",
       "hasBeta": true,
-      "productionVersionCode": 128900000,
+      "productionVersionCode": 129800020,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17501,7 +17496,7 @@
       "packageName": "com.nomad88.docscanner",
       "appName": "PDF, JPG Scanner: Nomad Scan",
       "hasBeta": true,
-      "productionVersionCode": 125,
+      "productionVersionCode": 128,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17744,7 +17739,7 @@
       "packageName": "com.ntslive.ntsradio",
       "appName": "NTS Radio: Music Discovery",
       "hasBeta": true,
-      "productionVersionCode": 339,
+      "productionVersionCode": 346,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -17987,7 +17982,7 @@
       "packageName": "com.omkar.voiceflow",
       "appName": "Phravia — Voice Dictation",
       "hasBeta": true,
-      "productionVersionCode": 59,
+      "productionVersionCode": 86,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -18473,7 +18468,7 @@
       "packageName": "com.PanikArcade.CloverPit",
       "appName": "CloverPit",
       "hasBeta": true,
-      "productionVersionCode": 38,
+      "productionVersionCode": 39,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -18959,7 +18954,7 @@
       "packageName": "com.pierspad.betterlauncher",
       "appName": "BetterLauncher",
       "hasBeta": true,
-      "productionVersionCode": 134,
+      "productionVersionCode": 165,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -19202,7 +19197,7 @@
       "packageName": "com.playgames.block",
       "appName": "Block Blitz: Puzzle Adventure",
       "hasBeta": true,
-      "productionVersionCode": 270,
+      "productionVersionCode": 320,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -19688,7 +19683,7 @@
       "packageName": "com.protostar.starfish",
       "appName": "Super Starfish",
       "hasBeta": true,
-      "productionVersionCode": 13254,
+      "productionVersionCode": 14123,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -20417,7 +20412,7 @@
       "packageName": "com.renshuu.renshuu_org",
       "appName": "renshuu - Japanese learning",
       "hasBeta": true,
-      "productionVersionCode": 154,
+      "productionVersionCode": 158,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -20660,7 +20655,7 @@
       "packageName": "com.robin.huangwei.gifviewer",
       "appName": "GIF Player - OmniGIF Pro",
       "hasBeta": true,
-      "productionVersionCode": 500903,
+      "productionVersionCode": 700003,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -21146,7 +21141,7 @@
       "packageName": "com.sand.airmirror",
       "appName": "AirMirror: Remote control",
       "hasBeta": true,
-      "productionVersionCode": 10108010,
+      "productionVersionCode": 10109010,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -21389,7 +21384,6 @@
       "packageName": "com.sec.android.app.music",
       "appName": "Samsung Music",
       "hasBeta": true,
-      "productionVersionCode": 0,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -21873,9 +21867,9 @@
     },
     {
       "packageName": "com.sidedock.app",
-      "appName": "Side Dock",
+      "appName": "Side Dock: Edge Panel Sidebar",
       "hasBeta": true,
-      "productionVersionCode": 50,
+      "productionVersionCode": 91,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -22118,7 +22112,7 @@
       "packageName": "com.smarter.technologist.android.smarterbookmarks",
       "appName": "Smarter Bookmarks",
       "hasBeta": true,
-      "productionVersionCode": 657,
+      "productionVersionCode": 707,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -22361,7 +22355,7 @@
       "packageName": "com.spectral.touch.touchable",
       "appName": "Touchable: On Device Gestures",
       "hasBeta": true,
-      "productionVersionCode": 210653,
+      "productionVersionCode": 210674,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -22604,7 +22598,7 @@
       "packageName": "com.stealthcopter.nexusrevamped",
       "appName": "Nexus Revamped",
       "hasBeta": true,
-      "productionVersionCode": 126,
+      "productionVersionCode": 138,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -22845,9 +22839,9 @@
     },
     {
       "packageName": "com.stsheapps.contextfolder",
-      "appName": "ContextFolder: App Widget",
+      "appName": "ContextFolder: Folder Widget",
       "hasBeta": true,
-      "productionVersionCode": 25,
+      "productionVersionCode": 37,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -23576,7 +23570,7 @@
       "packageName": "com.telenav.streetview",
       "appName": "KartaView",
       "hasBeta": true,
-      "productionVersionCode": 231,
+      "productionVersionCode": 232,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -23819,7 +23813,7 @@
       "packageName": "com.themesonfire.iconpack.taco_taco.paid",
       "appName": "Taco Taco 🌮 - Icon Pack",
       "hasBeta": true,
-      "productionVersionCode": 2015,
+      "productionVersionCode": 2025,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -24060,9 +24054,9 @@
     },
     {
       "packageName": "com.tinybytes.massivecars",
-      "appName": "Battle Cars: Nitro PvP Shooter",
+      "appName": "Battle Cars™: PvP Car Shooter",
       "hasBeta": true,
-      "productionVersionCode": 174,
+      "productionVersionCode": 181,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -24304,7 +24298,7 @@
       "packageName": "com.totalpassmobile",
       "appName": "TotalPass: fitness e bem-estar",
       "hasBeta": true,
-      "productionVersionCode": 708,
+      "productionVersionCode": 805,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -24547,7 +24541,7 @@
       "packageName": "com.tranzmate",
       "appName": "Moovit: Your Transit Tracker",
       "hasBeta": true,
-      "productionVersionCode": 1799,
+      "productionVersionCode": 1820,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -24790,7 +24784,7 @@
       "packageName": "com.ttxapps.onesyncv2",
       "appName": "OneSync: Autosync for OneDrive",
       "hasBeta": true,
-      "productionVersionCode": 26072310,
+      "productionVersionCode": 26123110,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -25033,7 +25027,7 @@
       "packageName": "com.ukg.oneapp",
       "appName": "UKG Pro",
       "hasBeta": true,
-      "productionVersionCode": 507040782,
+      "productionVersionCode": 509010943,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -25276,7 +25270,7 @@
       "packageName": "com.urbandroid.mind",
       "appName": "Mindroid: Relax, Focus, Sleep",
       "hasBeta": true,
-      "productionVersionCode": 220,
+      "productionVersionCode": 223,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -25762,7 +25756,7 @@
       "packageName": "com.vitorpamplona.amethyst",
       "appName": "Amethyst",
       "hasBeta": true,
-      "productionVersionCode": 456,
+      "productionVersionCode": 469,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -26248,7 +26242,7 @@
       "packageName": "com.wejoy.jackaroo",
       "appName": "Jackaroo King - Original",
       "hasBeta": true,
-      "productionVersionCode": 60350,
+      "productionVersionCode": 60652,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -26734,7 +26728,7 @@
       "packageName": "com.xander.android.notifybuddy",
       "appName": "NotifyBuddy - Notification LED",
       "hasBeta": true,
-      "productionVersionCode": 206,
+      "productionVersionCode": 253,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -26852,6 +26846,15 @@
       "appName": "X-Sense Home Security",
       "hasBeta": true,
       "productionVersionCode": 1410,
+      "liveStatus": "UNKNOWN",
+      "source": "CROWD",
+      "notes": "Reported by users, confirmed via Google Play"
+    },
+    {
+      "packageName": "com.xstudios.fastscan",
+      "appName": "Scanner App - Scan PDF & Docs",
+      "hasBeta": true,
+      "productionVersionCode": 20325,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -26977,7 +26980,7 @@
       "packageName": "com.yash.xpenc",
       "appName": "XPENC: Expense Tracker",
       "hasBeta": true,
-      "productionVersionCode": 22,
+      "productionVersionCode": 38,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -27463,7 +27466,7 @@
       "packageName": "com.zoho.workplace",
       "appName": "Zoho Workplace",
       "hasBeta": true,
-      "productionVersionCode": 24,
+      "productionVersionCode": 26,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -27706,7 +27709,7 @@
       "packageName": "cz.seznam.mapy",
       "appName": "Mapy.com: Offline Outdoor Maps",
       "hasBeta": true,
-      "productionVersionCode": 26090101,
+      "productionVersionCode": 26120200,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -28192,7 +28195,7 @@
       "packageName": "de.storchp.opentracks.osmplugin",
       "appName": "OSM Dashboard for OpenTracks",
       "hasBeta": true,
-      "productionVersionCode": 71,
+      "productionVersionCode": 72,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -28435,7 +28438,7 @@
       "packageName": "dev.dettmer.simplenotes",
       "appName": "Simple Notes Sync",
       "hasBeta": true,
-      "productionVersionCode": 55,
+      "productionVersionCode": 82,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -28678,7 +28681,7 @@
       "packageName": "dk.TrackMan.Range",
       "appName": "Trackman Golf",
       "hasBeta": true,
-      "productionVersionCode": 50411001,
+      "productionVersionCode": 60440313,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -28921,7 +28924,7 @@
       "packageName": "eu.duong.imagedatefixer",
       "appName": "Image & Video Date Fixer",
       "hasBeta": true,
-      "productionVersionCode": 30800010,
+      "productionVersionCode": 31100101,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -29164,7 +29167,7 @@
       "packageName": "fitness.workouts.home.workoutspro",
       "appName": "Home Workout - Fit in 28 Days",
       "hasBeta": true,
-      "productionVersionCode": 202,
+      "productionVersionCode": 210,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -29407,7 +29410,7 @@
       "packageName": "gg.nebula",
       "appName": "Nebula AI - Smart AI Agents",
       "hasBeta": true,
-      "productionVersionCode": 25,
+      "productionVersionCode": 38,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -29893,7 +29896,7 @@
       "packageName": "in.wallpaper.wallpapers",
       "appName": "Wallcandy - Unique Wallpapers",
       "hasBeta": true,
-      "productionVersionCode": 204,
+      "productionVersionCode": 216,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -30136,7 +30139,7 @@
       "packageName": "io.friendly.ai",
       "appName": "Friendly AI Browser",
       "hasBeta": true,
-      "productionVersionCode": 104,
+      "productionVersionCode": 111,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -30379,7 +30382,7 @@
       "packageName": "io.quickdraft.obsidian",
       "appName": "Quick Draft for Obsidian",
       "hasBeta": true,
-      "productionVersionCode": 37,
+      "productionVersionCode": 62,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -30865,7 +30868,7 @@
       "packageName": "kr.iappsung.movingclock",
       "appName": "MovingClock - Desk Clock",
       "hasBeta": true,
-      "productionVersionCode": 47,
+      "productionVersionCode": 51,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -31106,9 +31109,9 @@
     },
     {
       "packageName": "max.cryptotab.android",
-      "appName": "CryptoTab Browser Max Speed",
+      "appName": "CryptoTab Browser Max",
       "hasBeta": true,
-      "productionVersionCode": 2766,
+      "productionVersionCode": 2768,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -31351,7 +31354,7 @@
       "packageName": "mega.pwm.android.app",
       "appName": "MEGA Pass Password Manager",
       "hasBeta": true,
-      "productionVersionCode": 253230547,
+      "productionVersionCode": 262471241,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -31594,7 +31597,7 @@
       "packageName": "my.googlemusic.play",
       "appName": "MyMixtapez: Playlists 24/7",
       "hasBeta": true,
-      "productionVersionCode": 1143,
+      "productionVersionCode": 1157,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -31837,7 +31840,7 @@
       "packageName": "net.mtmlink.member",
       "appName": "MTM Link Member",
       "hasBeta": true,
-      "productionVersionCode": 681,
+      "productionVersionCode": 685,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -32566,7 +32569,7 @@
       "packageName": "org.dayup.stocks",
       "appName": "Webull: Investing & Trading",
       "hasBeta": true,
-      "productionVersionCode": 12030064,
+      "productionVersionCode": 12060027,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -32809,7 +32812,7 @@
       "packageName": "org.futo.voiceinput",
       "appName": "FUTO Voice Input",
       "hasBeta": true,
-      "productionVersionCode": 30,
+      "productionVersionCode": 375,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -33294,7 +33297,7 @@
       "packageName": "org.punkeroso.motoanswer",
       "appName": "MotoAnswer - Auto Answer Calls",
       "hasBeta": true,
-      "productionVersionCode": 532,
+      "productionVersionCode": 540,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -33537,7 +33540,7 @@
       "packageName": "org.wordpress.android",
       "appName": "WordPress – Website Builder",
       "hasBeta": true,
-      "productionVersionCode": 270027599,
+      "productionVersionCode": 284031172,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -34023,7 +34026,7 @@
       "packageName": "puzzle.yarn.sort.craze",
       "appName": "Yarn Sort Craze!",
       "hasBeta": true,
-      "productionVersionCode": 5,
+      "productionVersionCode": 216,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -34266,7 +34269,7 @@
       "packageName": "ru.innim.my_finance",
       "appName": "Money manager & expenses",
       "hasBeta": true,
-      "productionVersionCode": 4239,
+      "productionVersionCode": 4253,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -34509,7 +34512,7 @@
       "packageName": "se.leap.riseupvpn",
       "appName": "RiseupVPN",
       "hasBeta": true,
-      "productionVersionCode": 182000,
+      "productionVersionCode": 188000,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -34995,7 +34998,7 @@
       "packageName": "to.blend.mobile_app",
       "appName": "Blend: AI Videos Logos Try On",
       "hasBeta": true,
-      "productionVersionCode": 1475,
+      "productionVersionCode": 1858,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -35481,7 +35484,7 @@
       "packageName": "women.workout.female.fitness",
       "appName": "Workout for Women: Fitness App",
       "hasBeta": true,
-      "productionVersionCode": 146,
+      "productionVersionCode": 154,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
@@ -35724,7 +35727,7 @@
       "packageName": "zank.remote",
       "appName": "Zank Remote - Android, Fire TV",
       "hasBeta": true,
-      "productionVersionCode": 153,
+      "productionVersionCode": 158,
       "liveStatus": "UNKNOWN",
       "source": "CROWD",
       "notes": "Reported by users, confirmed via Google Play"
