@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SignOutUseCaseTest {
 
     private val calls = mutableListOf<String>()
@@ -41,8 +42,7 @@ class SignOutUseCaseTest {
                 "clearWebViewCookies",
                 "clearSession",
                 "lock:released",
-                // Last on purpose: a fresh periodic request can start immediately,
-                // and by now the session is gone so the run is a no-op.
+                // Only on success is the session gone and an immediate run harmless.
                 "reschedule",
             ),
             calls,
@@ -114,5 +114,22 @@ class SignOutUseCaseTest {
         assertTrue("clearSession" in calls)
         assertTrue("clearWebViewCookies" in calls)
         assertEquals("reschedule", calls.last())
+    }
+
+    @Test
+    fun onlyACompleteCleanupAllowsAnImmediatePeriodicRequest() = runTest {
+        val delays = mutableListOf<Boolean>()
+        for (failAt in listOf("rows", "cookies", "session", "none")) {
+            val useCase = SignOutUseCase(
+                cancelScanWork = {},
+                withScanLock = { it() },
+                clearObservations = { runCatching { check(failAt != "rows") } },
+                clearSession = { check(failAt != "session") },
+                clearWebViewCookies = { check(failAt != "cookies") },
+                rescheduleBackgroundScans = { delays.add(it) },
+            )
+            assertEquals(failAt == "none", runCatching { useCase.signOut() }.isSuccess)
+        }
+        assertEquals(listOf(true, true, true, false), delays)
     }
 }

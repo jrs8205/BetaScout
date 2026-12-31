@@ -25,14 +25,20 @@ object BetaScanScheduler {
      *  with ScanPolicy's TTLs a FULL program is still re-checked at most once a day. */
     fun schedule(context: Context) = schedule(WorkManager.getInstance(context))
 
-    fun schedule(workManager: WorkManager) {
+    fun schedule(workManager: WorkManager, delayFirst: Boolean = false) {
         workManager.enqueueUniquePeriodicWork(
             WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<BetaScanWorker>(6, TimeUnit.HOURS)
-                .setConstraints(connected)
-                .build(),
+            periodicRequest(delayFirst),
         )
+    }
+
+    internal fun periodicRequest(delayFirst: Boolean): androidx.work.PeriodicWorkRequest {
+        val interval = 6L
+        return PeriodicWorkRequestBuilder<BetaScanWorker>(interval, TimeUnit.HOURS)
+            .setConstraints(connected)
+            .apply { if (delayFirst) setInitialDelay(interval, TimeUnit.HOURS) }
+            .build()
     }
 
     /** Enqueues a user-initiated scan as unique work so it survives the user

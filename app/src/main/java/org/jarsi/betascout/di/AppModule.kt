@@ -101,7 +101,7 @@ object AppModule {
             }
             cookieManager.flush()
         },
-        rescheduleBackgroundScans = { BetaScanScheduler.schedule(workManager) },
+        rescheduleBackgroundScans = { BetaScanScheduler.schedule(workManager, delayFirst = it) },
     )
 
     @Provides

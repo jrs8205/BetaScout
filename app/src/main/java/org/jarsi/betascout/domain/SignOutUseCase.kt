@@ -16,7 +16,7 @@ class SignOutUseCase(
     private val clearObservations: suspend () -> Result<Unit>,
     private val clearSession: suspend () -> Unit,
     private val clearWebViewCookies: suspend () -> Unit,
-    private val rescheduleBackgroundScans: () -> Unit,
+    private val rescheduleBackgroundScans: (delayFirst: Boolean) -> Unit,
 ) {
 
     suspend fun signOut() = withContext(NonCancellable) {
@@ -27,6 +27,7 @@ class SignOutUseCase(
         // Stop BOTH scans first: a worker still holding the old session would
         // otherwise keep fetching Google pages with its cookies and could write
         // freshly deleted observations back.
+        var removed = false
         try {
             cancelScanWork()
             withScanLock {
@@ -35,9 +36,10 @@ class SignOutUseCase(
                 clearObservations().getOrThrow()
                 clearWebViewCookies()
                 clearSession()
+                removed = true
             }
         } finally {
-            rescheduleBackgroundScans()
+            rescheduleBackgroundScans(!removed)
         }
     }
 }

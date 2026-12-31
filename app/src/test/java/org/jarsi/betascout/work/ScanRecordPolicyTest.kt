@@ -159,4 +159,12 @@ class ScanRecordPolicyTest {
 
         assertEquals(200, code.length)
     }
+
+    @Test
+    fun failedCleanupDelaysTheFirstRunByTheActualInterval() {
+        val delayed = BetaScanScheduler.periodicRequest(delayFirst = true).workSpec
+        assertTrue(delayed.intervalDuration > 0)
+        assertEquals(delayed.intervalDuration, delayed.initialDelay)
+        assertEquals(0L, BetaScanScheduler.periodicRequest(delayFirst = false).workSpec.initialDelay)
+    }
 }
