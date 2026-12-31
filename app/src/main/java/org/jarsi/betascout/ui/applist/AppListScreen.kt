@@ -1,6 +1,9 @@
 package org.jarsi.betascout.ui.applist
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -111,7 +114,7 @@ fun AppListScreen(
 }
 
 @Composable
-private fun AppListContent(
+internal fun AppListContent(
     uiState: AppListUiState,
     scanState: ScanUiState,
     onAppClick: (String) -> Unit,
@@ -126,10 +129,7 @@ private fun AppListContent(
 ) {
     var searchOpen by rememberSaveable { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    Column(Modifier.fillMaxSize()) {
         HeaderRow(
             searchOpen = searchOpen,
             onToggleSearch = {
@@ -141,56 +141,6 @@ private fun AppListContent(
             onSettingsClick = onSettingsClick,
         )
 
-        // Scanning surfaces here only while it actually runs; the controls and
-        // the idle summary live on the settings screen.
-        if (scanState.busy || scanState.cancelling) {
-            ScanProgressStrip(
-                state = scanState,
-                onCancel = onCancelScan,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-        }
-
-        if (searchOpen) {
-            SearchAndFilters(uiState.filters, onFiltersChange)
-        } else if (uiState.openBetas.isNotEmpty()) {
-            OpenBetasRail(apps = uiState.openBetas, onAppClick = onAppClick)
-        }
-
-        BetaTabs(
-            selected = uiState.selectedTab,
-            counts = uiState.counts,
-            onSelectTab = onSelectTab,
-        )
-
-        // What the user has to be told goes into the list, as its first entry,
-        // not above it. Above it the lines would be fixed: in a short window
-        // (split screen) or at a large font size a few lines of failure reason,
-        // together with the header, the rail and the tabs, can take every pixel
-        // that is left — no app row reachable, and no list area to pull on for
-        // another try. Inside the list they scroll away like any row.
-        //   - the installed apps could not be read;
-        //   - a scan that was asked for did not run, or ran without one
-        //     successful check (which, and for how long, is mainScreenNotice()'s
-        //     business) — otherwise such a pull ends exactly like a clean one;
-        //   - the session expired: every membership has vanished from the
-        //     lists, and without this line with no explanation at all.
-        val scanNotice = scanState.mainScreenNotice()
-        val relogin = scanState.needsLogin && !scanState.signedIn
-        val hasNotices = uiState.hasError || scanNotice != null || relogin
-        // Always the list's first entry, empty when there is nothing to say, so
-        // that its place and key never change. (See RevealNotices for what
-        // happens when it gets something to say.)
-        val notices: LazyListScope.() -> Unit = {
-            item(key = NOTICES_KEY, contentType = NOTICES_KEY) {
-                Column {
-                    if (uiState.hasError) ErrorBanner(onRetry = onRetry)
-                    scanNotice?.let { ScanErrorBanner(scanNoticeText(it)) }
-                    if (relogin) ReloginBanner(onSignIn = onSignInClick)
-                }
-            }
-        }
-
         // One indicator for every refresh the user starts by hand — a pull, or
         // Retry on the error line. Its state is the view model's, so it survives
         // the screen being rebuilt. It covers the installed-app refresh only: a
@@ -200,18 +150,60 @@ private fun AppListContent(
             refreshing = uiState.isUserRefreshing,
             onRefresh = onPullRefresh,
         ) {
-            when {
-                uiState.showLoading -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+            // Scanning surfaces here only while it actually runs; the controls and
+            // the idle summary live on the settings screen.
+            if (scanState.busy || scanState.cancelling) {
+                ScanProgressStrip(
+                    state = scanState,
+                    onCancel = onCancelScan,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+
+            if (searchOpen) {
+                SearchAndFilters(uiState.filters, onFiltersChange)
+            } else if (uiState.openBetas.isNotEmpty()) {
+                OpenBetasRail(apps = uiState.openBetas, onAppClick = onAppClick)
+            }
+
+            BetaTabs(
+                selected = uiState.selectedTab,
+                counts = uiState.counts,
+                onSelectTab = onSelectTab,
+            )
+
+            // What the user has to be told goes into the list, as its first entry,
+            // not above it. Above it the lines would be fixed: in a short window
+            // (split screen) or at a large font size a few lines of failure reason,
+            // together with the header, the rail and the tabs, can take every pixel
+            // that is left — no app row reachable, and no list area to pull on for
+            // another try. Inside the list they scroll away like any row.
+            //   - the installed apps could not be read;
+            //   - a scan that was asked for did not run, or ran without one
+            //     successful check (which, and for how long, is mainScreenNotice()'s
+            //     business) — otherwise such a pull ends exactly like a clean one;
+            //   - the session expired: every membership has vanished from the
+            //     lists, and without this line with no explanation at all.
+            val scanNotice = scanState.mainScreenNotice()
+            val relogin = scanState.needsLogin && !scanState.signedIn
+            val hasNotices = uiState.hasError || scanNotice != null || relogin
+            // Always the list's first entry, empty when there is nothing to say, so
+            // that its place and key never change. (See RevealNotices for what
+            // happens when it gets something to say.)
+            val notices: LazyListScope.() -> Unit = {
+                item(key = NOTICES_KEY, contentType = NOTICES_KEY) {
+                    Column {
+                        if (uiState.hasError) ErrorBanner(onRetry = onRetry)
+                        scanNotice?.let { ScanErrorBanner(scanNoticeText(it)) }
+                        if (relogin) ReloginBanner(onSignIn = onSignInClick)
                     }
                 }
+            }
 
-                uiState.apps.isEmpty() -> {
-                    val emptyRes = emptyStateRes(uiState.selectedTab, uiState.filters)
-                    // A list even with nothing to list: the pull gesture only
-                    // reaches scrollable content, and an empty tab must be
-                    // refreshable too.
+            when {
+                uiState.showLoading || uiState.apps.isEmpty() -> {
+                    // Keep notices and pull gestures available while waiting
+                    // for the catalog as well as on an empty tab.
                     val listState = rememberLazyListState()
                     RevealNotices(listState, hasNotices)
                     LazyColumn(
@@ -225,7 +217,11 @@ private fun AppListContent(
                                 modifier = Modifier.fillParentMaxSize(),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(stringResource(emptyRes))
+                                if (uiState.showLoading) {
+                                    CircularProgressIndicator()
+                                } else {
+                                    Text(stringResource(emptyStateRes(uiState.selectedTab, uiState.filters)))
+                                }
                             }
                         }
                     }
@@ -287,7 +283,7 @@ private val ROW_GAP = 6.dp
  *  gap, the same 12 dp as before. */
 private val LIST_PADDING = PaddingValues(start = 16.dp, end = 16.dp, bottom = 6.dp)
 
-/** Pull-to-refresh around the list area; the caller owns the indicator state. */
+/** One refresh area below the top bar. The caller owns the indicator state. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PullToRefresh(
@@ -300,7 +296,18 @@ private fun PullToRefresh(
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
     ) {
-        content()
+        // A horizontal row cannot dispatch a vertical pull. Supply a vertical
+        // scroll source for the fixed controls and gaps, consuming no distance.
+        // The list still consumes its own scroll before any pull reaches the box.
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .scrollable(rememberScrollableState { 0f }, Orientation.Vertical)
+                .padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            content()
+        }
     }
 }
 
