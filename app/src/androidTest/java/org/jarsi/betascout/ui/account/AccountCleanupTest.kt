@@ -172,12 +172,25 @@ class AccountCleanupTest {
             click(R.string.account_signout, "attempt sign-out")
             awaitStep("failed sign-out to finish") { vm.state.first { it.signOutFailed && !it.busy } }
             assertTrue(observationsRemain && cookiesRemain)
+            val error = context.getString(R.string.account_signout_failed)
+            awaitStep("deletion error to appear") {
+                while (instrumentation.windowNodes(context.packageName).none { it.label == error }) delay(50)
+            }
             assertTrue(settings.expirePlaySession(signedIn))
-            awaitStep("expired session") { vm.state.first { !it.signedIn } }
+            awaitStep("expiry to clear the error and offer cleanup") {
+                while (true) {
+                    val labels = instrumentation.windowNodes(context.packageName).map { it.label }
+                    if (context.getString(R.string.account_clear_local_data) in labels && error !in labels) break
+                    delay(50)
+                }
+            }
 
             // Reopen with an account view model that never saw the transient failure.
             vm.viewModelScope.cancel()
             vm = viewModel()
+            awaitStep("reopened account to load its generation") {
+                vm.state.first { it.sessionGeneration == signedIn.generation }
+            }
             showAccount(activity, vm, "reopened account layout")
             failDeletion = false
             val body = context.getString(R.string.account_clear_body, context.getString(R.string.account_full_scan_button))

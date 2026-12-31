@@ -14,9 +14,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jarsi.betascout.data.settings.ReloginNoticeState
 import org.jarsi.betascout.data.settings.SessionStanding
 import org.jarsi.betascout.data.settings.SettingsRepository
 import org.jarsi.betascout.domain.SignOutUseCase
+import org.jarsi.betascout.localFailureText
 import org.jarsi.betascout.work.BetaScanScheduler
 
 /** Session-only state: scanning lives in [org.jarsi.betascout.ui.scan.ScanStatusViewModel]. */
@@ -26,6 +28,7 @@ data class AccountUiState(
     val showLogin: Boolean = false,
     /** A sign-in or sign-out is being persisted. */
     val busy: Boolean = false,
+    val sessionGeneration: Long? = null,
     val signOutFailed: Boolean = false,
     val error: String? = null,
 )
@@ -71,7 +74,17 @@ class AccountViewModel @Inject constructor(
         viewModelScope.launch { settings.setSharePromptShown() }
     }
 
+    private var confirmed: ReloginNoticeState? = null
+
     init {
+        viewModelScope.launch {
+            // playSession can briefly emit null on failed reads. Only a
+            // confirmed change of sign-in invalidates the cleanup failure.
+            settings.reloginNoticeStates.collect { now ->
+                _state.update { it.sessionChanged(confirmed, now) }
+                confirmed = now
+            }
+        }
         // The plaintext-session migration runs at app startup (BetaScoutApp); this
         // only reflects the stored session into the UI.
         viewModelScope.launch {
@@ -86,7 +99,7 @@ class AccountViewModel @Inject constructor(
         }
     }
 
-    fun startLogin() = _state.update { it.copy(showLogin = true, error = null) }
+    fun startLogin() = _state.update { it.startingLogin() }
 
     /** Entry point for the "sign in again" notification. The notification can
      *  outlive the problem it reports — the user may have signed in from the app
@@ -107,7 +120,7 @@ class AccountViewModel @Inject constructor(
     /** Called by the login WebView once it captures the account email and session cookies. */
     fun onLoginCaptured(email: String, cookieHeader: String) {
         viewModelScope.launch {
-            _state.update { it.copy(showLogin = false, busy = true, error = null) }
+            _state.update { it.copy(showLogin = false, busy = true, error = null, signOutFailed = false) }
             val saved = runCatching { settings.savePlaySession(email, cookieHeader) }
             if (saved.isFailure) {
                 _state.update {
@@ -124,7 +137,7 @@ class AccountViewModel @Inject constructor(
                 ExistingWorkPolicy.REPLACE,
                 sessionGeneration = saved.getOrThrow(),
             )
-            _state.update { it.copy(busy = false) }
+            _state.update { it.copy(busy = false, signOutFailed = false) }
         }
     }
 
@@ -134,6 +147,7 @@ class AccountViewModel @Inject constructor(
 
     fun signOut() {
         if (_state.value.busy) return
+        val owner = confirmed
         _state.update { it.copy(busy = true, signOutFailed = false, error = null) }
         viewModelScope.launch {
             try {
@@ -142,8 +156,20 @@ class AccountViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(busy = false, signOutFailed = true) }
+                android.util.Log.w("BetaScout", "Sign-out failed: " + localFailureText(e))
+                _state.update {
+                    val failed = it.copy(busy = false, signOutFailed = true)
+                    confirmed?.let { now -> failed.sessionChanged(owner, now) } ?: failed
+                }
             }
         }
     }
 }
+
+internal fun AccountUiState.startingLogin() = copy(showLogin = true, error = null, signOutFailed = false)
+
+internal fun AccountUiState.sessionChanged(old: ReloginNoticeState?, new: ReloginNoticeState) = copy(
+    sessionGeneration = new.generation,
+    signOutFailed = signOutFailed && (old == null ||
+        (old.standing == new.standing && old.generation == new.generation)),
+)

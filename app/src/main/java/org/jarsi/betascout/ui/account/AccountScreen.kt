@@ -273,7 +273,7 @@ private fun AccountCard(
                     Text(stringResource(R.string.account_signin))
                 }
                 if (needsLogin || state.signOutFailed) {
-                    var confirming by rememberSaveable { mutableStateOf(false) }
+                    var confirming by rememberSaveable(state.sessionGeneration) { mutableStateOf(false) }
                     TextButton(onClick = { confirming = true }) {
                         Text(stringResource(R.string.account_clear_local_data))
                     }
