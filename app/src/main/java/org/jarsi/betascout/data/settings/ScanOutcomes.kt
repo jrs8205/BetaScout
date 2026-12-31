@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -196,5 +197,49 @@ internal class ScanSequence {
             start ?: maxOf(ScanOutcomes.highestOrder(prefs), heldElsewhere).also { start = it }
         }
         return from + ticket
+    }
+}
+
+/** Only one manual request can own the unique work. Snapshot the last
+ * completion atomically with the first sighting, shared by both screens. */
+internal class UnknownFailure {
+    companion object {
+        val key = stringPreferencesKey("unknown_scan_failure")
+    }
+
+    // A pending record is id:generation:order. Retirement replaces it in the
+    // same edit with just the UUID. The unique work can still report that UUID
+    // after a restart. A new failure or a session change replaces it.
+    @Volatile private var unwritten: Pair<Long, UUID>? = null
+
+    fun remember(prefs: MutablePreferences, id: UUID, account: String, generation: Long) {
+        if (prefs[key] == id.toString()) return
+        // This is the latest manual work. If the edit fails, writeFailed
+        // puts this sighting back in memory for the retry.
+        unwritten = null
+        if (pending(prefs, id, generation)) return
+        val completed = ScanDonePrefs.read(prefs)?.takeIf { it.accountKey == account }?.order ?: 0L
+        prefs[key] = "$id:$generation:$completed"
+    }
+
+    fun pending(prefs: Preferences, id: UUID, generation: Long): Boolean =
+        prefs[key]?.startsWith("$id:$generation:") == true
+
+    fun writeFailed(generation: Long, id: UUID) {
+        unwritten = generation to id
+    }
+
+    fun retire(prefs: MutablePreferences, generation: Long, order: Long) {
+        val parts = prefs[key]?.split(':')
+        if (parts != null && parts.size == 3 && parts[1].toLongOrNull() == generation) {
+            val baseline = parts[2].toLongOrNull() ?: return
+            if (order <= baseline) return
+            prefs[key] = parts[0]
+        }
+        // A completion can be the first successful write after a failed
+        // attempt to remember the failure. It answers that sighting too.
+        unwritten?.takeIf { it.first == generation }?.let {
+            prefs[key] = it.second.toString()
+        }
     }
 }

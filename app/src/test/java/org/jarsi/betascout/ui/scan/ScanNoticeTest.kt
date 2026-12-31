@@ -386,8 +386,9 @@ class ScanNoticeTest {
         assertEquals(stored, shownRefusal(stored, null))
         assertEquals(later, shownRefusal(null, later))
         assertNull(shownRefusal(null, null))
-        // A stand-in whose place is not known gives way to what is stored.
-        assertEquals(stored, shownRefusal(stored, later.copy(order = 0)))
+        // An unknown failure seen after the stored refusal takes precedence.
+        val unknown = later.copy(order = 0)
+        assertEquals(unknown, shownRefusal(stored, unknown))
     }
 
     @Test

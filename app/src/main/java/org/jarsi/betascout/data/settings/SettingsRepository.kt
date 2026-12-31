@@ -304,6 +304,7 @@ internal object SessionPrefs {
         val next = previous + 1
         check(previous >= 0 || (next != -1L && next % GENERATIONS_PER_RESET != 0L))
         prefs[generation] = next
+        prefs.remove(UnknownFailure.key)
         if (prefs[LastScanPrefs.at] != null && prefs[LastScanPrefs.account] != accountKey) {
             LastScanPrefs.clear(prefs)
         }
@@ -313,6 +314,7 @@ internal object SessionPrefs {
 
     /** A deliberate sign-out: nothing expired, and an earlier expiry is moot. */
     fun signOut(prefs: MutablePreferences) {
+        prefs.remove(UnknownFailure.key)
         prefs.remove(email)
         prefs.remove(cookie)
         prefs.remove(expired)
@@ -325,6 +327,7 @@ internal object SessionPrefs {
      *  [tellByNotification]: nobody is looking at a screen that would say so
      *  (a background run found it), so a notification is owed as well. */
     fun expire(prefs: MutablePreferences, tellByNotification: Boolean = false) {
+        prefs.remove(UnknownFailure.key)
         prefs.remove(email)
         prefs.remove(cookie)
         prefs[expired] = true
@@ -767,6 +770,7 @@ class SettingsRepository internal constructor(
         .distinctUntilChanged()
 
     private val scanSequence = ScanSequence()
+    private val unknownFailure = UnknownFailure()
 
     /** Marks a scan event — a request refused, a run getting through — at the
      *  moment it happens, for the record written afterwards (see [ScanSequence]).
@@ -801,6 +805,7 @@ class SettingsRepository internal constructor(
     ): Boolean = store.editForSession(session) { prefs ->
         val order = scanSequence.orderOf(ticket, prefs, ordersOnRecord)
         ScanOutcomes.recordRefusal(prefs, ScanRefusal(code, session.accountKey, order))
+        unknownFailure.retire(prefs, session.generation, order)
     }
 
     /**
@@ -819,6 +824,7 @@ class SettingsRepository internal constructor(
     ): Boolean = store.editForSession(session) { prefs ->
         val order = scanSequence.orderOf(ticket, prefs, ordersOnRecord)
         ScanOutcomes.recordDone(prefs, session.accountKey, order, summary)
+        unknownFailure.retire(prefs, session.generation, order)
     }
 
     /** The order [ticket] stands for, for a record that could not be written
@@ -832,5 +838,34 @@ class SettingsRepository internal constructor(
         } catch (e: IOException) {
             null
         }
+
+    internal fun watchUnknownFailure(session: PlaySession, id: java.util.UUID): Flow<Boolean> = flow {
+        var attempt = 0L
+        while (true) {
+            try {
+                store.editForSession(session) { prefs ->
+                    unknownFailure.remember(prefs, id, session.accountKey, session.generation)
+                }
+                break
+            } catch (e: IOException) {
+                if (e is CorruptionException) return@flow
+                // A completion can arrive even during the fallback read.
+                // Remember the sighting now, but never show an unverified ID.
+                unknownFailure.writeFailed(session.generation, id)
+                val snapshot = try {
+                    store.data.first()
+                } catch (_: IOException) {
+                    null
+                }
+                if (snapshot != null) {
+                    emit(SessionPrefs.holds(snapshot, session) && snapshot[UnknownFailure.key] != id.toString())
+                }
+                pauseBeforeReadingAgain(attempt++)
+            }
+        }
+        emitAll(watched.map { prefs ->
+            SessionPrefs.holds(prefs, session) && unknownFailure.pending(prefs, id, session.generation)
+        })
+    }.distinctUntilChanged()
 
 }

@@ -7,6 +7,8 @@ import androidx.work.WorkManager
 import java.util.UUID
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -126,11 +128,13 @@ internal data class FailedRequest(
     val code: String?,
     /** Its place among scan events; 0 if not known. */
     val order: Long,
+    val workId: UUID? = null,
 )
 
 internal fun WorkInfo.asFailedRequest(): FailedRequest? {
     if (state != WorkInfo.State.FAILED) return null
     return FailedRequest(
+        workId = id,
         sessionGeneration = BetaScanWorker.sessionOfTags(tags),
         outcome = outputData.getString(BetaScanWorker.KEY_OUTCOME),
         code = outputData.getString(BetaScanWorker.KEY_ERROR),
@@ -150,9 +154,8 @@ internal fun WorkInfo.asFailedRequest(): FailedRequest? {
  * - not of a run that says it recorded its outcome, or that ended on purpose
  *   without one (nobody left to tell);
  * - and not once a scan of the account has got through after it ([done]), when
- *   its place in the order is known.
- * It lasts as long as WorkManager keeps the failed request: until the next
- * request replaces it.
+ *   its place in the order is known. The caller filters order-zero requests
+ *   using the completion observed at first sight.
  */
 internal fun unrecordedFailure(
     failed: List<FailedRequest>,
@@ -185,7 +188,8 @@ internal fun unrecordedFailure(
 
 /** Of the stored refusal and the stand-in for one, the one to show: the later. */
 internal fun shownRefusal(stored: ScanRefusal?, unrecorded: ScanRefusal?): ScanRefusal? =
-    listOfNotNull(stored, unrecorded).maxByOrNull { it.order }
+    if (unrecorded?.order == 0L) unrecorded
+    else listOfNotNull(stored, unrecorded).maxByOrNull { it.order }
 
 /** This state for [account] (the signed-in account, null = nobody), showing of
  *  the stored outcomes what that account may see; [unrecorded] is the stand-in
@@ -368,6 +372,9 @@ class ScanStatusViewModel @Inject constructor(
     private val workBusy = MutableStateFlow(false)
 
     private val manualWork = ScanWorkTracker()
+    private val failureWatch = UnknownFailureWatch(viewModelScope, settings) {
+        _state.update { it.withOwnOutcomes() }
+    }
 
     /** The stored outcomes and the signed-in account, as last read; together
      *  they decide what [ScanUiState.lastScan] and [ScanUiState.refusal] show. */
@@ -398,6 +405,7 @@ class ScanStatusViewModel @Inject constructor(
         viewModelScope.launch {
             settings.playSession.collect { session ->
                 signedInSession = session
+                failureWatch.update(signedInSession, failedRequests)
                 _state.update {
                     it.copy(signedIn = session != null, sessionGeneration = session?.generation)
                         .withOwnOutcomes()
@@ -451,6 +459,7 @@ class ScanStatusViewModel @Inject constructor(
                     val report = manualWork.onReport(infos)
                     if (report.newRound) newScanRound()
                     failedRequests = infos.mapNotNull { it.asFailedRequest() }
+                    failureWatch.update(signedInSession, failedRequests)
                     _state.update { it.withOwnOutcomes() }
                     onManualWork(report.active)
                 }
@@ -488,7 +497,11 @@ class ScanStatusViewModel @Inject constructor(
         lastScan = storedLastScan,
         refusal = storedRefusal,
         done = storedDone,
-        unrecorded = unrecordedFailure(failedRequests, signedInSession, storedDone),
+        unrecorded = unrecordedFailure(
+            failedRequests.filter { it.order != 0L || it.workId == failureWatch.visibleId },
+            signedInSession,
+            storedDone,
+        ),
     )
 
     /** [active] is the manual run under way, or null when none is. */
@@ -572,5 +585,38 @@ class ScanStatusViewModel @Inject constructor(
     private companion object {
         /** Longest wait between two looks at the cooldown, in uptime. */
         const val COOLDOWN_LOOK_INTERVAL_MS = 60_000L
+    }
+}
+
+internal class UnknownFailureWatch(
+    private val scope: CoroutineScope,
+    private val settings: SettingsRepository,
+    private val changed: () -> Unit,
+) {
+    // A work report and the current sign-in can arrive in either order. Never
+    // use an initial (unread) null scanDone as the completion at first sight.
+    private var watching: Pair<Long, UUID>? = null
+    private var watchJob: Job? = null
+    var visibleId: UUID? = null
+        private set
+
+    fun update(session: PlaySession?, failedRequests: List<FailedRequest>) {
+        val id = session?.let { owner ->
+            failedRequests.firstOrNull {
+                it.order == 0L && unrecordedFailure(listOf(it), owner, null) != null
+            }?.workId
+        }
+        val target = if (session != null && id != null) session.generation to id else null
+        if (target == watching) return
+        watching = target
+        watchJob?.cancel()
+        visibleId = null
+        if (session == null || id == null) return
+        watchJob = scope.launch {
+            settings.watchUnknownFailure(session, id).collect { visible ->
+                visibleId = id.takeIf { visible }
+                changed()
+            }
+        }
     }
 }
