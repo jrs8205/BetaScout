@@ -36,7 +36,8 @@ verified: <https://github.com/jrs8205/BetaScout>.
 ## Network use
 
 1. **Beta catalog download** (always): the app fetches the shared catalog from
-   `betascout-catalog.jarsi.workers.dev`. This is a plain GET request; no
+   `betascout-catalog.jarsi.workers.dev` (before 0.7.0) or
+   `betascout-catalog.jrs8205.com` (0.7.0 and later). This is a plain GET request; no
    identifiers, cookies or device data are sent with it.
 2. **Your own testing pages** (only when signed in): the app loads
    `play.google.com/apps/testing/<package>` pages with your session, throttled
@@ -57,6 +58,8 @@ verified: <https://github.com/jrs8205/BetaScout>.
 The catalog service stores the published catalog and, for opted-in
 contributions, the package name with a first-seen timestamp and a counter.
 It stores no submitter information of any kind.
+Published counts are per program, show how many submissions named it at
+admission, and are never tied to a device or a person.
 
 ## Permissions
 
