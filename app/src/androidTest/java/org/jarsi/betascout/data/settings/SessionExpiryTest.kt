@@ -165,4 +165,32 @@ class SessionExpiryTest {
         assertNull(settings.playSession.first())
         assertFalse(settings.sessionExpired.first())
     }
+
+    @Test
+    fun malformedPreferencesAreReplacedAndWritableAcrossReopen() = runBlocking {
+        val dir = java.io.File(context.cacheDir, storeName)
+        check(dir.mkdir())
+        val file = java.io.File(dir, "bad.preferences_pb")
+        try {
+            file.writeBytes(byteArrayOf(0x0a, 0x7f))
+            repeat(2) { pass ->
+                val job = SupervisorJob()
+                val store = PreferenceDataStoreFactory.create(
+                    corruptionHandler = settingsRecovery { dir },
+                    scope = CoroutineScope(job + Dispatchers.IO),
+                ) { file }
+                try {
+                    val prefs = SettingsRepository(store, SessionCookieCipher(storeName))
+                    assertTrue(SessionPrefs.generationOf(store.data.first()) < 0)
+                    assertEquals(pass == 1, prefs.onboardingDone.first())
+                    prefs.setOnboardingDone()
+                } finally {
+                    job.cancelAndJoin()
+                }
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+        Unit
+    }
 }

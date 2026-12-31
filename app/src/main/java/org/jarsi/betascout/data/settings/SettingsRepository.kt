@@ -1,7 +1,11 @@
 package org.jarsi.betascout.data.settings
 
 import android.content.Context
+import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.preferencesOf
+import java.io.File
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -24,6 +28,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -36,7 +41,37 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 import org.jarsi.betascout.domain.PlaySession
 
-private val Context.dataStore by preferencesDataStore(name = "settings")
+// Legacy and uninterrupted installations count up from zero. Reserve a distinct
+// negative range for each replacement, outside the file that just failed. An
+// exclusive marker creation survives restarts and a failed replacement write.
+// Never recycle a range, even if the previous reset never reached sign-in.
+private const val GENERATIONS_PER_RESET = 1L shl 32
+
+internal fun settingsRecovery(markerDirectory: () -> File) = ReplaceFileCorruptionHandler<Preferences> {
+    val directory = markerDirectory()
+    var seed = Long.MIN_VALUE
+    while (!File(directory, "settings-reset-$seed").createNewFile()) {
+        check(seed < -GENERATIONS_PER_RESET)
+        seed += GENERATIONS_PER_RESET
+    }
+    android.util.Log.w("BetaScout", "Resetting corrupt settings")
+    preferencesOf(SessionPrefs.generation to seed)
+}
+
+private class SettingsFile(context: Context) {
+    val Context.store by preferencesDataStore(
+        name = "settings",
+        corruptionHandler = settingsRecovery { context.noBackupFilesDir },
+    )
+}
+
+private var settingsFile: SettingsFile? = null
+
+@Synchronized
+private fun Context.settingsStore(): DataStore<Preferences> {
+    val file = settingsFile ?: SettingsFile(applicationContext).also { settingsFile = it }
+    return with(file) { this@settingsStore.store }
+}
 
 /** How the scan that produced a [LastScanInfo] was started. A background run is
  *  capped to a small batch, so its counts cover far fewer apps than a manual run. */
@@ -262,7 +297,12 @@ internal object SessionPrefs {
         prefs[cookie] = encryptedCookie
         prefs.remove(expired)
         prefs.remove(noticeOwed)
-        prefs[generation] = generationOf(prefs) + 1
+        val previous = generationOf(prefs)
+        // Do not cross into another reservation or the legacy notice sentinel (-1).
+        check(previous < Long.MAX_VALUE)
+        val next = previous + 1
+        check(previous >= 0 || (next != -1L && next % GENERATIONS_PER_RESET != 0L))
+        prefs[generation] = next
         if (prefs[LastScanPrefs.at] != null && prefs[LastScanPrefs.account] != accountKey) {
             LastScanPrefs.clear(prefs)
         }
@@ -416,13 +456,20 @@ internal fun Flow<Preferences>.outlivingReadFailures(
         this@outlivingReadFailures
             .onEach { failuresInARow = 0 }
             .retryWhen { cause, _ ->
-                if (cause is IOException) {
+                if (cause is IOException && cause !is CorruptionException) {
                     onFailure()
                     pause(failuresInARow++)
                     true
                 } else {
                     false
                 }
+            }
+            .catch { cause ->
+                // Replacement itself failed. Do not retry corruption as transient
+                // I/O or throw it from a screen's long-lived collector.
+                if (cause !is CorruptionException) throw cause
+                // Only watches with a defined read-failure value emit here.
+                onFailure()
             },
     )
 }
@@ -464,7 +511,7 @@ class SettingsRepository internal constructor(
     constructor(
         @ApplicationContext context: Context,
         sessionCookieCipher: SessionCookieCipher,
-    ) : this(context.dataStore, sessionCookieCipher)
+    ) : this(context.settingsStore(), sessionCookieCipher)
 
     private companion object {
         /** First pause before a failed read of the store is tried again, and
