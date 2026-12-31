@@ -22,6 +22,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import androidx.work.ListenableWorker.Result as WorkResult
+import org.jarsi.betascout.BetaScoutApp
 import org.jarsi.betascout.R
 import org.jarsi.betascout.data.crowd.DiscoveryReporter
 import org.jarsi.betascout.data.settings.LastScanInfo
@@ -36,6 +37,9 @@ import org.jarsi.betascout.domain.DataError
 import org.jarsi.betascout.domain.ScanSummary
 import org.jarsi.betascout.domain.SlotOpenPolicy
 import org.jarsi.betascout.localFailureText
+
+/** A requested scan can outlive its screen and a periodic run can finish on screen. */
+internal fun owesReloginNotice(visible: Boolean): Boolean = !visible
 
 /** Whether a finished run replaces the persisted "last scan" summary. A run
  *  that attempted anything always does — [checked] counts successful pages only,
@@ -243,18 +247,18 @@ class BetaScanWorker @AssistedInject constructor(
             // so every screen can explain the sign-out — also on a later launch,
             // when this run finished with the app closed. Only the session this
             // run was made with: if the user signed out or in again meanwhile,
-            // nothing is expired and nobody is told to sign in. A manual run is
-            // shown on screen; a background run also says so once via
-            // notification (whose tap opens the sign-in page). That it is owed
-            // one is stored with the expiry itself, in the same edit: later
-            // runs skip — the session is gone — so nothing would ever come
-            // back to post a notice this run did not get posted.
-            val expired = recorded { settings.expirePlaySession(session, tellByNotification = !manual) }
+            // nothing is expired and nobody is told to sign in. Both sorts of
+            // run leave a notice owed if no activity is visible at expiry.
+            val noticeOwed = recorded {
+                settings.expireScanSession(session) {
+                    owesReloginNotice((applicationContext as BetaScoutApp).activities.visible)
+                }
+            }
                 // The store could not be written: the dead session is still
                 // stored. A background run tries again; a requested one says
                 // that it ended badly.
                 ?: return if (manual) Result.failure(unrecorded(ERROR_UNRECORDED, finished, priorOrder)) else Result.retry()
-            if (expired && !manual) {
+            if (noticeOwed) {
                 // Not posted from here: by now the user may have signed in
                 // again (see ReloginNotice, which reads what is owed). Asked
                 // a few times if the store does not answer, because this

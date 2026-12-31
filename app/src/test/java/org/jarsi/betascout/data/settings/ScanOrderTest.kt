@@ -218,6 +218,17 @@ class ScanOrderTest {
     }
 
     @Test
+    fun supersededScanCannotDecideForAnotherSignIn() = runTest {
+        val store = FlakyStore()
+        val settings = settings(store)
+        repeat(2) { store.edit { SessionPrefs.signIn(it, session.accountEmail, session.cookieHeader) } }
+        assertEquals(false, settings.expireScanSession(session) { error("stale expiry") })
+        val current = session.copy(generation = 2)
+        assertTrue(settings.expireScanSession(current) { true })
+        assertEquals(true, settings.readReloginNoticeState()?.owed)
+    }
+
+    @Test
     fun workHistoryAndSignInCanArriveInEitherOrder() = runTest {
         val store = FlakyStore()
         store.edit { SessionPrefs.signIn(it, session.accountEmail, session.cookieHeader) }

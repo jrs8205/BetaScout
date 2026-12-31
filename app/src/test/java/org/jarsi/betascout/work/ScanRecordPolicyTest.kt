@@ -190,6 +190,40 @@ class ScanRecordPolicyTest {
         assertEquals(WorkResult.failure(expected), historyFailure(true, 10))
     }
 
+    @Test
+    fun bothKindsOfScanUseOnlyVisibilityAtExpiry() {
+        assertFalse(owesReloginNotice(visible = true))
+        assertTrue(owesReloginNotice(visible = false))
+    }
+
+    @Test
+    fun lastActivityStoppingDuringAScanChangesTheDecision() {
+        val screens = org.jarsi.betascout.StartedActivities()
+        screens.start()
+        screens.start()
+        screens.stop()
+        assertFalse(owesReloginNotice(visible = screens.visible))
+        screens.stop()
+        assertTrue(owesReloginNotice(visible = screens.visible))
+    }
+
+    @Test
+    fun rotationBridgesOnlyTheRecreationGap() {
+        var clock = 0L
+        val screens = org.jarsi.betascout.StartedActivities { clock }
+        screens.start()
+        screens.stop(changingConfigurations = true)
+        clock += 100
+        assertTrue(screens.visible)
+        screens.start()
+        screens.stop()
+        assertFalse(screens.visible)
+        screens.start()
+        screens.stop(changingConfigurations = true)
+        clock += 1_000
+        assertFalse(screens.visible)
+    }
+
     private class HistoryRead(private val result: () -> List<WorkInfo>) :
         FutureTask<List<WorkInfo>>({ result() }), ListenableFuture<List<WorkInfo>> {
         private var notifyDone: (() -> Unit)? = null
@@ -224,5 +258,19 @@ class ScanRecordPolicyTest {
         cancelled.cancel()
         cancelled.join()
         assertTrue(pending.isCancelled)
+    }
+
+    @Test
+    fun replacementStartsBetweenReadingTheCountAndTheDeadline() {
+        lateinit var screens: org.jarsi.betascout.StartedActivities
+        var startReplacement = false
+        screens = org.jarsi.betascout.StartedActivities {
+            if (startReplacement) screens.start()
+            100L
+        }
+        screens.start()
+        screens.stop(changingConfigurations = true)
+        startReplacement = true
+        assertTrue(screens.visible)
     }
 }

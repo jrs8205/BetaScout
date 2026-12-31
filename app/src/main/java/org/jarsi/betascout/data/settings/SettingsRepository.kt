@@ -324,8 +324,8 @@ internal object SessionPrefs {
     }
 
     /** Google no longer accepts the session: drop it, remember why.
-     *  [tellByNotification]: nobody is looking at a screen that would say so
-     *  (a background run found it), so a notification is owed as well. */
+     *  [tellByNotification]: no activity can explain the expiry, so a
+     *  notification is owed as well. */
     fun expire(prefs: MutablePreferences, tellByNotification: Boolean = false) {
         prefs.remove(UnknownFailure.key)
         prefs.remove(email)
@@ -690,6 +690,17 @@ class SettingsRepository internal constructor(
      */
     suspend fun expirePlaySession(session: PlaySession, tellByNotification: Boolean = false): Boolean =
         store.editForSession(session) { SessionPrefs.expire(it, tellByNotification) }
+
+    /** Sample visibility inside the guarded expiry. Only the run that actually
+     *  left a notice owed needs to try to deliver one. */
+    internal suspend fun expireScanSession(session: PlaySession, shouldNotify: () -> Boolean): Boolean {
+        var owed = false
+        store.editForSession(session) {
+            owed = shouldNotify()
+            SessionPrefs.expire(it, owed)
+        }
+        return owed
+    }
 
     /** What the store says about the "sign in again" notification right now,
      *  or null if the store cannot be read. */

@@ -21,6 +21,25 @@ import org.jarsi.betascout.work.BetaScanScheduler
 import org.jarsi.betascout.work.ReloginNotice
 import org.jarsi.betascout.work.ReminderScheduler
 
+// Lifecycle callbacks run on the main thread. A scan samples the count from a worker thread.
+internal class StartedActivities(private val now: () -> Long = android.os.SystemClock::elapsedRealtime) {
+    @Volatile private var count = 0
+    @Volatile private var replacingUntil = 0L
+    val visible: Boolean get() = count > 0 || now() < replacingUntil
+
+    fun start() {
+        // A worker that already read zero may still need the deadline.
+        count++
+    }
+
+    fun stop(changingConfigurations: Boolean = false) {
+        // Only bridge recreation of the last screen. Never delay a normal
+        // background transition or assume the replacement will always start.
+        replacingUntil = if (changingConfigurations && count == 1) now() + 700L else 0L
+        count--
+    }
+}
+
 @HiltAndroidApp
 class BetaScoutApp : Application(), Configuration.Provider {
 
@@ -42,6 +61,7 @@ class BetaScoutApp : Application(), Configuration.Provider {
         const val NOTICE_SYNC_RETRY_MS = 2_000L
     }
 
+    internal val activities = StartedActivities()
     private val noticeChecks = MutableStateFlow(0L)
 
     internal fun recheckReloginNotice() {
@@ -52,8 +72,8 @@ class BetaScoutApp : Application(), Configuration.Provider {
         super.onCreate()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) = recheckReloginNotice()
-            override fun onActivityStarted(activity: Activity) = Unit
-            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivityStarted(activity: Activity) = activities.start()
+            override fun onActivityStopped(activity: Activity) = activities.stop(activity.isChangingConfigurations)
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
             override fun onActivityPaused(activity: Activity) = Unit
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
