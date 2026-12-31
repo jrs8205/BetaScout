@@ -53,7 +53,7 @@ function utf8ByteLength(text) {
  *   the catalog already lists are silently dropped, and the response stays 204
  *   either way so the endpoint cannot be used to probe the catalog.
  */
-export function parseHintRequest(bodyText, catalogPackages) {
+export function parseHintRequest(bodyText, catalogPackages = new Set()) {
   if (bodyText.length > MAX_BODY_BYTES || utf8ByteLength(bodyText) > MAX_BODY_BYTES) {
     return { status: 413, accepted: [] };
   }

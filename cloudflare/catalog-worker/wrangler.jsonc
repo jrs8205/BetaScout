@@ -1,7 +1,23 @@
 {
   "name": "betascout-catalog",
+  // With routes configured, Wrangler otherwise disables the address used by released apps.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "betascout-catalog.jrs8205.com", "custom_domain": true }
+  ],
   "main": "src/index.js",
   "compatibility_date": "2026-07-01",
+  "cache": { "enabled": true },
+  // PRIVACY.md promises no IP logging. Keep invocation logs and traces disabled.
+  "observability": { "enabled": false },
+  "logpush": false,
+  "d1_databases": [
+    {
+      "binding": "HINTS",
+      "database_name": "betascout-hints",
+      "database_id": "33259f79-fe27-47fd-9a43-82cc2f6a373b"
+    }
+  ],
   "kv_namespaces": [
     { "binding": "CATALOG", "id": "5deb2577b8524356a98468b5fb60f5df" }
   ],

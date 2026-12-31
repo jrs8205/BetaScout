@@ -4,22 +4,8 @@
 // confirms it, which is why the intake needs no submitter identity.
 
 import { parseHintRequest, readBodyCapped, MAX_BODY_BYTES } from './hints.js';
-
-const JSON_HEADERS = {
-  'content-type': 'application/json; charset=utf-8',
-  'access-control-allow-origin': '*',
-  'cache-control': 'public, max-age=3600',
-};
-
-async function catalogPackages(env) {
-  const catalog = await env.CATALOG.get('catalog');
-  if (!catalog) return new Set();
-  try {
-    return new Set((JSON.parse(catalog).programs ?? []).map((p) => p.packageName));
-  } catch {
-    return new Set();
-  }
-}
+import { catalogResponse, knownNames, refreshLegacyIndex } from './catalog.js';
+import { addHints, listHints, consumeHints } from './store.js';
 
 // Abuse damping for the unauthenticated intake: a device reports each package
 // once, so a real user needs a handful of posts per day — sustained volume is
@@ -42,7 +28,7 @@ export class HintBudget {
     let budget = (await this.state.storage.get('budget')) ?? { day, spent: 0 };
     if (budget.day !== day) budget = { day, spent: 0 };
     if (new URL(request.url).pathname === '/refund') {
-      // Gives back budget spent on hints a failed KV write never stored, so a
+      // Gives back budget spent on hints a failed database write never stored, so a
       // storage incident cannot burn the whole day's budget on retries.
       budget.spent = Math.max(0, budget.spent - count);
       await this.state.storage.put('budget', budget);
@@ -73,69 +59,47 @@ async function handleHintPost(request, env) {
   const bodyText = await readBodyCapped(request, MAX_BODY_BYTES);
   if (bodyText === null) return new Response(null, { status: 413 });
 
-  const result = parseHintRequest(bodyText, await catalogPackages(env));
+  const result = parseHintRequest(bodyText);
   if (result.status !== 204) return new Response(null, { status: result.status });
+  const known = await knownNames(env.CATALOG);
+  const accepted = result.accepted.filter(name => !known.has(name));
+  if (!accepted.length) return new Response(null, { status: 204 });
 
   const day = Math.floor(Date.now() / 86_400_000);
-  if (result.accepted.length > 0) {
-    // Fail closed: a missing binding or an overloaded/unreachable budget
-    // object answers 503 instead of accepting unbudgeted hints — a flood
-    // hammering the object must not waive the very limit that stops it.
-    // Devices do not mark non-2xx batches reported, so a real submission
-    // simply retries after a later scan; nothing is lost.
-    let allowed;
+  // Fail closed: a missing binding or an overloaded/unreachable budget
+  // object answers 503 instead of accepting unbudgeted hints — a flood
+  // hammering the object must not waive the very limit that stops it.
+  // Devices do not mark non-2xx batches reported, so a real submission
+  // simply retries after a later scan; nothing is lost.
+  let allowed;
+  try {
+    const stub = env.HINT_BUDGET.get(env.HINT_BUDGET.idFromName('global'));
+    const spend = await stub.fetch('https://hint-budget/spend', {
+      method: 'POST',
+      body: JSON.stringify({
+        day,
+        count: accepted.length,
+        limit: GLOBAL_DAILY_PACKAGE_LIMIT,
+      }),
+    });
+    allowed = (await spend.json()).allowed;
+  } catch {
+    return new Response(null, { status: 503 });
+  }
+  if (!allowed) return new Response(null, { status: 429 });
+
+  try {
+    await addHints(env.HINTS, accepted, day);
+  } catch {
+    // The entire SQL statement rolled back. Refund the debit for every name.
     try {
       const stub = env.HINT_BUDGET.get(env.HINT_BUDGET.idFromName('global'));
-      const spend = await stub.fetch('https://hint-budget/spend', {
+      await stub.fetch('https://hint-budget/refund', {
         method: 'POST',
-        body: JSON.stringify({
-          day,
-          count: result.accepted.length,
-          limit: GLOBAL_DAILY_PACKAGE_LIMIT,
-        }),
+        body: JSON.stringify({ day, count: accepted.length }),
       });
-      allowed = (await spend.json()).allowed;
     } catch {
-      return new Response(null, { status: 503 });
-    }
-    if (!allowed) return new Response(null, { status: 429 });
-  }
-
-  const now = Date.now();
-  let stored = 0;
-  try {
-    for (const packageName of result.accepted) {
-      const key = `hint:${packageName}`;
-      // Read-modify-write; a racing write may lose a count increment, which is
-      // acceptable — count is informational only, never a trust signal.
-      let entry = { firstSeen: now, count: 0 };
-      const existing = await env.CATALOG.get(key);
-      if (existing) {
-        try {
-          entry = JSON.parse(existing);
-        } catch {
-          // A corrupt entry is simply reset.
-        }
-      }
-      entry.count = (entry.count ?? 0) + 1;
-      await env.CATALOG.put(key, JSON.stringify(entry));
-      stored++;
-    }
-  } catch {
-    // The budget was debited before these writes; give back what was never
-    // stored so devices retrying the batch (non-2xx is not marked reported)
-    // don't exhaust the day's budget during a KV incident.
-    const unstored = result.accepted.length - stored;
-    if (unstored > 0) {
-      try {
-        const stub = env.HINT_BUDGET.get(env.HINT_BUDGET.idFromName('global'));
-        await stub.fetch('https://hint-budget/refund', {
-          method: 'POST',
-          body: JSON.stringify({ day, count: unstored }),
-        });
-      } catch {
-        // Best effort: an unrefunded debit self-heals at the next UTC day.
-      }
+      // Best effort: an unrefunded debit expires on the next UTC day.
     }
     return new Response(null, { status: 500 });
   }
@@ -155,33 +119,8 @@ function requireToken(request, env, handler) {
 }
 
 async function handleHintList(env) {
-  const hints = [];
-  let cursor;
-  do {
-    const page = await env.CATALOG.list({ prefix: 'hint:', cursor });
-    for (const key of page.keys) {
-      const raw = await env.CATALOG.get(key.name);
-      // list() is eventually consistent: a just-consumed hint can still be
-      // listed while get() already answers null — skip those ghosts.
-      if (raw === null) continue;
-      let entry = {};
-      try {
-        entry = JSON.parse(raw);
-      } catch {
-        // A corrupt entry still surfaces as a hint with zeroed metadata.
-      }
-      hints.push({
-        packageName: key.name.slice('hint:'.length),
-        firstSeen: entry.firstSeen ?? 0,
-        count: entry.count ?? 0,
-      });
-    }
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
-  return new Response(
-    JSON.stringify({ hints }),
-    { headers: { 'content-type': 'application/json; charset=utf-8' } },
-  );
+  await refreshLegacyIndex(env.CATALOG);
+  return Response.json({ hints: await listHints(env.HINTS, env.CATALOG) });
 }
 
 async function handleHintConsume(request, env) {
@@ -192,39 +131,35 @@ async function handleHintConsume(request, env) {
     // Falls through to the array check below.
   }
   if (!Array.isArray(packages)) return new Response(null, { status: 400 });
-  for (const name of packages) {
-    if (typeof name === 'string') await env.CATALOG.delete(`hint:${name}`);
-  }
+  await refreshLegacyIndex(env.CATALOG);
+  await consumeHints(env.HINTS, env.CATALOG, packages);
   return new Response(null, { status: 204 });
+}
+
+async function route(request, env) {
+  const { pathname } = new URL(request.url);
+  if (pathname === '/hints') {
+    if (request.method === 'POST') return handleHintPost(request, env);
+    if (request.method === 'GET') return requireToken(request, env, () => handleHintList(env));
+  } else if (pathname === '/hints/consume') {
+    if (request.method === 'POST') {
+      return requireToken(request, env, () => handleHintConsume(request, env));
+    }
+  } else if (request.method === 'GET' || request.method === 'HEAD') {
+    return catalogResponse(request, env.CATALOG, pathname === '/v3/catalog.json');
+  }
+  return new Response('Method Not Allowed', { status: 405 });
 }
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-
-    if (url.pathname === '/hints') {
-      if (request.method === 'POST') return handleHintPost(request, env);
-      if (request.method === 'GET') return requireToken(request, env, () => handleHintList(env));
-      return new Response('Method Not Allowed', { status: 405 });
+    let response;
+    try {
+      response = await route(request, env);
+    } catch {
+      response = new Response(null, { status: 503 });
     }
-    if (url.pathname === '/hints/consume') {
-      if (request.method === 'POST') {
-        return requireToken(request, env, () => handleHintConsume(request, env));
-      }
-      return new Response('Method Not Allowed', { status: 405 });
-    }
-
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return new Response('Method Not Allowed', { status: 405 });
-    }
-
-    const catalog = await env.CATALOG.get('catalog');
-    if (catalog === null) {
-      // Without the KV entry there is no catalog to serve. A 200 with an empty
-      // catalog would look like valid data to clients and poison their caches;
-      // a 404 makes them fall back to their cached or bundled copy instead.
-      return new Response('catalog not found', { status: 404 });
-    }
-    return new Response(catalog, { headers: JSON_HEADERS });
+    if (!response.headers.has('cache-control')) response.headers.set('cache-control', 'no-store');
+    return response;
   },
 };
