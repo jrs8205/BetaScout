@@ -1,6 +1,8 @@
 package org.jarsi.betascout
 
+import android.app.Activity
 import android.app.Application
+import android.os.Bundle
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
@@ -9,7 +11,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jarsi.betascout.data.settings.SettingsRepository
 import org.jarsi.betascout.work.BetaScanScheduler
@@ -37,8 +42,23 @@ class BetaScoutApp : Application(), Configuration.Provider {
         const val NOTICE_SYNC_RETRY_MS = 2_000L
     }
 
+    private val noticeChecks = MutableStateFlow(0L)
+
+    internal fun recheckReloginNotice() {
+        noticeChecks.update { it + 1 }
+    }
+
     override fun onCreate() {
         super.onCreate()
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityResumed(activity: Activity) = recheckReloginNotice()
+            override fun onActivityStarted(activity: Activity) = Unit
+            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
         ReminderScheduler.schedule(this)
         BetaScanScheduler.schedule(this)
         // Re-encrypt any legacy plaintext session at rest, app-wide rather than only
@@ -55,7 +75,7 @@ class BetaScoutApp : Application(), Configuration.Provider {
         // and did not get posted itself, is posted then. (Why it goes through
         // ReloginNotice: see there.)
         appScope.launch {
-            settings.reloginNoticeStates.collectLatest {
+            settings.reloginNoticeStates.combine(noticeChecks) { _, _ -> Unit }.collectLatest {
                 // A store that cannot be read just now says nothing either
                 // way, and a notice shown has to be noted as shown: ask again,
                 // until that is done or the state changes anew.

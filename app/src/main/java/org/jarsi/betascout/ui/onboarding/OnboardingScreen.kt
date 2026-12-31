@@ -28,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import org.jarsi.betascout.BetaScoutApp
 import org.jarsi.betascout.R
 
 @Composable
@@ -35,7 +36,10 @@ fun OnboardingScreen(onDone: () -> Unit) {
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { onDone() }
+    ) { granted ->
+        if (granted) (context.applicationContext as BetaScoutApp).recheckReloginNotice()
+        onDone()
+    }
 
     Column(
         modifier = Modifier

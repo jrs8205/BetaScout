@@ -53,14 +53,18 @@ class ReloginNoticeTest {
         return taken
     }
 
+    private var canPost = true
     private var visibleGeneration: Long? = null
 
     private fun notice(state: suspend () -> ReloginNoticeState? = { stored }) = ReloginNotice(
         state = state,
         noteShown = ::note,
         show = {
-            visibleGeneration = it
-            done += "show"
+            if (canPost) {
+                visibleGeneration = it
+                done += "show"
+            }
+            canPost
         },
         withdraw = {
             visibleGeneration = null
@@ -327,5 +331,24 @@ class ReloginNoticeTest {
         assertEquals(listOf("show", "show"), done)
         assertEquals(listOf(1L, 2L), notes)
         assertEquals(expired(owed = false, generation = 2), stored)
+    }
+
+    @Test
+    fun deniedNoticeWaitsWithoutPollingAndPostsOnceWhenAllowed() = runTest {
+        val delivery = notice()
+        stored = expired(owed = true)
+        canPost = false
+        assertTrue(delivery.sync())
+        assertEquals(expired(owed = true), stored)
+        assertTrue(notes.isEmpty())
+        assertTrue(done.isEmpty())
+
+        canPost = true
+        assertTrue(delivery.sync())
+        assertTrue(delivery.sync())
+        assertTrue(notice().sync())
+        assertEquals(listOf("show"), done)
+        assertEquals(listOf(1L), notes)
+        assertEquals(expired(owed = false), stored)
     }
 }

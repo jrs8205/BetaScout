@@ -41,7 +41,7 @@ class ReloginNotice internal constructor(
      *  [generation] is shown; false if that could not be written, or the store
      *  is no longer about that expiry. */
     private val noteShown: suspend (generation: Long) -> Boolean,
-    private val show: (generation: Long) -> Unit,
+    private val show: (generation: Long) -> Boolean,
     private val withdraw: () -> Unit,
     private val syncLegacySignedOutNotice: () -> Unit,
     private val activeGeneration: () -> Long?,
@@ -98,7 +98,10 @@ class ReloginNotice internal constructor(
         }
         if (shownFor != now.generation) {
             // A previous process may have posted the notice before its acknowledgement was saved.
-            if (activeGeneration() != now.generation) show(now.generation)
+            if (activeGeneration() != now.generation && !show(now.generation)) {
+                // A denied post is still owed. Wait for a grant or return to the app.
+                return@withLock true
+            }
             shownFor = now.generation
         }
         // The store decides whether this is still the expiry the notice was

@@ -39,9 +39,12 @@ class BetaSlotNotifier(private val context: Context) {
             .notify(TAG_SLOT, packageName.hashCode(), notification)
     }
 
-    fun showReloginNeeded(generation: Long) {
-        if (!gate.canNotify()) return
+    fun showReloginNeeded(generation: Long): Boolean {
+        if (!gate.canNotify()) return false
         ensureChannel()
+        val channel = context.getSystemService(NotificationManager::class.java)
+            .getNotificationChannel(CHANNEL_ID) ?: return false
+        if (channel.importance == NotificationManager.IMPORTANCE_NONE) return false
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .addExtras(bundleOf(EXTRA_GENERATION to generation))
@@ -54,9 +57,15 @@ class BetaSlotNotifier(private val context: Context) {
             .setAutoCancel(true)
             .build()
 
-        @Suppress("MissingPermission") // guarded by canNotify()
-        NotificationManagerCompat.from(context)
-            .notify(TAG_RELOGIN, RELOGIN_NOTIFICATION_ID, notification)
+        return try {
+            @Suppress("MissingPermission") // guarded by canNotify()
+            NotificationManagerCompat.from(context)
+                .notify(TAG_RELOGIN, RELOGIN_NOTIFICATION_ID, notification)
+            true
+        } catch (_: SecurityException) {
+            // Permission was revoked between checking and posting.
+            false
+        }
     }
 
     private fun activeRelogin() = context.getSystemService(NotificationManager::class.java)
