@@ -56,6 +56,17 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <activity android:name=".ui.search.ShareActivity" android:exported="true"
+            android:excludeFromRecents="true" android:taskAffinity="" android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ui.search.ConfirmActivity" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity="" />
+
         <activity android:name=".work.SlotDetailActivity" android:exported="false" />
 
         <receiver

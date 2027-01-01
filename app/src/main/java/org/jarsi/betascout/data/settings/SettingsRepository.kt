@@ -558,8 +558,8 @@ class SettingsRepository internal constructor(
     val onboardingDone: Flow<Boolean> = watched
         .map { prefs -> prefs[onboardingDoneKey] ?: false }
 
-    suspend fun setOnboardingDone() {
-        store.edit { it[onboardingDoneKey] = true }
+    suspend fun setOnboardingDone(done: Boolean = true) {
+        store.edit { it[onboardingDoneKey] = done }
     }
 
     private val shareDiscoveriesKey = booleanPreferencesKey("share_discoveries")
