@@ -22,31 +22,33 @@ class ReminderWorker @AssistedInject constructor(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        // Only installed apps appear in the overview, so watched-but-uninstalled
-        // apps never trigger reminders.
-        val rows = repository.getApps()
-        val due = ReminderPolicy.dueForReminder(
-            statuses = rows.mapNotNull { it.userStatus },
-            now = System.currentTimeMillis(),
-        )
-        if (due.isEmpty()) return Result.success()
-
-        val rowsByPackage = rows.associateBy { it.app.packageName }
         val notifier = ReminderNotifier(applicationContext)
-        val notified = due.filter { status ->
-            val row = rowsByPackage[status.packageName] ?: return@filter false
-            notifier.showReminder(
-                packageName = status.packageName,
-                appLabel = row.app.label,
-                testingUrl = row.betaProgram?.testingUrl
-                    ?: BetaLinkBuilder.testingUrl(status.packageName),
-            )
-            true
+        val delivered = deliverReminders(repository, System::currentTimeMillis, notifier::canNotify) { pkg, label, url ->
+            notifier.showReminder(packageName = pkg, appLabel = label, testingUrl = url)
         }
-
-        if (notified.isNotEmpty() && notifier.canNotify()) {
-            repository.markReminded(notified.map { it.packageName })
-        }
-        return Result.success()
+        return if (delivered) Result.success() else Result.retry()
     }
 }
+
+internal suspend fun deliverReminders(
+    repository: AppRepository,
+    now: () -> Long,
+    canNotify: () -> Boolean,
+    show: (String, String, String) -> Unit,
+): Boolean {
+    if (repository.refreshApps().isFailure) return false
+    val rows = reminderRows(repository.getApps())
+    val due = ReminderPolicy.dueForReminder(rows.mapNotNull { it.userStatus }, now())
+    val byPackage = rows.associateBy { it.app.packageName }
+    val notified = due.mapNotNull { status ->
+        val pkg = status.packageName
+        val row = byPackage[pkg] ?: return@mapNotNull null
+        show(pkg, row.app.label, row.betaProgram?.testingUrl ?: BetaLinkBuilder.testingUrl(pkg))
+        pkg
+    }
+    if (notified.isNotEmpty() && canNotify()) repository.markReminded(notified)
+    return true
+}
+
+internal fun reminderRows(rows: List<org.jarsi.betascout.domain.AppBetaOverview>) =
+    rows.filter { it.installation != null }

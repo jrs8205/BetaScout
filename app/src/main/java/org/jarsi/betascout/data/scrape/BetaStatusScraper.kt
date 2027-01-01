@@ -39,6 +39,7 @@ class BetaStatusScraper(
         session: PlaySession,
         onProgress: suspend (index: Int, total: Int, packageName: String) -> Unit = { _, _, _ -> },
         onFailure: suspend (String, ScanEnd?, String) -> Unit = { _, _, _ -> },
+        shouldFetch: suspend (String) -> Boolean = { true },
         onObservation: suspend (BetaObservation) -> Unit = {},
     ): ScrapeOutcome {
         val observations = mutableListOf<BetaObservation>()
@@ -46,6 +47,7 @@ class BetaStatusScraper(
         var consecutiveFailures = 0
         packages.forEachIndexed { index, packageName ->
             if (index > 0) delayFn(crawlDelayMillis)
+            if (!shouldFetch(packageName)) return@forEachIndexed
             onProgress(index + 1, packages.size, packageName)
             android.util.Log.d("BetaScout", "scrape ${index + 1}/${packages.size}: $packageName fetching")
             // A failed fetch (e.g. transient network error) leaves the previous

@@ -20,7 +20,7 @@ fun filterApps(rows: List<AppBetaOverview>, filters: AppFilters): List<AppBetaOv
     return rows.asSequence()
         // Framework packages (no launcher, never store-updated) are never shown —
         // they are not apps to the user and have no Play page.
-        .filter { it.app.isRelevantApp }
+        .filter { it.eligible }
         .filter { !filters.onlySystem || it.installation?.isSystem == true }
         .filter { !filters.onlyBeta || it.hasKnownBeta() }
         .filter { !filters.onlyWatched || it.userStatus?.watching == true }

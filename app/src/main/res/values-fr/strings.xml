@@ -282,4 +282,5 @@
     <string name="search_paused">Google Play a refusé la demande. Recherche suspendue pendant une heure.</string>
     <string name="search_setting_error">Impossible de lire ou enregistrer le réglage de recherche.</string>
     <string name="history_signout">La déconnexion efface les résultats et l’historique des bêtas de tous les comptes.</string>
+    <string name="slot_detail">Touchez pour voir l’appli suivie dans BetaScout.</string>
 </resources>

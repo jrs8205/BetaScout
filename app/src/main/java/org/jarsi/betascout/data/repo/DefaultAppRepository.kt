@@ -107,30 +107,27 @@ class DefaultAppRepository(
     }
 
     override fun observeApps(): Flow<List<AppBetaOverview>> = combine(
-        installedAppDao.observeAll(),
+        installedAppDao.observeRows(),
         betaProgramDao.observeAll(),
         betaObservationDao.observeAll(),
-        userBetaStatusDao.observeAll(),
         currentAccountKey,
-    ) { apps, programs, observations, statuses, accountKey ->
-        buildOverviews(apps, programs, observations, statuses, accountKey)
+    ) { apps, programs, observations, accountKey ->
+        buildOverviews(apps, programs, observations, accountKey)
     }
 
     override suspend fun getApps(): List<AppBetaOverview> = withContext(io) {
         buildOverviews(
-            apps = installedAppDao.getAll(),
+            apps = installedAppDao.rows(),
             programs = betaProgramDao.getAll(),
             observations = betaObservationDao.getAll(),
-            statuses = userBetaStatusDao.getAll(),
             accountKey = currentAccountKey.first(),
         )
     }
 
     private fun buildOverviews(
-        apps: List<InstalledAppEntity>,
+        apps: List<org.jarsi.betascout.data.db.AppRow>,
         programs: List<BetaProgramEntity>,
         observations: List<BetaObservationEntity>,
-        statuses: List<UserBetaStatusEntity>,
         accountKey: String?,
     ): List<AppBetaOverview> {
         val programsByPkg = programs.associateBy { it.packageName }
@@ -141,13 +138,13 @@ class DefaultAppRepository(
         } else {
             observations.filter { it.accountKey == accountKey }.associateBy { it.packageName }
         }
-        val statusesByPkg = statuses.associateBy { it.packageName }
-        return apps.map { app ->
+        return apps.map { row ->
             AppBetaOverview(
-                app = app.toDomain(),
-                betaProgram = programsByPkg[app.packageName]?.toDomain(),
-                userStatus = statusesByPkg[app.packageName]?.toDomain(),
-                observation = observationsByPkg[app.packageName]?.toDomain(),
+                app = row.identity(),
+                betaProgram = programsByPkg[row.pkg]?.toDomain(),
+                userStatus = row.user?.toDomain(),
+                observation = observationsByPkg[row.pkg]?.toDomain(),
+                trackId = row.trackId,
             )
         }
     }
@@ -223,9 +220,9 @@ class DefaultAppRepository(
                 // One-shot suspend queries, NOT observeAll().first(): a flow's initial
                 // emission can be lost to an invalidation-tracker race, after which
                 // first() suspends forever because nothing rewrites these tables.
-                val installed = installedAppDao.getAll().map { it.toDomain() }
-                    .filter { it.isRelevantApp }
-                android.util.Log.d(TAG, "refreshBetaStatus: installed=${installed.size}")
+                val plan = installedAppDao.rows().filter { it.eligible }
+                val installed = plan.map { it.identity() }
+                val tracks = plan.associate { it.pkg to it.trackId }
                 val observed = betaObservationDao.getAllForAccount(session.accountKey)
                     .associateBy { it.packageName }
                 android.util.Log.d(TAG, "refreshBetaStatus: observed=${observed.size}")
@@ -252,6 +249,12 @@ class DefaultAppRepository(
                 val outcome = scraper.scrape(
                     due,
                     session,
+                    shouldFetch = { pkg ->
+                        val keep = installedAppDao.installation(pkg)?.toDomain()?.isRelevantApp ?:
+                            (tracks[pkg] != null && installedAppDao.trackId(pkg) == tracks[pkg])
+                        if (!keep) onEvent(ScanEvent.Page(pkg, PageResult.Skipped))
+                        keep
+                    },
                     onFailure = { pkg, stop, reason ->
                         failure(session, pkg, stop, reason) { onEvent(ScanEvent.Page(pkg, PageResult.Failed, stop)) }
                     },
@@ -261,7 +264,7 @@ class DefaultAppRepository(
                     withContext(NonCancellable) {
                         val committed = betaObservationDao.record(observation.toEntity())
                         val transition = committed.previous?.takeIf { it != observation.liveStatus }
-                            ?.let { StatusTransition(pkg, it, observation.liveStatus) }
+                            ?.let { StatusTransition(pkg, it, observation.liveStatus, tracks[pkg]) }
                         if (transition != null) transitions += transition
                         val page = PageResult.Stored(observation.liveStatus, observation.observedMembership, committed.change)
                         onEvent(ScanEvent.Page(pkg, page, transition = transition))
@@ -274,7 +277,9 @@ class DefaultAppRepository(
                     TAG,
                     "refreshBetaStatus: scraped=${outcome.observations.size} needsLogin=${outcome.needsLogin}",
                 )
+                val eligible = installedAppDao.rows().filter { it.eligible }.mapTo(hashSetOf()) { it.pkg }
                 val accountObservations = betaObservationDao.getAllForAccount(session.accountKey)
+                    .filter { it.packageName in eligible }
                 Result.success(
                     ScanSummary(
                         checked = outcome.observations.size,

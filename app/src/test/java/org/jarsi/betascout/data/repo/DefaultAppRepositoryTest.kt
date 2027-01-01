@@ -1,5 +1,8 @@
 package org.jarsi.betascout.data.repo
 
+import org.jarsi.betascout.domain.project
+import org.jarsi.betascout.data.db.AppRow
+import org.jarsi.betascout.data.db.TrackedAppEntity
 import org.jarsi.betascout.data.db.BetaEventEntity
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
@@ -67,7 +70,16 @@ import org.junit.Test
 private const val ACCOUNT = "user@example.com"
 private const val OTHER_ACCOUNT = "other@example.com"
 
-internal class FakeInstalledAppDao : InstalledAppDao {
+internal class FakeInstalledAppDao(val users: FakeUserBetaStatusDao = FakeUserBetaStatusDao()) : InstalledAppDao {
+    val tracks = MutableStateFlow<Map<String, TrackedAppEntity>>(emptyMap())
+    override suspend fun trackId(pkg: String) = tracks.value[pkg]?.trackId
+    override suspend fun installation(pkg: String) = state.value[pkg]
+    override suspend fun rows() = (state.value.keys + tracks.value.keys).map { pkg ->
+        AppRow(pkg, state.value[pkg]?.label ?: tracks.value[pkg]?.labelHint ?: pkg, state.value[pkg],
+            users.state.value[pkg], tracks.value[pkg]?.trackId)
+    }.sortedWith(compareBy({ it.displayName.lowercase() }, { it.pkg }))
+    override fun observeRows() = kotlinx.coroutines.flow.combine(state, users.state, tracks) { _, _, _ -> rows() }
+
     val state = MutableStateFlow<Map<String, InstalledAppEntity>>(emptyMap())
 
     override fun observeAll(): Flow<List<InstalledAppEntity>> =
@@ -215,6 +227,26 @@ private fun app(
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultAppRepositoryTest {
 
+    @Test fun stoppedMiddleTargetDoesNotShiftTheLastPage() = runTest {
+        val repo = repository()
+        scanner.result = { listOf(app("a.a"), app("c.c")) }
+        repo.refreshApps()
+        installedDao.tracks.value = listOf("b.b", "a.a").associateWith { TrackedAppEntity(it, null, it) }
+        assertEquals(3, repo.getApps().size)
+        assertEquals(repo.getApps(), repo.observeApps().first())
+        val fetched = mutableListOf<String>()
+        onFetch = { fetched += it
+            if (it == "a.a") installedDao.tracks.value -= "b.b"
+        }
+        pageHtml = { "program is full" }
+        var frame = org.jarsi.betascout.domain.ScanFrame()
+        repo.refreshBetaStatus(session, force = true) { frame = frame.next(it, 123) }.getOrThrow()
+        assertEquals(listOf("a.a", "c.c"), fetched)
+        assertEquals(2, frame.done)
+        assertEquals(3, frame.cursor)
+        assertEquals(listOf("FULL", null, "FULL"), frame.project().results.map { it?.name })
+    }
+
     @Test fun cancelledFailureIsAlreadyStamped() = runTest {
         val repo = repository()
         scanner.result = { listOf(app("a.b"), app("c.d")) }
@@ -316,10 +348,10 @@ class DefaultAppRepositoryTest {
         }
     }
 
-    private val installedDao = FakeInstalledAppDao()
+    private val userDao = FakeUserBetaStatusDao()
+    private val installedDao = FakeInstalledAppDao(userDao)
     private val betaDao = FakeBetaProgramDao()
     private val observationDao = FakeBetaObservationDao()
-    private val userDao = FakeUserBetaStatusDao()
     private val scanner = FakeScanner { emptyList() }
     private val currentAccountKey = MutableStateFlow<String?>(ACCOUNT)
     private val session = PlaySession(accountEmail = ACCOUNT, cookieHeader = "SID=abc")
@@ -843,11 +875,11 @@ class DefaultAppRepositoryTest {
     }
 
     @Test
-    fun `refreshBetaStatus reports joined and not-joined totals for the whole account`() = runTest {
+    fun `refreshBetaStatus excludes removed packages from new account totals`() = runTest {
         val repo = repository(now = 10_000L)
         scanner.result = { listOf(app("com.a")) }
         repo.refreshApps()
-        // A membership observed on an earlier run still counts toward the totals.
+        // A dormant observation must not inflate new totals.
         observationDao.upsert(
             BetaObservationEntity(
                 accountKey = ACCOUNT,
@@ -863,7 +895,7 @@ class DefaultAppRepositoryTest {
         val summary = repo.refreshBetaStatus(session, force = true).getOrThrow()
 
         assertEquals(1, summary.checked)
-        assertEquals(1, summary.joined)
+        assertEquals(0, summary.joined)
         assertEquals(1, summary.notJoined)
     }
 

@@ -7,7 +7,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.os.bundleOf
 import org.jarsi.betascout.R
 
-/** Posts "a beta slot opened" notifications whose tap opens the opt-in page, plus a
+/** Posts "a beta slot opened" notifications opening the opt-in page or tracked detail, plus a
  *  one-off "sign in again" notice when the background scan finds the session dead;
  *  its tap opens the app on the sign-in page. */
 class BetaSlotNotifier(private val context: Context) {
@@ -21,15 +21,17 @@ class BetaSlotNotifier(private val context: Context) {
         NotificationManager.IMPORTANCE_HIGH,
     )
 
-    fun showSlotOpen(packageName: String, appLabel: String, testingUrl: String) {
+    fun showSlotOpen(packageName: String, appLabel: String, testingUrl: String,
+        trackId: String? = null, generation: Long = 0) {
         if (!gate.canNotify()) return
         ensureChannel()
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reminder)
             .setContentTitle(context.getString(R.string.slot_title, appLabel))
-            .setContentText(context.getString(R.string.slot_text))
-            .setContentIntent(gate.openTestingPage(packageName, testingUrl))
+            .setContentText(context.getString(if (trackId == null) R.string.slot_text else R.string.slot_detail))
+            .setContentIntent(if (trackId == null) gate.openTestingPage(packageName, testingUrl)
+                else gate.openDetail(packageName, trackId, generation))
             .setAutoCancel(true)
             .build()
 

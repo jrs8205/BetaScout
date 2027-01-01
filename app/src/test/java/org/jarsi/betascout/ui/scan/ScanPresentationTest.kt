@@ -63,7 +63,7 @@ class ScanPresentationTest {
                 )
                 val catalog = known?.let { mapOf(app.packageName to it) }.orEmpty()
                 val result = frame.copy(pages = listOf(PageResult.Stored(live, membership)))
-                    .project(catalog = catalog).results.single()
+                    .project(catalog = catalog).results.requireNoNulls().single()
                 seen += result
                 val rendered = result.presentation(false, false, colors)
                 if (result == ScanResult.NONE) {

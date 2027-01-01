@@ -7,6 +7,7 @@ data class ScanTarget(val packageName: String, val label: String)
 sealed interface PageResult {
     data class Stored(val live: LiveBetaStatus, val membership: ObservedMembership,
         val change: BetaChange? = null) : PageResult
+    data object Skipped : PageResult
     data object Failed : PageResult
 }
 
@@ -43,11 +44,12 @@ data class ScanFrame(
 ) {
     val total get() = targets.orEmpty().size
     val showFraction get() = total > 0
-    val done get() = pages.size
+    val cursor get() = pages.size
+    val done get() = pages.count { it != PageResult.Skipped }
     /** Visible position. Counts and progress indicators always use done. */
     val ordinal get() = if (current != null) done + 1 else expiredProgress?.checked ?: done
     val fraction get() = if (total == 0) 0f else done.toFloat() / total
-    val current get() = targets?.getOrNull(done)?.takeIf { end == null && stop == null && !finishing }
+    val current get() = targets?.getOrNull(cursor)?.takeIf { end == null && stop == null && !finishing }
     val canCancel get() = end == null && !finishing && !cancelling && stop == null &&
         (targets == null || current != null)
 
@@ -58,8 +60,8 @@ data class ScanFrame(
             check(current?.packageName == event.packageName)
             copy(
                 pages = pages + event.result,
-                firstMs = if (pages.isEmpty()) nowMs else firstMs,
-                lastMs = nowMs,
+                firstMs = if (done == 0 && event.result != PageResult.Skipped) nowMs else firstMs,
+                lastMs = if (event.result == PageResult.Skipped) lastMs else nowMs,
                 stop = event.stop,
             )
         }
@@ -77,7 +79,7 @@ data class ScanFrame(
     /** Measure between completions so the first fetch does not dilute the crawl delay. */
     fun secondsLeft(nowMs: Long): Long? {
         if (current == null || cancelling || done < 2 || lastMs <= firstMs) return null
-        val remaining = (lastMs - firstMs) * (total - done) / (done - 1) - (nowMs - lastMs).coerceAtLeast(0)
+        val remaining = (lastMs - firstMs) * (total - cursor) / (done - 1) - (nowMs - lastMs).coerceAtLeast(0)
         return if (remaining > 0) (remaining + 999) / 1000 else null
     }
 }
@@ -86,7 +88,7 @@ enum class ScanResult { JOINED, OPEN, FULL, NONE, CLOSED, FAILED, BETA }
 
 data class ScanView(
     val frame: ScanFrame,
-    val results: List<ScanResult>,
+    val results: List<ScanResult?>,
     val counts: Map<ScanResult, Int>,
 )
 
@@ -96,6 +98,7 @@ fun ScanFrame.project(
 ): ScanView {
     val results = pages.mapIndexed { index, page ->
         when (page) {
+            PageResult.Skipped -> null
             PageResult.Failed -> ScanResult.FAILED
             is PageResult.Stored -> {
                 val pkg = requireNotNull(targets)[index].packageName
@@ -110,7 +113,7 @@ fun ScanFrame.project(
             }
         }
     }
-    val counts = results.groupingBy { it }.eachCount()
+    val counts = results.filterNotNull().groupingBy { it }.eachCount()
     val visible = ScanResult.entries.filter {
         it in counts || it == ScanResult.JOINED || it == ScanResult.OPEN ||
             it == ScanResult.FULL || it == ScanResult.NONE

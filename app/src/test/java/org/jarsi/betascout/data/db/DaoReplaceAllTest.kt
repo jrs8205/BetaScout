@@ -41,6 +41,10 @@ private class FakeBetaProgramDao : BetaProgramDao {
 }
 
 private class FakeInstalledAppDao : InstalledAppDao {
+    override fun observeRows(): Flow<List<AppRow>> = error("unused")
+    override suspend fun rows(): List<AppRow> = error("unused")
+    override suspend fun trackId(pkg: String): String? = null
+    override suspend fun installation(pkg: String) = state[pkg]
     val state = linkedMapOf<String, InstalledAppEntity>()
 
     override fun observeAll(): Flow<List<InstalledAppEntity>> = MutableStateFlow(emptyList())

@@ -192,12 +192,8 @@ class BetaScanWorker @AssistedInject constructor(
         // A pull-to-refresh has just done this read itself and says so; reading
         // and rewriting every package a second time would be pure waste.
         val appsRefreshedAt = inputData.getLong(KEY_APPS_REFRESHED_AT, 0L)
-        if (appsMirrorIsFresh(appsRefreshedAt, System.currentTimeMillis())) {
-            android.util.Log.d("BetaScout", "scan: app list just refreshed by the list screen, not re-read")
-        } else {
-            repository.refreshApps().onFailure {
-                android.util.Log.w("BetaScout", "scan: refreshApps failed, using cached app list: " + localFailureText(it))
-            }
+        val mirror = scanMirror(repository, appsRefreshedAt, System.currentTimeMillis()) {
+            android.util.Log.w("BetaScout", "scan: refreshApps failed, using cached app list: " + localFailureText(it))
         }
 
         val run = ScanAttempt(id, session.generation, manual, manual && force)
@@ -205,7 +201,7 @@ class BetaScanWorker @AssistedInject constructor(
             val finalPost = CompletableDeferred<Unit>()
             val updates = if (promoted) launch { updateNotification(run, finalPost) } else null
             try {
-                execute(run, session, priorOrder)
+                execute(run, session, priorOrder, mirror)
             } catch (e: CancellationException) {
                 run.finish(ScanEnd.INTERRUPTED)
                 throw e
@@ -244,7 +240,7 @@ class BetaScanWorker @AssistedInject constructor(
         }
     }
 
-    private suspend fun execute(run: ScanAttempt, session: PlaySession, priorOrder: Long): Result {
+    private suspend fun execute(run: ScanAttempt, session: PlaySession, priorOrder: Long, mirror: ScanMirror): Result {
         val manual = run.manual
         val event: (ScanEvent) -> Unit = {
             if (it == ScanEvent.Admitted) {
@@ -257,7 +253,7 @@ class BetaScanWorker @AssistedInject constructor(
             repository.refreshBetaStatus(session, force = run.full, onEvent = event)
         } else {
             run.periodicPages(onStopped = { changes ->
-                followUp(session, changes, report = false)
+                followUp(session, changes, mirror = null)
             }) {
                 repository.refreshBetaStatus(session, cap = SCAN_CAP, onEvent = event)
             } ?: return Result.success()
@@ -351,7 +347,7 @@ class BetaScanWorker @AssistedInject constructor(
                 ScanEnd.COMPLETE
             }
         })
-        followUp(session, summary.transitions, report = true)
+        followUp(session, summary.transitions, mirror)
         // "Succeeded" only means the run got through. Whether it achieved
         // anything is in the summary saved above, which is what the screens
         // read: it outlives this work's result and is replaced by whichever
@@ -365,18 +361,21 @@ class BetaScanWorker @AssistedInject constructor(
         }
     }
 
-    private suspend fun followUp(session: PlaySession, transitions: List<StatusTransition>, report: Boolean) {
+    private suspend fun followUp(session: PlaySession, transitions: List<StatusTransition>, mirror: ScanMirror?) {
         // What follows is extra. None of it may turn a run that got through —
         // and has said so — into a failed one.
         try {
             // Opt-in crowd hints; the reporter swallows every failure.
-            if (report) discoveryReporter.reportAfterScan(session)
+            mirror?.report { discoveryReporter.reportAfterScan(session) }
             if (transitions.isEmpty() || !settings.holdsPlaySession(session)) return
 
             val rows = repository.getApps()
             val notifier = BetaSlotNotifier(applicationContext)
             SlotOpenPolicy.notifiable(transitions, rows).forEach { row ->
+                if (!settings.holdsPlaySession(session)) return
                 notifier.showSlotOpen(
+                    trackId = row.trackId.takeIf { row.installation == null },
+                    generation = session.generation,
                     packageName = row.app.packageName,
                     appLabel = row.app.label,
                     testingUrl = row.betaProgram?.testingUrl
@@ -503,6 +502,19 @@ class BetaScanWorker @AssistedInject constructor(
 
 
         /** Handoff default for background runs; manual scans stay uncapped. */
-        private const val SCAN_CAP = 30
+        internal const val SCAN_CAP = 30
     }
 }
+
+internal class ScanMirror(private val fresh: Boolean) {
+    suspend fun report(send: suspend () -> Unit) {
+        if (fresh) send()
+    }
+}
+
+internal suspend fun scanMirror(
+    repository: AppRepository,
+    refreshedAt: Long,
+    now: Long,
+    onFailure: (Throwable) -> Unit,
+) = ScanMirror(appsMirrorIsFresh(refreshedAt, now) || repository.refreshApps().onFailure(onFailure).isSuccess)

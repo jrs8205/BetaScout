@@ -15,7 +15,10 @@ object SlotOpenPolicy {
         val rowsByPackage = rows.associateBy { it.app.packageName }
         return transitions
             .filter { it.to == LiveBetaStatus.OPEN && it.from != LiveBetaStatus.OPEN }
-            .mapNotNull { rowsByPackage[it.packageName] }
+            .mapNotNull { change ->
+                rowsByPackage[change.packageName]?.takeIf { it.installation != null || it.trackId == change.trackId }
+            }
+            .filter { it.observation?.liveStatus == LiveBetaStatus.OPEN }
             .filter { it.userStatus?.watching == true }
             .filter { it.observation?.observedMembership != ObservedMembership.JOINED }
     }

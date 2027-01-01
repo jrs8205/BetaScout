@@ -48,12 +48,21 @@ object AppModule {
     @Provides
     @Singleton
     fun provideDiscoveryReporter(
+        @ApplicationContext context: Context,
         settings: SettingsRepository,
         betaObservationDao: BetaObservationDao,
         transport: CatalogTransport,
     ): DiscoveryReporter = DiscoveryReporter(
         read = settings::destination,
         candidates = betaObservationDao::discoveries,
+        installed = { pkg ->
+            try {
+                context.packageManager.getApplicationInfo(pkg, 0)
+                true
+            } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+                false
+            }
+        },
         mark = settings::acknowledge,
         post = transport::post,
         io = Dispatchers.IO,

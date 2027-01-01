@@ -30,6 +30,7 @@ class DiscoveryReporterTest {
             if (failRead) throw IOException()
             if (!consent || !signedIn) null else Destination(server, sent[server.base].orEmpty())
         },
+        installed = { it in installed },
         candidates = {
             queries++
             assertEquals(session.accountKey, it)
@@ -46,6 +47,13 @@ class DiscoveryReporterTest {
         },
         io = UnconfinedTestDispatcher(testScheduler),
     )
+
+    @Test fun removedBetweenBatchesIsNotReported() = runTest {
+        installed.addAll((0..50).map { "org.app$it" })
+        respond = { installed.clear(); true }
+        reporter().reportAfterScan(session)
+        assertEquals(50, posted.flatten().size)
+    }
 
     @Test fun overlappingReadsSeeNewNamesAndDoNotRepeat() = runTest {
         val reporter = reporter()

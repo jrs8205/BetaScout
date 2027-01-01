@@ -95,6 +95,21 @@ class BetaSlotNotifierTest {
         SignInRequests.consume()
     }
 
+    @Test fun privateSlotTapsAreDistinct() {
+        val gate = NotificationGate(context)
+        val first = gate.openDetail("x.y", "track", 7)
+        val second = gate.openDetail("x.z", "track", 7)
+        try {
+            assertTrue(first != second)
+            val info = context.packageManager.getActivityInfo(
+                android.content.ComponentName(context, SlotDetailActivity::class.java), 0)
+            assertFalse(info.exported)
+        } finally {
+            first.cancel()
+            second.cancel()
+        }
+    }
+
     @Test
     fun anUpgradeKeepsTheVisible069NoticeAndRepairsItsTap() {
         val replaced = Intent(Intent.ACTION_MY_PACKAGE_REPLACED).setPackage(context.packageName)

@@ -20,6 +20,7 @@ class DiscoveryReporter(
     private val mark: suspend (CatalogServer, Set<String>) -> Unit,
     private val post: suspend (CatalogAddress, List<String>) -> Boolean,
     private val io: CoroutineDispatcher,
+    private val installed: (String) -> Boolean = { true },
 ) {
     private val lock = Mutex()
     @Volatile private var refusals = 0L
@@ -39,7 +40,9 @@ class DiscoveryReporter(
                         val names = candidates(session.accountKey).asSequence()
                             .filter { it.length <= 150 && isPackageName(it) && it !in recipient.reported }
                             .distinct().sorted().toList()
-                        for (batch in names.chunked(50)) {
+                        for (chunk in names.chunked(50)) {
+                            val batch = chunk.filter(installed)
+                            if (batch.isEmpty()) continue
                             if (read(session)?.server != visit) break
                             if (!post(address, batch)) {
                                 refusals++

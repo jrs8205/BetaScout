@@ -1,5 +1,6 @@
 package org.jarsi.betascout.data.db
 
+import org.jarsi.betascout.domain.isRelevantApp
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -15,8 +16,44 @@ internal const val SQL_VARIABLE_CHUNK = 500
 
 private const val INSTALLED_IN_ORDER = "SELECT * FROM installed_apps ORDER BY label COLLATE NOCASE, packageName"
 
+data class AppRow(
+    val pkg: String,
+    val displayName: String,
+    @androidx.room.Embedded val installation: InstalledAppEntity?,
+    @androidx.room.Embedded(prefix = "u_") val user: UserBetaStatusEntity?,
+    val trackId: String?,
+) {
+    fun identity() = installation?.toDomain() ?: org.jarsi.betascout.domain.UninstalledApp(pkg, displayName)
+    val eligible get() = identity().isRelevantApp
+}
+
+private const val APP_ROWS = """
+    SELECT k.pkg AS pkg, i.*, t.trackId,
+        COALESCE(i.label, NULLIF(NULLIF(b.appName,k.pkg),''), NULLIF(t.labelHint,''), k.pkg) AS displayName,
+        u.packageName AS u_packageName, u.state AS u_state, u.watching AS u_watching,
+        u.reminderIntervalDays AS u_reminderIntervalDays, u.lastCheckedByUser AS u_lastCheckedByUser,
+        u.userNote AS u_userNote, u.lastRemindedAt AS u_lastRemindedAt
+    FROM (SELECT packageName AS pkg FROM installed_apps UNION SELECT packageName FROM tracked_apps) k
+    LEFT JOIN installed_apps i ON i.packageName=k.pkg
+    LEFT JOIN tracked_apps t ON t.packageName=k.pkg
+    LEFT JOIN beta_programs b ON b.packageName=k.pkg
+    LEFT JOIN user_beta_status u ON u.packageName=k.pkg
+    ORDER BY displayName COLLATE NOCASE, k.pkg"""
+
 @Dao
 interface InstalledAppDao {
+    @Query(APP_ROWS)
+    fun observeRows(): Flow<List<AppRow>>
+
+    @Query(APP_ROWS)
+    suspend fun rows(): List<AppRow>
+
+    @Query("SELECT trackId FROM tracked_apps WHERE packageName = :pkg")
+    suspend fun trackId(pkg: String): String?
+
+    @Query("SELECT * FROM installed_apps WHERE packageName = :pkg")
+    suspend fun installation(pkg: String): InstalledAppEntity?
+
 
     @Query(INSTALLED_IN_ORDER)
     fun observeAll(): Flow<List<InstalledAppEntity>>

@@ -282,4 +282,5 @@
     <string name="search_paused">O Google Play recusou a solicitação. Pesquisa pausada por uma hora.</string>
     <string name="search_setting_error">Não foi possível ler ou salvar a configuração de pesquisa.</string>
     <string name="history_signout">Sair da conta apaga os resultados e o histórico de betas de todas as contas.</string>
+    <string name="slot_detail">Toque para ver o app acompanhado no BetaScout.</string>
 </resources>

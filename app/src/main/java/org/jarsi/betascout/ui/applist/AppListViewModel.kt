@@ -114,7 +114,7 @@ class AppListViewModel @Inject constructor(
             apps = appsForTab(filtered, tab),
             counts = tabCounts(filtered),
             openBetas = openBetas(filtered),
-            hasApps = rows.any { it.app.isRelevantApp },
+            hasApps = rows.any { it.eligible },
         )
     }.stateIn(
         scope = viewModelScope,

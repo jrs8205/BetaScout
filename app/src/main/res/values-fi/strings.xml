@@ -280,4 +280,5 @@
     <string name="search_paused">Google Play ei ottanut hakua vastaan. Play-haku on tunnin tauolla.</string>
     <string name="search_setting_error">Play-haun asetusta ei voitu lukea tai tallentaa.</string>
     <string name="history_signout">Uloskirjautuminen poistaa kaikkien tilien tallennetut tulokset ja betahistorian.</string>
+    <string name="slot_detail">Näytä seurattu sovellus BetaScoutissa napauttamalla.</string>
 </resources>

@@ -340,8 +340,8 @@ private fun ScanList(
     openDetail: (String) -> Unit,
 ) {
     val frame = view.frame
-    val index = frame.current?.let { frame.done }
-    val anchor = index ?: (frame.done - 1).takeIf { it >= 0 }
+    val index = frame.current?.let { frame.cursor }
+    val anchor = index ?: (frame.cursor - 1).takeIf { it >= 0 }
     val targets = frame.targets.orEmpty()
     val rows: @Composable (LazyListState, Dp) -> Unit = { state, height ->
         LazyColumn(Modifier.fillMaxWidth().testTag("scan_list"), state = state) {

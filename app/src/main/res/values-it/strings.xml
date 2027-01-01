@@ -282,4 +282,5 @@
     <string name="search_paused">Google Play ha rifiutato la richiesta. Ricerca sospesa per un’ora.</string>
     <string name="search_setting_error">Impossibile leggere o salvare la preferenza di ricerca.</string>
     <string name="history_signout">Uscendo elimini i risultati e la cronologia delle beta di tutti gli account.</string>
+    <string name="slot_detail">Tocca per vedere l’app seguita in BetaScout.</string>
 </resources>

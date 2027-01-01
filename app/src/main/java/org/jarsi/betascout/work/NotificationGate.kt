@@ -50,6 +50,15 @@ internal class NotificationGate(private val context: Context) {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
+    fun openDetail(pkg: String, trackId: String, generation: Long): PendingIntent =
+        PendingIntent.getActivity(
+            context, 0,
+            Intent(context, SlotDetailActivity::class.java)
+                .setData("betascout://slot/$pkg/$trackId/$generation".toUri())
+                .putExtra("packageName", pkg),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+
     /** Explicit intent to the app's own, non-exported sign-in entry point, which
      *  raises the request and brings the app forward (see
      *  [SignInRequestActivity] for why it is not the launcher activity). */

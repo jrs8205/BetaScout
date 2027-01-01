@@ -56,6 +56,8 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <activity android:name=".work.SlotDetailActivity" android:exported="false" />
+
         <receiver
             android:name=".work.ReloginNoticeUpgradeReceiver"
             android:exported="false">

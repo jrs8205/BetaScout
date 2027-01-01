@@ -38,6 +38,7 @@ data class StatusTransition(
     val packageName: String,
     val from: LiveBetaStatus,
     val to: LiveBetaStatus,
+    val trackId: String? = null,
 )
 
 /** Summary of one status-scan run. [checked] counts pages fetched this run and
