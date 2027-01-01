@@ -1,5 +1,13 @@
 package org.jarsi.betascout.ui.scan
 
+import org.jarsi.betascout.awaitValue
+import org.jarsi.betascout.finishFixture
+import org.jarsi.betascout.withFixture
+import org.jarsi.betascout.labelBounds
+import org.jarsi.betascout.gestureOn
+import org.jarsi.betascout.awaitDraw
+import org.jarsi.betascout.scrollPage
+import org.jarsi.betascout.readFixture
 import android.Manifest
 import android.content.res.Configuration
 import android.view.View
@@ -37,10 +45,7 @@ import org.jarsi.betascout.work.scanForeground
 import org.jarsi.betascout.work.scanPost
 import android.graphics.Rect
 import android.os.SystemClock
-import android.view.InputDevice
 import android.view.KeyEvent
-import android.view.MotionEvent
-import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
@@ -87,7 +92,7 @@ class ScanNavigationTest {
             if (view is ViewRootForTest) walk(view.semanticsOwner.unmergedRootSemanticsNode)
             else if (view is ViewGroup) for (i in 0 until view.childCount) visit(view.getChildAt(i))
         }
-        instrumentation.runOnMainSync { visit(host.window.decorView) }
+        readFixture("reading scan layout") { visit(host.window.decorView) }
         return result
     }
 
@@ -111,74 +116,21 @@ class ScanNavigationTest {
                 }
             }
         }
-        assertTrue(ready.await(8, TimeUnit.SECONDS))
-        instrumentation.waitForIdleSync()
+        assertTrue("Scaled content was not placed", ready.await(8, TimeUnit.SECONDS))
+        host.awaitDraw("scaled layout")
         return german
     }
 
     private fun ScanAttempt.asLive() = LiveScan(token, generation, manual, frame.value.project())
     private val longName = "Sample 1 with a deliberately long application name"
 
-    private fun bounds(label: String, topHalf: Boolean = false, parent: Boolean = false): Rect? {
-        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
-        if (root.packageName?.toString() != context.packageName) return null
-        fun find(node: AccessibilityNodeInfo): Rect? {
-            // A horizontal drag may leave the cached bounds of even a visible child stale.
-            if (!node.refresh()) return null
-            if (node.isVisibleToUser && (node.text?.toString()?.lines()?.contains(label) == true || node.contentDescription?.toString() == label)) {
-                val target = if (parent) {
-                    node.parent?.takeIf { it.refresh() } ?: return null
-                } else {
-                    node
-                }
-                val rect = Rect().also { target.getBoundsInScreen(it) }
-                if (!rect.isEmpty && (!topHalf || rect.centerY() < height / 2)) return rect
-            }
-            for (i in 0 until node.childCount) {
-                val child = node.getChild(i) ?: continue
-                find(child)?.let { return it }
-            }
-            return null
-        }
-        return find(root)
-    }
+    private fun bounds(label: String, topHalf: Boolean = false) = host.labelBounds(topHalf)[label]
 
-    private fun locate(label: String, topHalf: Boolean = false, parent: Boolean = false): Rect {
-        repeat(100) {
-            bounds(label, topHalf, parent)?.let { return it }
-            SystemClock.sleep(50)
-        }
-        error("Missing $label")
-    }
+    private fun locate(label: String, topHalf: Boolean = false): Rect =
+        awaitValue("Missing $label") { bounds(label, topHalf) }
 
-    private fun gesture(x: Int, y: Int, dx: Int = 0, dy: Int = 0) {
-        val start = SystemClock.uptimeMillis()
-        val swipe = dx != 0 || dy != 0
-        fun send(action: Int, fraction: Float) {
-            val event = MotionEvent.obtain(
-                start, SystemClock.uptimeMillis(), action, x + dx * fraction, y + dy * fraction, 0,
-            )
-            event.source = InputDevice.SOURCE_TOUCHSCREEN
-            try {
-                // Edge swipes must pass through the system gesture detector.
-                if (swipe) instrumentation.uiAutomation.injectInputEvent(event, true)
-                else instrumentation.sendPointerSync(event)
-            } finally {
-                event.recycle()
-            }
-        }
-        send(MotionEvent.ACTION_DOWN, 0f)
-        if (swipe) {
-            for (i in 1..20) {
-                SystemClock.sleep(14)
-                send(MotionEvent.ACTION_MOVE, i / 20f)
-            }
-        }
-        SystemClock.sleep(40)
-        send(MotionEvent.ACTION_UP, 1f)
-        instrumentation.waitForIdleSync()
-        SystemClock.sleep(600)
-    }
+    private fun gesture(x: Int, y: Int, dx: Int = 0, dy: Int = 0) =
+        instrumentation.gestureOn(host, x, y, dx, dy)
 
     private fun tap(label: String) {
         val target = locate(label)
@@ -202,7 +154,9 @@ class ScanNavigationTest {
             val activity = instrumentation.startActivitySync(
                 Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             ) as MainActivity
-            try {
+            withFixture({
+                try { run.finish(ScanEnd.CANCELLED) } finally { instrumentation.finishFixture(activity) }
+            }) {
                 host = activity
                 app.scanRuns.publish(run, ScanEvent.Admitted, 0)
                 val plan = List(80) {
@@ -212,9 +166,6 @@ class ScanNavigationTest {
                 // Wait for this specific injection in the real host, before any tap.
                 locate(checking(0))
                 check(run)
-            } finally {
-                run.finish(ScanEnd.CANCELLED)
-                instrumentation.runOnMainSync { activity.finish() }
             }
         } finally {
             runBlocking {
@@ -233,29 +184,7 @@ class ScanNavigationTest {
         }
     }
 
-    private fun scrollList(forward: Boolean) {
-        val root = requireNotNull(instrumentation.uiAutomation.rootInActiveWindow)
-        fun scroll(node: AccessibilityNodeInfo): Boolean {
-            if (!node.refresh()) return false
-            if (node.isVisibleToUser && node.isScrollable &&
-                node.className?.toString() != "android.widget.HorizontalScrollView" &&
-                node.actionList.contains(if (forward) AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN
-                    else AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP)
-            ) {
-                val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
-                    else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-                if (node.performAction(action)) return true
-            }
-            for (i in 0 until node.childCount) {
-                val child = node.getChild(i) ?: continue
-                if (scroll(child)) return true
-            }
-            return false
-        }
-        assertTrue("No vertical scroll action", scroll(root))
-        instrumentation.waitForIdleSync()
-        SystemClock.sleep(650)
-    }
+    private fun scrollList(forward: Boolean) = host.scrollPage(forward)
 
     @Test
     fun showScanOpensTheSameAttemptFromAppsAndWatchlist() = inject(manual = true) {
@@ -322,8 +251,9 @@ class ScanNavigationTest {
         SystemClock.sleep(400)
         scrollList(false)
         locate(checking(36))
-        val anchor = (0..35).map(::sampleName).first { bounds(it) != null }
-        val before = locate(anchor)
+        val visible = host.labelBounds()
+        val anchor = (0..35).map(::sampleName).first { it in visible }
+        val before = visible.getValue(anchor)
         advance(run, 37)
         locate(checking(37))
         assertEquals(before, locate(anchor))
@@ -423,11 +353,7 @@ class ScanNavigationTest {
     }
 
     private fun waitForNode(match: (Node) -> Boolean): Node {
-        repeat(120) {
-            nodes().firstOrNull(match)?.let { return it }
-            SystemClock.sleep(50)
-        }
-        error("Expected node missing from the current layout")
+        return awaitValue("Expected node missing from the current layout") { nodes().firstOrNull(match) }
     }
 
     private fun tapNode(match: (Node) -> Boolean) {
@@ -450,7 +376,9 @@ class ScanNavigationTest {
             else -> instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         }
         locate(context.getString(R.string.scan_title))
-        instrumentation.waitForIdleSync()
+        awaitValue("Detail still covers the scan") {
+            Unit.takeIf { nodes().none { it.text?.startsWith("com.android.settings · ") == true } }
+        }
     }
 
     @Test
@@ -565,7 +493,7 @@ class ScanNavigationTest {
             locate(context.getString(R.string.scan_title))
             locate("Sample 0")
             tap.send()
-            instrumentation.waitForIdleSync()
+            host.awaitDraw("second notification tap")
             SystemClock.sleep(500)
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             locate(watch, topHalf = true)

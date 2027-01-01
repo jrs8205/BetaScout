@@ -162,21 +162,23 @@ internal fun CatalogEditor(
                                 focus.clearFocus()
                             }),
                         )
-                        if (reason != null) {
-                            Text(stringResource(reason.resource()), color = MaterialTheme.colorScheme.error)
-                        }
                         TextButton(onClick = { draft = DEFAULT_CATALOG }, enabled = !busy) {
                             Text(stringResource(R.string.catalog_restore))
                         }
                         Text(stringResource(R.string.catalog_help, DEFAULT_CATALOG))
                         Text(stringResource(R.string.catalog_warning))
-                        if (message != null) Text(stringResource(message))
+                    }
+                    (reason?.resource() ?: message?.takeIf { it == R.string.catalog_failed })?.let {
+                        Text(stringResource(it), color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.heightIn(max = 112.dp).verticalScroll(rememberScrollState()))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = close, enabled = !busy, modifier = Modifier.weight(1f, fill = false)) {
                             Text(stringResource(R.string.catalog_cancel))
                         }
                         TextButton(onClick = {
+                            keyboard?.hide()
+                            focus.clearFocus()
                             submitted = true
                             if (CatalogAddress.error(draft) == null) save(draft)
                         }, enabled = !busy, modifier = Modifier.weight(1f, fill = false)) {

@@ -74,7 +74,7 @@ class CatalogFiles(
 
     internal fun legacy(empty: Boolean): String? = if (
         old.exists() && !pair.exists() && (!state.exists() || appliedId()?.let {
-            it.startsWith("seed:") || (empty && it == "legacy")
+            it.startsWith("seed:") || (empty && (it == "legacy" || it == "pending"))
         } == true)
     ) {
         attempt("legacy catalog read") { read(old, MAX_BYTES) }

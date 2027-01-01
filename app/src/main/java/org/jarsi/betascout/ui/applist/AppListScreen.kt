@@ -41,6 +41,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,6 +73,7 @@ import org.jarsi.betascout.ui.scan.ScanUiState
 import org.jarsi.betascout.ui.scan.mainScreenNotice
 import org.jarsi.betascout.ui.scan.scanNoticeText
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppListScreen(
     onAppClick: (String) -> Unit,
@@ -118,6 +121,7 @@ fun AppListScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppListContent(
     uiState: AppListUiState,
@@ -132,6 +136,7 @@ internal fun AppListContent(
     onSettingsClick: () -> Unit,
     onCancelScan: () -> Unit,
     onOpenScan: (String) -> Unit = {},
+    pullState: PullToRefreshState = rememberPullToRefreshState(),
 ) {
     var searchOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -155,6 +160,7 @@ internal fun AppListContent(
         PullToRefresh(
             refreshing = uiState.isUserRefreshing,
             onRefresh = onPullRefresh,
+            state = pullState,
         ) {
             // Scanning surfaces here only while it actually runs; the controls and
             // the idle summary live on the settings screen.
@@ -294,11 +300,13 @@ private val LIST_PADDING = PaddingValues(start = 16.dp, end = 16.dp, bottom = 6.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PullToRefresh(
+    state: PullToRefreshState,
     refreshing: Boolean,
     onRefresh: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     PullToRefreshBox(
+        state = state,
         isRefreshing = refreshing,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),

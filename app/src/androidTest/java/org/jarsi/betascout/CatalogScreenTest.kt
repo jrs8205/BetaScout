@@ -36,12 +36,17 @@ internal class CatalogSurface {
     val context = instrumentation.targetContext
     val settings = (context.applicationContext as BetaScoutApp).settings
 
+    private lateinit var host: MainActivity
+    val decor: View get() = host.window.decorView
+    fun hideKeyboard() = instrumentation.hideKeyboard(host)
+
     fun show(content: @Composable () -> Unit, check: CatalogSurface.() -> Unit) {
         assumeDisposableInstall()
         val activity = instrumentation.startActivitySync(
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         ) as MainActivity
-        try {
+        withFixture({ instrumentation.finishFixture(activity) }) {
+            host = activity
             val placed = CountDownLatch(1)
             instrumentation.runOnMainSync {
                 activity.setContent {
@@ -50,23 +55,6 @@ internal class CatalogSurface {
             }
             assertTrue(placed.await(8, TimeUnit.SECONDS))
             check()
-        } finally {
-            val detached = CountDownLatch(1)
-            instrumentation.runOnMainSync {
-                val decor = activity.window.decorView
-                if (decor.isAttachedToWindow) {
-                    decor.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-                        override fun onViewAttachedToWindow(v: View) = Unit
-                        override fun onViewDetachedFromWindow(v: View) {
-                            v.removeOnAttachStateChangeListener(this)
-                            detached.countDown()
-                        }
-                    })
-                } else detached.countDown()
-                activity.finish()
-            }
-            assertTrue("Fixture window remained attached", detached.await(8, TimeUnit.SECONDS))
-            instrumentation.waitForIdleSync()
         }
     }
 
@@ -81,12 +69,10 @@ internal class CatalogSurface {
     }
 
     fun await(match: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
-        repeat(150) {
+        return awaitValue("Content did not appear") {
             val root = instrumentation.uiAutomation.rootInActiveWindow
-            if (root?.packageName == context.packageName) find(root, match)?.let { return it }
-            SystemClock.sleep(50)
+            if (root?.packageName == context.packageName) find(root, match) else null
         }
-        error("Content did not appear")
     }
 
     fun label(id: Int) = await { context.getString(id) in it.text?.toString().orEmpty().lines() }
@@ -98,6 +84,36 @@ internal class CatalogSurface {
 }
 
 class CatalogScreenTest {
+    @Test fun stalledUiWaitFailsWithReason() {
+        val failure = runCatching { awaitValue<Unit>("missing idle indicator", 10) { null } }.exceptionOrNull()
+        assertTrue(failure is IllegalStateException && failure.message.orEmpty().contains("idle")
+            && failure.message.orEmpty().contains("missing idle indicator"))
+    }
+
+    @Test fun editorErrorsStayWithButtonsAtDoubleSize() {
+        for (invalid in listOf(true, false)) {
+            val failed = androidx.compose.runtime.mutableStateOf(false)
+            CatalogSurface().show({
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    BetaScoutTheme {
+                        CatalogEditor(if (invalid) CatalogServer("http://invalid.example") else CatalogServer(),
+                            if (failed.value) R.string.catalog_failed else null, false, {}, { failed.value = true })
+                    }
+                }
+            }) {
+                val field = await { it.isEditable }
+                assertTrue(field.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                click(R.string.catalog_save)
+                val error = label(if (invalid) R.string.catalog_https else R.string.catalog_failed)
+                val rect = Rect().also { error.getBoundsInScreen(it) }
+                assertTrue(!rect.isEmpty && rect.bottom <= Rect().also {
+                    label(R.string.catalog_save).getBoundsInScreen(it)
+                }.top)
+                click(R.string.catalog_cancel)
+            }
+        }
+    }
+
     @Test fun failedCheckLeavesNoHostWindow() {
         assumeDisposableInstall()
         val surface = CatalogSurface()

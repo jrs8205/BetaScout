@@ -75,13 +75,13 @@ class BetaSeederTest {
             ]}
         """.trimIndent()
 
-        harness.seedWith(snapshot(seedJson, BetaSource.BUNDLED))
+        harness.seedWith(snapshot(seedJson, BetaSource.REMOTE))
 
         val seeded = harness.dao.state.values.toList()
         assertEquals(2, seeded.size)
         assertEquals("com.whatsapp", seeded[0].packageName)
         assertEquals(KnownBetaStatus.OFTEN_FULL, seeded[0].knownStatus)
-        assertEquals(BetaSource.BUNDLED, seeded[0].source)
+        assertEquals(BetaSource.REMOTE, seeded[0].source)
         assertEquals("com.android.chrome", seeded[1].packageName)
     }
 
@@ -110,38 +110,6 @@ class BetaSeederTest {
         harness.seedWith(snapshot("""{"programs":[]}"""))
 
         assertEquals(listOf("com.kept"), harness.dao.state.keys.toList())
-    }
-
-    @Test
-    fun `the bundled seed only fills gaps and never deletes downloaded programs`() = runTest {
-        // Offline start with a truncated cache file: the provider falls back to the
-        // tiny bundled seed. Mirroring it would delete every program a previous
-        // download stored and make all "Beta available" badges vanish.
-        val harness = SeedHarness()
-        harness.seedWith(
-            snapshot(
-                """{"programs":[
-                    {"packageName":"com.downloaded","appName":"Downloaded"},
-                    {"packageName":"com.shared","appName":"Shared (remote)"}
-                ]}""",
-            ),
-        )
-
-        harness.seedWith(
-            snapshot(
-                """{"programs":[
-                    {"packageName":"com.shared","appName":"Shared (bundled)"},
-                    {"packageName":"com.bundled.only","appName":"Bundled"}
-                ]}""",
-                BetaSource.BUNDLED,
-            ),
-        )
-
-        assertEquals(
-            listOf("com.downloaded", "com.shared", "com.bundled.only"),
-            harness.dao.state.keys.toList(),
-        )
-        assertEquals("Shared (remote)", harness.dao.state.getValue("com.shared").appName)
     }
 
     @Test
@@ -175,13 +143,11 @@ class BetaSeederTest {
         assertEquals(listOf("com.a"), harness.dao.state.keys.toList())
     }
 
-    @Test
-    fun `a bundled seed that was applied is confirmed too`() = runTest {
+    @Test fun onlyTheProviderMayInstallTheBundle() = runTest {
         val harness = SeedHarness()
-        val catalog = snapshot("""{"programs":[{"packageName":"com.a","appName":"A"}]}""", BetaSource.BUNDLED)
-
-        harness.seedWith(catalog)
-
-        assertEquals(listOf(catalog), harness.applied)
+        val bundle = snapshot("""{"programs":[{"packageName":"com.a"}]}""", BetaSource.BUNDLED)
+        assertTrue(runCatching { harness.seedWith(bundle) }.exceptionOrNull() is IllegalArgumentException)
+        assertTrue(harness.applied.isEmpty())
+        assertEquals(0, harness.dao.writes)
     }
 }

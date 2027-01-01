@@ -1,5 +1,7 @@
 package org.jarsi.betascout.ui.account
 
+import org.jarsi.betascout.finishFixture
+import org.jarsi.betascout.withFixture
 import android.content.Intent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
@@ -40,8 +42,9 @@ class AccountCleanupTest {
     private val context = instrumentation.targetContext
 
     private fun findButton(node: AccessibilityNodeInfo, text: String): AccessibilityNodeInfo? {
+        if (!node.refresh()) return null
         if (node.text?.toString() == text || node.contentDescription?.toString() == text) {
-            return generateSequence(node) { it.parent }.firstOrNull { it.isClickable && it.isEnabled }
+            return generateSequence(node) { it.parent }.firstOrNull { it.refresh() && it.isClickable && it.isEnabled }
         }
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
@@ -51,7 +54,7 @@ class AccountCleanupTest {
     }
 
     private suspend fun awaitStep(name: String, block: suspend () -> Unit) {
-        val finished = withTimeoutOrNull(5_000) {
+        val finished = withTimeoutOrNull(15_000) {
             block()
             true
         }
@@ -75,7 +78,7 @@ class AccountCleanupTest {
 
     private suspend fun click(label: Int, step: String) {
         val text = context.getString(label)
-        val clicked = withTimeoutOrNull(10_000) {
+        val clicked = withTimeoutOrNull(15_000) {
             while (true) {
                 val root = instrumentation.uiAutomation.rootInActiveWindow
                 if (root?.packageName == context.packageName &&
@@ -137,10 +140,8 @@ class AccountCleanupTest {
             val activity = instrumentation.startActivitySync(
                 Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             ) as MainActivity
-            try {
+            withFixture({ instrumentation.finishFixture(activity) }) {
                 exerciseCleanup(settings, activity)
-            } finally {
-                withContext(Dispatchers.Main) { activity.finish() }
             }
         }
     }

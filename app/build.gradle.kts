@@ -100,6 +100,10 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
+    // Exercise the gesture fixture's scroll checks in host tests as well.
+    sourceSets["test"].java.srcDir("src/sharedTest/java")
+    sourceSets["androidTest"].java.srcDir("src/sharedTest/java")
+
     // Exported Room schemas double as fixtures for the instrumented migration test.
     sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")
 }
@@ -156,4 +160,10 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation(libs.androidx.room.testing)
+}
+
+// LocaleParityTest reads the original resource files directly.
+tasks.withType<Test>().configureEach {
+    inputs.dir(layout.projectDirectory.dir("src/main/res"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -424,6 +424,27 @@ class CatalogProviderTest {
         row("old")
     }
 
+    @Test fun pendingWithServerRowsCannotRestoreOlderLegacyCache() = runTest {
+        reply = Download.Body(body("new"), tag)
+        provider().refresh()
+        row("new")
+        mark.writeText("pending")
+        assertTrue(file.delete())
+        File(dir, "catalog_cache.json").writeText("""{"version":2,"generatedAt":3,"programs":[{"packageName":"com.old"}]}""")
+        File(dir, "catalog_applied_version").writeText("3")
+        reply = Download.Failed
+        provider().refresh()
+        row("new")
+    }
+
+    @Test fun pendingWithoutPairRetriesInterruptedLegacyRecovery() = runTest {
+        mark.writeText("pending")
+        File(dir, "catalog_cache.json").writeText("""{"version":2,"generatedAt":3,"programs":[{"packageName":"com.old"}]}""")
+        reply = Download.Failed
+        provider().refresh()
+        row("old")
+    }
+
     @Test fun emptyLegacyRecoveryIgnoresOrphanedVersion() = runTest {
         File(dir, "catalog_cache.json").writeText("""{"version":2,"generatedAt":3,"programs":[{"packageName":"com.old"}]}""")
         File(dir, "catalog_applied_version").writeText("42")

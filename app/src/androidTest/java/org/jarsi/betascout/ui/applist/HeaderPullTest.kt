@@ -1,15 +1,27 @@
 package org.jarsi.betascout.ui.applist
 
+import org.jarsi.betascout.hideKeyboard
+import org.jarsi.betascout.awaitValue
+import org.jarsi.betascout.awaitScrollRest
+import org.jarsi.betascout.awaitStable
+import org.jarsi.betascout.readFixture
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import org.jarsi.betascout.finishFixture
+import org.jarsi.betascout.withFixture
+import org.jarsi.betascout.labelBounds
+import org.jarsi.betascout.gestureOn
 import android.content.Intent
 import android.graphics.Rect
-import android.os.SystemClock
-import android.view.InputDevice
-import android.view.MotionEvent
-import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.foundation.OverscrollEffect
+import androidx.compose.foundation.OverscrollFactory
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -27,70 +39,39 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @RunWith(AndroidJUnit4::class)
 class HeaderPullTest {
+    private lateinit var host: MainActivity
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val density = context.resources.displayMetrics.density
     private val width = context.resources.displayMetrics.widthPixels
+    private val pullState = PullToRefreshState()
+    private val edges = mutableListOf<OverscrollEffect>()
+    private var lastTouch = "none"
     private val pulls = AtomicInteger()
     private val refreshes = AtomicInteger()
 
-    private fun bounds(label: String): Rect? {
-        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
-        if (root.packageName != context.packageName) return null
-        fun find(node: AccessibilityNodeInfo): Rect? {
-            // A horizontal drag may leave the cached bounds of even a visible child stale.
-            if (!node.refresh()) return null
-            if (node.isVisibleToUser && (node.text?.toString() == label || node.contentDescription?.toString() == label)) {
-                return Rect().also { node.getBoundsInScreen(it) }
-            }
-            for (i in 0 until node.childCount) {
-                val child = node.getChild(i) ?: continue
-                find(child)?.let { return it }
-            }
-            return null
-        }
-        return find(root)
-    }
+    private fun bounds(label: String, topHalf: Boolean = false) = host.labelBounds(topHalf)[label]
 
-    private fun locate(label: String): Rect {
-        repeat(100) {
-            bounds(label)?.let { return it }
-            SystemClock.sleep(50)
-        }
-        error("Missing $label")
-    }
+    private fun locate(label: String, topHalf: Boolean = false): Rect =
+        host.awaitStable("Locate '$label'", ::diagnostics) { bounds(label, topHalf) }
+
+    private fun diagnostics() = "touch=$lastTouch, pulls=${pulls.get()}, refreshes=${refreshes.get()}, " +
+        "indicator=${readFixture("indicator") { pullState.distanceFraction to pullState.isAnimating }}, " +
+        "candidates=${host.labelBounds()}"
 
     private fun gesture(x: Int, y: Int, dx: Int = 0, dy: Int = 0) {
-        val start = SystemClock.uptimeMillis()
-        fun send(action: Int, fraction: Float) {
-            val event = MotionEvent.obtain(
-                start, SystemClock.uptimeMillis(), action, x + dx * fraction, y + dy * fraction, 0,
-            )
-            event.source = InputDevice.SOURCE_TOUCHSCREEN
-            try {
-                instrumentation.sendPointerSync(event)
-            } finally {
-                event.recycle()
-            }
-        }
-        send(MotionEvent.ACTION_DOWN, 0f)
-        if (dx != 0 || dy != 0) {
-            for (i in 1..20) {
-                SystemClock.sleep(14)
-                send(MotionEvent.ACTION_MOVE, i / 20f)
-            }
-        }
-        SystemClock.sleep(40)
-        send(MotionEvent.ACTION_UP, 1f)
-        instrumentation.waitForIdleSync()
-        SystemClock.sleep(600)
+        lastTouch = "($x,$y) delta=($dx,$dy)"
+        instrumentation.gestureOn(host, x, y, dx, dy, edges)
+        if (dx != 0 || dy < 0) host.awaitScrollRest("scroll $lastTouch", edges)
     }
 
     private fun tap(label: String) {
         val target = locate(label)
         gesture(target.centerX(), target.centerY())
+        lastTouch = "$label $target at $lastTouch"
     }
 
     private fun pull(label: String, gap: Boolean = false) {
@@ -98,11 +79,15 @@ class HeaderPullTest {
         val before = pulls.get()
         val y = if (gap) target.bottom + (4 * density).toInt() else target.centerY()
         gesture(target.centerX(), y, dy = (222 * density).toInt())
-        assertEquals("Pull from $label, gap=$gap", before + 1, pulls.get())
-        val deadline = SystemClock.elapsedRealtime() + 5_000
-        while (refreshes.get() == before && SystemClock.elapsedRealtime() < deadline) {
-            SystemClock.sleep(25)
+        // The callback can finish before retraction. Require both the idle
+        // indicator and the same target bounds across rendered frames.
+        host.awaitStable("Refresh after pull from $label $target, gap=$gap", ::diagnostics) {
+            if (refreshes.get() == before) null else readFixture("checking pull indicator") {
+                if (pullState.isAnimating || pullState.distanceFraction != 0f) null else bounds(label)
+            }
         }
+        host.awaitScrollRest("pull $lastTouch", edges)
+        assertEquals("Pull from $label, gap=$gap", before + 1, pulls.get())
         assertEquals("Refresh state after pulling $label", before + 1, refreshes.get())
     }
 
@@ -111,9 +96,32 @@ class HeaderPullTest {
         val left = locate(reference).left
         val before = pulls.get()
         gesture(width * 3 / 4, target.centerY(), dx = -width / 2)
+        awaitValue("$neighbour did not move left of $reference", 5_000) {
+            bounds(neighbour)?.takeIf { it.left < left }
+        }
         assertTrue("No horizontal movement on $label", (bounds(label)?.right ?: 0) < target.right)
         assertTrue("$neighbour did not move left of $reference's old position", locate(neighbour).left < left)
         assertEquals(before, pulls.get())
+    }
+
+    private data class ObservedFactory(
+        val delegate: OverscrollFactory,
+        val record: (OverscrollEffect) -> Unit,
+    ) : OverscrollFactory {
+        override fun createOverscrollEffect() = delegate.createOverscrollEffect().also(record)
+    }
+
+    // Retain the platform effects, including the horizontal chip strip's
+    // stretch, so the next touch waits for their actual release.
+    @Composable
+    private fun ObservedHeader(content: @Composable () -> Unit) {
+        val factory = LocalOverscrollFactory.current
+        val observed = remember(factory) {
+            factory?.let { ObservedFactory(it, edges::add) }
+        }
+        CompositionLocalProvider(LocalOverscrollFactory provides observed) {
+            Box(Modifier.safeDrawingPadding()) { content() }
+        }
     }
 
     @Test
@@ -136,7 +144,8 @@ class HeaderPullTest {
         val activity = instrumentation.startActivitySync(
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         ) as MainActivity
-        try {
+        withFixture({ instrumentation.finishFixture(activity) }) {
+            host = activity
             instrumentation.runOnMainSync {
                 activity.setContent {
                     val refreshing = state.value.isUserRefreshing
@@ -148,12 +157,13 @@ class HeaderPullTest {
                             refreshes.incrementAndGet()
                         }
                     }
-                    Box(Modifier.safeDrawingPadding()) {
+                    ObservedHeader {
                         AppListContent(
                             uiState = state.value, scanState = ScanUiState(),
                             onAppClick = { clicks.incrementAndGet() }, onFiltersChange = {},
                             onCloseSearch = {}, onSelectTab = { clicks.incrementAndGet() },
                             onSignInClick = {}, onRetry = {},
+                            pullState = pullState,
                             onPullRefresh = {
                                 pulls.incrementAndGet()
                                 state.value = state.value.copy(isUserRefreshing = true)
@@ -163,6 +173,7 @@ class HeaderPullTest {
                     }
                 }
             }
+            instrumentation.hideKeyboard(activity)
             pull("Rail 0")
             pull(firstTab)
             pull("Rail 0", gap = true)
@@ -178,6 +189,10 @@ class HeaderPullTest {
             val row = locate("List 2")
             val top = locate("List 5").top
             gesture(width / 2, row.centerY(), dy = (-150 * density).toInt())
+            awaitValue("List did not scroll past its first row", 5_000) {
+                val visible = host.labelBounds()
+                Unit.takeIf { "List 0" !in visible && (visible["List 5"]?.top ?: top) < top }
+            }
             assertTrue(bounds("List 0") == null)
             assertTrue("List 5 did not move up", locate("List 5").top < top)
             assertEquals(4, pulls.get())
@@ -191,8 +206,6 @@ class HeaderPullTest {
             locate(context.getString(R.string.error_scan))
             tap(context.getString(R.string.search_open))
             pull(context.getString(R.string.filter_only_system))
-        } finally {
-            instrumentation.runOnMainSync { activity.finish() }
         }
     }
 }
