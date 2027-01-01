@@ -3,6 +3,7 @@ package org.jarsi.betascout.data.remote
 import java.io.IOException
 import java.net.HttpURLConnection
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
@@ -21,7 +22,9 @@ import kotlinx.coroutines.launch
  */
 internal suspend fun <T> HttpURLConnection.useCancellable(block: (HttpURLConnection) -> T): T =
     coroutineScope {
-        val watcher = launch {
+        // Register cancellation before the first blocking operation, even
+        // when no other dispatcher thread is immediately available.
+        val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
             } finally {
@@ -29,6 +32,7 @@ internal suspend fun <T> HttpURLConnection.useCancellable(block: (HttpURLConnect
             }
         }
         try {
+            ensureActive()
             block(this@useCancellable)
         } catch (e: CancellationException) {
             throw e
