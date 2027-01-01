@@ -909,6 +909,34 @@ class DefaultAppRepositoryTest {
     }
 
     @Test
+    fun `cancel during the accepted write keeps the open transition and releases the scan lock`() = runTest {
+        val repo = repository()
+        scanner.result = { listOf(app("a"), app("b")) }
+        repo.refreshApps()
+        observationDao.upsert(BetaObservationEntity(ACCOUNT, "a", LiveBetaStatus.FULL,
+            ObservedMembership.NOT_JOINED, 1, null))
+        pageHtml = { "<form id=joinForm>" }
+        val run = org.jarsi.betascout.work.ScanAttempt(java.util.UUID.randomUUID(), 0, false, false)
+        val store = org.jarsi.betascout.work.ScanRunStore()
+        observationDao.beforeUpsert = {
+            assertTrue(run.cancel())
+            delay(10)
+        }
+        var changes = emptyList<StatusTransition>()
+        val summary = run.periodicPages(onStopped = {
+            assertFalse(repo.scanRunning.value)
+            changes = it
+        }) {
+            repo.refreshBetaStatus(session, force = true, onEvent = { store.publish(run, it, 1) })
+        }
+        assertNull(summary)
+        assertEquals(LiveBetaStatus.OPEN, observationDao.get(ACCOUNT, "a")?.liveStatus)
+        assertNull(observationDao.get(ACCOUNT, "b"))
+        assertEquals(1, run.frame.value.done)
+        assertEquals(listOf(StatusTransition("a", LiveBetaStatus.FULL, LiveBetaStatus.OPEN)), changes)
+    }
+
+    @Test
     fun `blocked final page carries the reason and keeps the cooldown`() = runTest {
         val repo = repository()
         scanner.result = { listOf(app("a")) }

@@ -35,6 +35,10 @@ import org.jarsi.betascout.domain.AppRepository
 import org.jarsi.betascout.domain.BetaLinkBuilder
 import org.jarsi.betascout.domain.DataError
 import org.jarsi.betascout.domain.ScanSummary
+import org.jarsi.betascout.domain.ScanEnd
+import org.jarsi.betascout.domain.StatusTransition
+import org.jarsi.betascout.domain.PlaySession
+import org.jarsi.betascout.domain.ScanEvent
 import org.jarsi.betascout.domain.SlotOpenPolicy
 import org.jarsi.betascout.localFailureText
 
@@ -151,6 +155,7 @@ class BetaScanWorker @AssistedInject constructor(
     private val settings: SettingsRepository,
     private val discoveryReporter: DiscoveryReporter,
     private val reloginNotice: ReloginNotice,
+    private val runs: ScanRunStore,
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
@@ -199,8 +204,23 @@ class BetaScanWorker @AssistedInject constructor(
             }
         }
 
+        val run = ScanAttempt(id, session.generation, manual, manual && force)
+        return try {
+            execute(run, session, priorOrder)
+        } catch (e: CancellationException) {
+            run.finish(ScanEnd.INTERRUPTED)
+            throw e
+        } finally {
+            run.finish(ScanEnd.FAILED)
+        }
+    }
+
+    private suspend fun execute(run: ScanAttempt, session: PlaySession, priorOrder: Long): Result {
+        val manual = run.manual
+        val event: (ScanEvent) -> Unit = { runs.publish(run, it, android.os.SystemClock.elapsedRealtime()) }
         val result = if (manual) {
-            repository.refreshBetaStatus(session, force = force) { progress ->
+            run.installCancel { WorkManager.getInstance(applicationContext).cancelWorkById(id) }
+            repository.refreshBetaStatus(session, force = run.full, onEvent = event) { progress ->
                 setProgress(
                     workDataOf(
                         KEY_PROGRESS_INDEX to progress.index,
@@ -210,7 +230,11 @@ class BetaScanWorker @AssistedInject constructor(
                 )
             }
         } else {
-            repository.refreshBetaStatus(session, cap = SCAN_CAP)
+            run.periodicPages(onStopped = { changes ->
+                followUp(session, changes, report = false)
+            }) {
+                repository.refreshBetaStatus(session, cap = SCAN_CAP, onEvent = event)
+            } ?: return Result.success()
         }
         val summary = result.getOrElse { e ->
             // When it was refused: the repository's ticket, taken at the lock
@@ -292,15 +316,40 @@ class BetaScanWorker @AssistedInject constructor(
             )
         }
 
+        run.finish(when {
+            saved == null && manual -> ScanEnd.UNRECORDED
+            saved == false -> ScanEnd.EXPIRED
+            else -> run.frame.value.stop ?: if (summary.checked == 0 && summary.failed > 0) {
+                ScanEnd.FAILED
+            } else {
+                ScanEnd.COMPLETE
+            }
+        })
+        followUp(session, summary.transitions, report = true)
+        // "Succeeded" only means the run got through. Whether it achieved
+        // anything is in the summary saved above, which is what the screens
+        // read: it outlives this work's result and is replaced by whichever
+        // scan comes next. If that record could not be written, a requested
+        // run says so through the one channel left (see unrecordedFailure in
+        // the scan view model); a background run has nobody waiting.
+        return if (manual && saved == null) {
+            Result.failure(unrecorded(ERROR_UNRECORDED, finished, priorOrder))
+        } else {
+            Result.success()
+        }
+    }
+
+    private suspend fun followUp(session: PlaySession, transitions: List<StatusTransition>, report: Boolean) {
         // What follows is extra. None of it may turn a run that got through —
         // and has said so — into a failed one.
         try {
             // Opt-in crowd hints; the reporter swallows every failure.
-            discoveryReporter.reportAfterScan(session.accountKey)
+            if (report) discoveryReporter.reportAfterScan(session.accountKey)
+            if (transitions.isEmpty() || !settings.holdsPlaySession(session)) return
 
             val rows = repository.getApps()
             val notifier = BetaSlotNotifier(applicationContext)
-            SlotOpenPolicy.notifiable(summary.transitions, rows).forEach { row ->
+            SlotOpenPolicy.notifiable(transitions, rows).forEach { row ->
                 notifier.showSlotOpen(
                     packageName = row.app.packageName,
                     appLabel = row.app.label,
@@ -312,17 +361,6 @@ class BetaScanWorker @AssistedInject constructor(
             throw e
         } catch (e: Exception) {
             android.util.Log.w("BetaScout", "scan: follow-up after the run failed: " + localFailureText(e))
-        }
-        // "Succeeded" only means the run got through. Whether it achieved
-        // anything is in the summary saved above, which is what the screens
-        // read: it outlives this work's result and is replaced by whichever
-        // scan comes next. If that record could not be written, a requested
-        // run says so through the one channel left (see unrecordedFailure in
-        // the scan view model); a background run has nobody waiting.
-        return if (manual && saved == null) {
-            Result.failure(unrecorded(ERROR_UNRECORDED, finished, priorOrder))
-        } else {
-            Result.success()
         }
     }
 

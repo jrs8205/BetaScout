@@ -58,6 +58,9 @@ class BetaScoutApp : Application(), Configuration.Provider {
             .setWorkerFactory(workerFactory)
             .build()
 
+    @Inject
+    lateinit var scanRuns: org.jarsi.betascout.work.ScanRunStore
+
     internal val activities = StartedActivities()
     private val noticeChecks = MutableStateFlow(0L)
 
@@ -83,6 +86,13 @@ class BetaScoutApp : Application(), Configuration.Provider {
         val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         appScope.launch {
             runCatching { settings.migratePlaintextPlaySessionIfNeeded() }
+        }
+        appScope.launch {
+            settings.reloginNoticeStates.collect { owner ->
+                scanRuns.discardOtherSessions(owner.generation.takeIf {
+                    owner.standing == org.jarsi.betascout.data.settings.SessionStanding.SIGNED_IN
+                })
+            }
         }
         // The "sign in again" notice follows the stored session state, here, for
         // the life of the process, and not from the account screen: the session
