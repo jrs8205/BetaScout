@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import org.jarsi.betascout.ui.components.StatusBadgeChip
+import org.jarsi.betascout.ui.components.NameAndStatus
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,7 +83,6 @@ internal fun ScanScreen(
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = compactScanHeader(maxHeight)
-        val resultMaxWidth = maxWidth * 0.4f
         val summary = live?.view?.summary()?.takeUnless { expired }
         Column(Modifier.fillMaxSize()) {
             if (!compact || summary == null) ScanTitle(back)
@@ -113,7 +114,7 @@ internal fun ScanScreen(
                             }
                         }
                     }
-                    ScanList(live.view, list, following, resultMaxWidth, Modifier.weight(1f),
+                    ScanList(live.view, list, following, Modifier.weight(1f),
                         selected, compact, openDetail)
                 }
             }
@@ -255,7 +256,6 @@ private fun ScanList(
     view: ScanView,
     list: LazyListState,
     following: MutableState<Boolean>,
-    resultMaxWidth: Dp,
     modifier: Modifier,
     selected: ScanChoice,
     compact: Boolean,
@@ -270,7 +270,7 @@ private fun ScanList(
         LazyColumn(Modifier.fillMaxWidth().testTag("scan_list"), state = state) {
             items(indices.size, key = { targets[indices[it]].packageName }) { position ->
                 val i = indices[position]
-                ScanRow(targets[i], view.results.getOrNull(i), i == index, frame.end != null, resultMaxWidth,
+                ScanRow(targets[i], view.results.getOrNull(i), i == index, frame.end != null,
                     compact = compact, height = height, openDetail = { pkg ->
                         // Looking at a result is deliberate browsing. Keep the
                         // anchor on return even if the run advanced meanwhile.
@@ -290,11 +290,13 @@ private fun ScanList(
             val sample = targets.first()
             val minimum = subcompose("samples") {
                 ScanResult.entries.forEach { result ->
-                    ScanRow(sample, result, false, false, resultMaxWidth, compact, openDetail = null)
+                    ScanRow(sample, result, false, false, compact, openDetail = null)
                 }
             }.maxOf { it.measure(constraints.copy(minHeight = 0)).height }.coerceAtLeast(1)
             val capacity = (available / minimum).coerceAtLeast(1)
-            val stride = available / capacity
+            // Keep the natural row height. Leave any spare pixels above
+            // the list instead of stretching every row to fill the viewport.
+            val stride = minimum.coerceAtMost(available)
             val height = stride * capacity
             val column = subcompose("rows") {
                 val first = followTarget(anchor, following.value, capacity) ?: 0
@@ -315,7 +317,6 @@ internal fun ScanRow(
     result: ScanResult?,
     active: Boolean,
     ended: Boolean,
-    resultMaxWidth: Dp,
     compact: Boolean = false,
     height: Dp? = null,
     openDetail: ((String) -> Unit)?,
@@ -337,7 +338,7 @@ internal fun ScanRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(32.dp).background(colors.surfaceContainerHigh, CircleShape)
-            .clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+            .clearAndSetSemantics { testTag = "scan_avatar" }, contentAlignment = Alignment.Center) {
             Text(app.label.take(1).uppercase(), style = MaterialTheme.typography.labelMedium)
         }
         val color = when {
@@ -345,28 +346,35 @@ internal fun ScanRow(
             result == null -> colors.onSurfaceVariant.copy(alpha = 0.78f)
             else -> colors.onSurface
         }
-        Text(app.label, Modifier.weight(1f), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        val limit = Modifier.widthIn(max = resultMaxWidth)
-        when (val item = result.presentation(active, ended, colors)) {
-            ScanPresentation.Checking ->
-                CircularProgressIndicator(Modifier.size(18.dp).clearAndSetSemantics { }, strokeWidth = 2.dp)
-            ScanPresentation.Waiting -> Unit
-            is ScanPresentation.Chip -> StatusBadgeChip(item.style, limit)
-            is ScanPresentation.Plain -> Row(
-                limit,
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                val font = MaterialTheme.typography.labelLarge
-                if (item.warning) {
-                    Icon(
-                        Icons.Default.Warning, contentDescription = null, tint = item.color,
-                        modifier = Modifier.size(with(LocalDensity.current) { font.fontSize.toDp() })
-                            .testTag("failure_warning"),
-                    )
+        NameAndStatus(
+            gap = 10.dp,
+            modifier = Modifier.weight(1f),
+            name = {
+                Text(app.label, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge)
+            },
+        ) {
+            when (val item = result.presentation(active, ended, colors)) {
+                ScanPresentation.Checking ->
+                    CircularProgressIndicator(Modifier.size(18.dp).clearAndSetSemantics { }, strokeWidth = 2.dp)
+                ScanPresentation.Waiting -> Unit
+                is ScanPresentation.Chip -> StatusBadgeChip(item.style)
+                is ScanPresentation.Plain -> Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    // Two lines fit beside the 32 dp initial at normal scale.
+                    val font = MaterialTheme.typography.labelMedium.copy(lineHeight = 15.sp)
+                    if (item.warning) {
+                        Icon(
+                            Icons.Default.Warning, contentDescription = null, tint = item.color,
+                            modifier = Modifier.size(with(LocalDensity.current) { font.fontSize.toDp() })
+                                .testTag("failure_warning"),
+                        )
+                    }
+                    Text(stringResource(item.label), style = font,
+                        textAlign = TextAlign.Start, color = item.color)
                 }
-                Text(stringResource(item.label), style = font, fontWeight = item.weight,
-                    textAlign = TextAlign.End, color = item.color)
             }
         }
     }

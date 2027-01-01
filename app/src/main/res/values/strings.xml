@@ -19,7 +19,7 @@
     <string name="badge_open">Open</string>
     <string name="badge_full">Full</string>
     <string name="badge_closed">Closed</string>
-    <string name="badge_joined">Joined ✓</string>
+    <string name="badge_joined">Joined</string>
     <string name="open_betas_title">Open betas</string>
     <string name="scan_card_title_scanned">Scanned %1$s</string>
     <string name="scan_card_subtitle">In %1$d betas · background scan every 6 h</string>

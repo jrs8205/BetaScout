@@ -25,6 +25,14 @@ class LocaleParityTest {
             "Se ei koskaan liity betoihin puolestasi.", value("values-fi", "account_privacy_note"))
     }
 
+    @Test fun joinedBadgeLeavesTheDecorativeMarkToTheIcon() {
+        for (dir in localeDirs.keys + "values") {
+            val label = File(resDir, "$dir/strings.xml").readText()
+                .substringAfter("name=\"badge_joined\">", "").substringBefore("</string>")
+            assertTrue(dir, label.isNotBlank() && '✓' !in label)
+        }
+    }
+
     @Test fun searchLabelsInAllLanguages() {
         val labels = mapOf("tab_search" to "Haku", "search_phone" to "Puhelimessasi",
             "search_catalog" to "Katalogista", "search_verified" to "Viimeksi vahvistettu",

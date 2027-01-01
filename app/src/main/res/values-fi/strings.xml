@@ -16,7 +16,7 @@
     <string name="badge_open">Auki</string>
     <string name="badge_full">Täynnä</string>
     <string name="badge_closed">Suljettu</string>
-    <string name="badge_joined">Mukana ✓</string>
+    <string name="badge_joined">Mukana</string>
     <string name="open_betas_title">Avoimet betat</string>
     <string name="scan_card_title_scanned">Skannattu %1$s</string>
     <string name="scan_card_subtitle">Mukana %1$d betassa · taustaskannaus 6 h välein</string>

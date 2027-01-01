@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -41,6 +42,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jarsi.betascout.R
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.ui.components.AppIcon
+import org.jarsi.betascout.ui.components.NameAndStatus
 import org.jarsi.betascout.ui.components.StatusBadgeChip
 import org.jarsi.betascout.ui.components.style
 import org.jarsi.betascout.ui.scan.ScanProgressStrip
@@ -268,7 +272,7 @@ private val ROW_GAP = 6.dp
 
 /** Side margins of the list; at the bottom, together with the last row's own
  *  gap, the same 12 dp as before. */
-private val LIST_PADDING = PaddingValues(start = 16.dp, end = 16.dp, bottom = 6.dp)
+internal val LIST_PADDING = PaddingValues(start = 16.dp, end = 16.dp, bottom = 6.dp)
 
 /** One refresh area below the top bar. The caller owns the indicator state. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -451,34 +455,45 @@ internal fun AppRow(row: AppBetaOverview, onClick: () -> Unit, modifier: Modifie
         ) {
             AppIcon(packageName = row.app.packageName, contentDescription = null)
 
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = row.app.label,
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (row.userStatus?.watching == true) {
-                        Icon(
-                            Icons.Default.Star,
-                            contentDescription = stringResource(R.string.filter_only_watched),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp),
+            val watching = row.userStatus?.watching == true
+            val star = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.fontSize.toDp() }
+            val starSpace = if (watching) star + 4.dp else 0.dp
+            NameAndStatus(
+                gap = if (watching) 8.dp else 12.dp,
+                modifier = Modifier.weight(1f),
+                nameAdornment = starSpace,
+                name = {
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = row.app.label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (watching) {
+                                Icon(
+                                    Icons.Default.Star,
+                                    contentDescription = stringResource(R.string.filter_only_watched),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(starSpace, star).padding(start = 4.dp)
+                                        .testTag("watch_star"),
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(row.statusLineRes()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
-                }
-                Text(
-                    text = stringResource(row.statusLineRes()),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                },
+            ) {
+                row.statusBadge()?.let { badge -> StatusBadgeChip(badge.style(MaterialTheme.colorScheme)) }
             }
-
-            row.statusBadge()?.let { badge -> StatusBadgeChip(badge.style(MaterialTheme.colorScheme)) }
         }
     }
 }

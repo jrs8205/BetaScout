@@ -16,7 +16,7 @@
     <string name="badge_open">Aperta</string>
     <string name="badge_full">Al completo</string>
     <string name="badge_closed">Chiusa</string>
-    <string name="badge_joined">Partecipi ✓</string>
+    <string name="badge_joined">Partecipi</string>
     <string name="open_betas_title">Beta aperte</string>
     <string name="scan_card_title_scanned">Verificato il %1$s</string>
     <string name="scan_card_subtitle">In %1$d beta · verifica automatica ogni 6 h</string>

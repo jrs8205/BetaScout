@@ -12,33 +12,36 @@ import org.junit.Test
 class ScanPresentationTest {
     private val colors = lightColorScheme()
 
-    @Test fun chipsUseTheListLabelsColorsAndOnlyOpenHasALock() {
+    @Test fun everyStatusUsesItsOwnIconAndColorsInBothLists() {
         val expected = with(colors) {
             mapOf(
-                ScanResult.OPEN to BadgeStyle(R.string.badge_open, primary, onPrimary, true),
-                ScanResult.JOINED to BadgeStyle(R.string.badge_joined, primaryContainer, onPrimaryContainer),
-                ScanResult.FULL to BadgeStyle(R.string.badge_full, surfaceContainerHighest, onSurfaceVariant),
-                ScanResult.CLOSED to BadgeStyle(R.string.badge_closed, surfaceContainerHighest, onSurfaceVariant),
-                ScanResult.BETA to BadgeStyle(R.string.badge_beta, surfaceContainerHighest, onSurfaceVariant),
+                ScanResult.OPEN to BadgeStyle(R.string.badge_open, primary, onPrimary, R.drawable.ic_open_lock),
+                ScanResult.JOINED to BadgeStyle(R.string.badge_joined, primaryContainer, onPrimaryContainer, R.drawable.ic_joined),
+                ScanResult.FULL to BadgeStyle(R.string.badge_full, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_group),
+                ScanResult.CLOSED to BadgeStyle(R.string.badge_closed, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_closed_lock),
+                ScanResult.BETA to BadgeStyle(R.string.badge_beta, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_test_tube),
+                ScanResult.NONE to BadgeStyle(R.string.tab_no_beta, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_no_beta),
             )
         }
         for ((result, style) in expected) {
+            assertEquals(style, ScanChoice.entries.single { it.result == result }.filterStyle(colors))
             for (ended in listOf(false, true)) {
                 assertEquals(ScanPresentation.Chip(style), result.presentation(false, ended, colors))
             }
         }
     }
 
-    @Test fun noBetaHasRegularWeight() {
-        val item = ScanResult.NONE.presentation(false, true, colors) as ScanPresentation.Plain
-        assertEquals(androidx.compose.ui.text.font.FontWeight.Normal, item.weight)
+    @Test fun summaryControlsKeepDistinctMeanings() = with(colors) {
+        assertEquals(BadgeStyle(R.string.scan_all, secondaryContainer, onSecondaryContainer, R.drawable.ic_list),
+            ScanChoice.ALL.filterStyle(colors))
+        assertEquals(BadgeStyle(R.string.scan_untouched, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_pending),
+            ScanChoice.UNCHECKED.filterStyle(colors))
+        assertEquals(BadgeStyle(R.string.scan_failed_count, errorContainer, onErrorContainer, R.drawable.ic_warning),
+            ScanChoice.FAILED.filterStyle(colors))
     }
 
     @Test fun onlyFailuresWarnAndOnlyTheCurrentPageSpins() {
         val empty: ScanResult? = null
-        assertEquals(ScanPresentation.Plain(R.string.tab_no_beta, colors.onSurfaceVariant,
-            weight = androidx.compose.ui.text.font.FontWeight.Normal),
-            ScanResult.NONE.presentation(false, false, colors))
         assertEquals(ScanPresentation.Plain(R.string.scan_check_failed, colors.error, warning = true),
             ScanResult.FAILED.presentation(false, true, colors))
         assertEquals(ScanPresentation.Plain(R.string.scan_untouched, colors.onSurfaceVariant),
@@ -63,7 +66,10 @@ class ScanPresentationTest {
                     .project(catalog = catalog).results.single()
                 seen += result
                 val rendered = result.presentation(false, false, colors)
-                assertEquals(result.name, row.statusBadge()?.style(colors), (rendered as? ScanPresentation.Chip)?.style)
+                if (result == ScanResult.NONE) {
+                    assertNull(row.statusBadge())
+                    assertTrue(rendered is ScanPresentation.Chip)
+                } else assertEquals(result.name, row.statusBadge()?.style(colors), (rendered as? ScanPresentation.Chip)?.style)
             }
         }
         assertEquals(ScanResult.entries.toSet() - ScanResult.FAILED, seen)

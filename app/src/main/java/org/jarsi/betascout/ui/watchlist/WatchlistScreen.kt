@@ -40,6 +40,7 @@ import org.jarsi.betascout.ui.scan.showStrip
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.domain.BetaLinkBuilder
 import org.jarsi.betascout.ui.components.AppIcon
+import org.jarsi.betascout.ui.components.NameAndStatus
 import org.jarsi.betascout.ui.components.openUrl
 
 @Composable
@@ -124,46 +125,52 @@ private fun WatchedAppRow(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
     ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        AppIcon(packageName = row.app.packageName, contentDescription = null)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AppIcon(packageName = row.app.packageName, contentDescription = null)
 
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = row.app.label,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.interval_line, status?.reminderIntervalDays ?: 7),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = status?.lastCheckedByUser
-                    ?.let { stringResource(R.string.last_checked, dateFormat.format(Date(it))) }
-                    ?: stringResource(R.string.never_checked),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NameAndStatus(
+                gap = 12.dp,
+                modifier = Modifier.weight(1f),
+                name = {
+                    Column {
+                        Text(
+                            text = row.app.label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = stringResource(R.string.interval_line, status?.reminderIntervalDays ?: 7),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = status?.lastCheckedByUser
+                                ?.let { stringResource(R.string.last_checked, dateFormat.format(Date(it))) }
+                                ?: stringResource(R.string.never_checked),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            ) {
+                TextButton(
+                    onClick = {
+                        // Checking = opening the beta page yourself; stamp it as checked.
+                        openUrl(
+                            context,
+                            row.betaProgram?.testingUrl ?: BetaLinkBuilder.testingUrl(row.app.packageName),
+                        )
+                        onCheckNow()
+                    },
+                ) { Text(stringResource(R.string.check_now)) }
+            }
         }
-
-        TextButton(
-            onClick = {
-                // Checking = opening the beta page yourself; stamp it as checked.
-                openUrl(
-                    context,
-                    row.betaProgram?.testingUrl ?: BetaLinkBuilder.testingUrl(row.app.packageName),
-                )
-                onCheckNow()
-            },
-        ) { Text(stringResource(R.string.check_now)) }
-    }
     }
 }

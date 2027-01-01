@@ -131,7 +131,8 @@ private fun SearchItem(row: SearchRow, click: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("result:" + row.pkg).clickable(onClick = click),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val secondary = row.developer ?: row.pkg
-        if (LocalDensity.current.fontScale < 1.5f) {
+        val large = LocalDensity.current.fontScale >= 1.5f
+        if (!large) {
             Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.secondaryContainer,
                 modifier = Modifier.size(36.dp).clearAndSetSemantics { }) {
                 Box(contentAlignment = Alignment.Center) {
@@ -139,17 +140,24 @@ private fun SearchItem(row: SearchRow, click: () -> Unit) {
                 }
             }
         }
-        if (LocalDensity.current.fontScale >= 1.5f) {
-            Text(row.name + " · " + secondary, Modifier.weight(1f), maxLines = 1,
-                overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-        } else {
-            Column(Modifier.weight(1f)) {
-                Text(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall)
-            }
+        NameAndStatus(
+            gap = 6.dp,
+            modifier = Modifier.weight(1f),
+            name = {
+                if (large) {
+                    Text(row.name + " · " + secondary, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Column {
+                        Text(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+        ) {
+            row.badge?.let { StatusBadgeChip(it.style(MaterialTheme.colorScheme)) }
         }
-        row.badge?.let { StatusBadgeChip(it.style(MaterialTheme.colorScheme), Modifier.widthIn(max = 144.dp)) }
     }
 }
 

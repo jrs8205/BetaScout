@@ -72,16 +72,18 @@ private fun Filters(summary: ScanSummary, selected: ScanChoice, choose: (ScanCho
     }
 }
 
+internal fun ScanChoice.filterStyle(colors: ColorScheme): BadgeStyle = with(colors) {
+    when (this@filterStyle) {
+        ScanChoice.ALL -> BadgeStyle(R.string.scan_all, secondaryContainer, onSecondaryContainer, R.drawable.ic_list)
+        ScanChoice.UNCHECKED -> BadgeStyle(R.string.scan_untouched, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_pending)
+        ScanChoice.FAILED -> BadgeStyle(R.string.scan_failed_count, errorContainer, onErrorContainer, R.drawable.ic_warning)
+        else -> (result.presentation(false, true, colors) as ScanPresentation.Chip).style
+    }
+}
+
 @Composable
 private fun Filter(choice: ScanChoice, count: Int, selected: ScanChoice, choose: (ScanChoice) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val style = when (choice) {
-        ScanChoice.ALL -> BadgeStyle(R.string.scan_all, colors.secondaryContainer, colors.onSecondaryContainer)
-        ScanChoice.UNCHECKED -> BadgeStyle(R.string.scan_untouched, colors.surfaceContainerHighest, colors.onSurfaceVariant)
-        ScanChoice.NONE -> BadgeStyle(R.string.tab_no_beta, colors.surfaceContainerHighest, colors.onSurfaceVariant)
-        ScanChoice.FAILED -> BadgeStyle(R.string.scan_failed_count, colors.errorContainer, colors.onErrorContainer)
-        else -> (choice.result.presentation(false, true, colors) as ScanPresentation.Chip).style
-    }
+    val style = choice.filterStyle(MaterialTheme.colorScheme)
     val text = stringResource(R.string.scan_count, stringResource(style.label), count)
     val active = choice == selected
     Box(

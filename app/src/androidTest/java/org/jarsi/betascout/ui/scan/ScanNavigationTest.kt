@@ -24,11 +24,23 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import org.jarsi.betascout.ui.applist.AppRow
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import org.jarsi.betascout.ui.applist.LIST_PADDING
+import org.jarsi.betascout.ui.applist.statusLineRes
+import org.jarsi.betascout.ui.watchlist.WatchlistContent
+import org.jarsi.betascout.ui.watchlist.WatchlistUiState
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextLayoutResult
+import org.jarsi.betascout.ui.applist.StatusBadge
+import org.jarsi.betascout.ui.search.Matches
+import org.jarsi.betascout.ui.search.SearchContent
+import org.jarsi.betascout.ui.search.SearchRow
+import org.jarsi.betascout.ui.search.SearchState
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -84,10 +96,11 @@ class ScanNavigationTest {
     // Inspect unmerged geometry on the UI thread. Decorative icons need
     // no spoken description or extra accessibility focus for these checks.
     private data class Node(val depth: Int, val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean,
-        val selected: Boolean?, val click: (() -> Boolean)?, val state: String?)
+        val selected: Boolean?, val click: (() -> Boolean)?, val state: String?,
+        val layout: TextLayoutResult?, val horizontal: Boolean)
 
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-    private fun nodes(): List<Node> {
+    private fun nodes(measureText: Boolean = false): List<Node> {
         val result = mutableListOf<Node>()
         fun walk(node: SemanticsNode, depth: Int = 0) {
             if (!node.layoutInfo.isAttached || !node.layoutInfo.isPlaced) return
@@ -98,7 +111,12 @@ class ScanNavigationTest {
                 val tag = node.config.getOrNull(SemanticsProperties.TestTag)
                 result.add(Node(depth, text, tag, rect, node.size.width > rect.width() + 1 || node.size.height > rect.height() + 1,
                     node.config.getOrNull(SemanticsProperties.Selected), node.config.getOrNull(SemanticsActions.OnClick)?.action,
-                    node.config.getOrNull(SemanticsProperties.StateDescription)))
+                    node.config.getOrNull(SemanticsProperties.StateDescription),
+                    if (measureText && text != null) {
+                        val layouts = mutableListOf<TextLayoutResult>()
+                        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                        layouts.firstOrNull()
+                    } else null, SemanticsProperties.HorizontalScrollAxisRange in node.config))
             }
             node.children.forEach { walk(it, depth + 1) }
         }
@@ -110,29 +128,39 @@ class ScanNavigationTest {
         return result
     }
 
-    private fun scaledContent(content: @Composable () -> Unit): android.content.Context {
+    private fun scaledContent(
+        locale: Locale = Locale.GERMAN,
+        scale: Float = 2f,
+        fitWidth: Int = 0,
+        content: @Composable () -> Unit,
+    ): android.content.Context {
+        val system = context.resources.displayMetrics.density
+        // Keep the requested dp window even on a narrower test device.
+        val density = if (fitWidth == 0) system else minOf(system, width.toFloat() / fitWidth)
         val config = Configuration(context.resources.configuration).apply {
-            setLocale(Locale.GERMAN)
-            fontScale = 2f
+            setLocale(locale)
+            fontScale = scale
         }
-        val german = context.createConfigurationContext(config)
+        val localized = context.createConfigurationContext(config)
         val ready = CountDownLatch(1)
         instrumentation.runOnMainSync {
             host.setContent {
                 CompositionLocalProvider(
-                    LocalContext provides german,
+                    LocalContext provides localized,
                     LocalConfiguration provides config,
-                    LocalDensity provides Density(context.resources.displayMetrics.density, 2f),
+                    LocalDensity provides Density(density, scale),
                 ) {
-                    BetaScoutTheme {
-                        Box(Modifier.onGloballyPositioned { ready.countDown() }) { content() }
+                    androidx.compose.runtime.key(locale, scale, fitWidth) {
+                        BetaScoutTheme {
+                            Box(Modifier.onGloballyPositioned { ready.countDown() }) { content() }
+                        }
                     }
                 }
             }
         }
         assertTrue("Scaled content was not placed", ready.await(8, TimeUnit.SECONDS))
         host.awaitDraw("scaled layout")
-        return german
+        return localized
     }
 
     private fun ScanAttempt.asLive() = LiveScan(token, generation, manual, frame.value.project())
@@ -484,7 +512,7 @@ class ScanNavigationTest {
         val german = scaledContent {
             Column(Modifier.width(320.dp)) {
                 view.results.forEachIndexed { index, result ->
-                    ScanRow(view.frame.targets!![index], result, false, false, 128.dp, openDetail = {})
+                    ScanRow(view.frame.targets!![index], result, false, false, openDetail = {})
                 }
                 AppRow(sample, {}, Modifier.testTag("installed"))
             }
@@ -493,22 +521,253 @@ class ScanNavigationTest {
         val rows = tree.filter { it.tag == "scan_row" }.sortedBy { it.rect.top }
         assertEquals(4, rows.size)
         fun inside(row: Node, tag: String) = tree.filter { it.tag == tag && row.rect.contains(it.rect) }
-        fun chip(row: Node, text: Int, lock: Boolean) {
+        fun chip(row: Node, text: Int, icon: Int) {
             val badge = inside(row, "status_badge").single()
             assertFalse(badge.clipped)
             val label = tree.single { it.text == german.getString(text) && badge.rect.contains(it.rect) }
             assertFalse(label.clipped)
-            assertEquals(if (lock) 1 else 0, inside(badge, "open_lock").size)
-            if (row.tag == "scan_row") assertTrue(badge.rect.width() <= 0.4f * row.rect.width() + 1)
+            val graphic = inside(badge, "badge_icon:$icon").single()
+            assertFalse(graphic.clipped)
+            val density = context.resources.displayMetrics.density
+            assertEquals(4f * density, (label.rect.left - graphic.rect.right).toFloat(), 2f)
+            assertEquals(8f * density, (graphic.rect.left - badge.rect.left).toFloat(), 2f)
+            assertEquals(8f * density, (badge.rect.right - label.rect.right).toFloat(), 2f)
+            if (row.tag == "scan_row") {
+                val title = tree.single { it.text in setOf("Sample 0", longName, "Sample 2") &&
+                    row.rect.contains(it.rect) }.rect
+                if (badge.rect.top >= title.bottom) {
+                    assertEquals(title.left.toFloat(), badge.rect.left.toFloat(), 1f)
+                } else {
+                    assertTrue("Name $title narrower than ${badge.rect}", title.width() >= badge.rect.width())
+                    assertTrue(title.right <= badge.rect.left)
+                }
+            }
         }
-        chip(rows[0], R.string.badge_open, true)
-        chip(rows[1], R.string.badge_joined, false)
-        assertTrue(inside(rows[2], "status_badge").isEmpty())
+        chip(rows[0], R.string.badge_open, R.drawable.ic_open_lock)
+        chip(rows[1], R.string.badge_joined, R.drawable.ic_joined)
+        chip(rows[2], R.string.tab_no_beta, R.drawable.ic_no_beta)
         assertTrue(inside(rows[2], "failure_warning").isEmpty())
         assertTrue(tree.any { it.text == german.getString(R.string.tab_no_beta) && rows[2].rect.contains(it.rect) })
         assertEquals(1, inside(rows[3], "failure_warning").size)
         assertTrue(tree.any { it.text == german.getString(R.string.scan_check_failed) && rows[3].rect.contains(it.rect) })
-        chip(tree.single { it.tag == "installed" }, R.string.badge_open, true)
+        chip(tree.single { it.tag == "installed" }, R.string.badge_open, R.drawable.ic_open_lock)
+    }
+
+    private fun Node.assertWholeWords(locale: Locale, widthDp: Int = 360) {
+        val content = requireNotNull(text)
+        val context = "$locale, ${widthDp}dp, '$content', node=$rect, clipped=$clipped"
+        val lines = requireNotNull(layout) { "Missing layout: $context" }
+        val paragraph = lines.multiParagraph
+        val input = lines.layoutInput
+        val metrics = (0 until lines.lineCount).joinToString { i ->
+            "${lines.getLineLeft(i)}..${lines.getLineRight(i)} at ${lines.getLineBottom(i)}, " +
+                "end=${lines.getLineEnd(i, visibleEnd = true)}"
+        }
+        val message = "$context, density=${input.density}, layout=${lines.size}, limits=${input.constraints}, " +
+            "paragraph=${paragraph.width}x${paragraph.height}, overflow=${lines.didOverflowWidth}/" +
+            "${lines.didOverflowHeight}, lines=[$metrics]"
+        // Semantics can rebuild a paragraph at maxWidth. Spare space beyond
+        // a start-aligned line is harmless. Check the actual edges in pixels.
+        assertFalse(message, clipped || lines.didOverflowHeight)
+        assertEquals(message, content, input.text.text)
+        if (content.none { it.isWhitespace() }) assertEquals(message, 1, lines.lineCount)
+        for (i in 0 until lines.lineCount) {
+            assertFalse(message, lines.isLineEllipsized(i))
+            assertTrue(message, lines.getLineLeft(i) >= -1f && lines.getLineRight(i) <= rect.width() + 1f)
+            assertTrue(message, lines.getLineBottom(i) <= rect.height() + 1f)
+            val end = lines.getLineEnd(i, visibleEnd = true)
+            assertTrue(message, end == content.length || content[end].isWhitespace())
+        }
+        assertEquals(message, content.length, lines.getLineEnd(lines.lineCount - 1))
+    }
+
+    @Test
+    fun appBadgesStayBesideTheNameAtNormalSize() = inject {
+        val states = mapOf(
+            StatusBadge.OPEN to LiveBetaStatus.OPEN, StatusBadge.FULL to LiveBetaStatus.FULL,
+            StatusBadge.CLOSED to LiveBetaStatus.CLOSED, StatusBadge.JOINED to LiveBetaStatus.OPEN,
+            StatusBadge.BETA to LiveBetaStatus.UNKNOWN,
+        )
+        for (language in listOf("fi", "de", "es", "en", "fr", "it", "pt-BR")) {
+            val locale = Locale.forLanguageTag(language)
+            for (watched in listOf(false, true)) for (dpWidth in listOf(360, 411)) {
+                val rows = StatusBadge.entries.associateWith { badge ->
+                    val pkg = "org.example.${badge.name.lowercase()}"
+                    val member = if (badge == StatusBadge.JOINED) ObservedMembership.JOINED
+                        else ObservedMembership.NOT_JOINED
+                    AppBetaOverview(
+                        InstalledAppInfo(pkg, longName, null, 1, null, false, true, 1),
+                        BetaProgramInfo(pkg, longName), UserBetaStatusInfo(pkg, watching = watched),
+                        BetaObservation("fixture", pkg, states.getValue(badge), member, 1),
+                    )
+                }
+                val resources = scaledContent(locale, scale = 1f, fitWidth = dpWidth) {
+                    Column(Modifier.width(dpWidth.dp).padding(LIST_PADDING)) {
+                        for ((badge, row) in rows) AppRow(row, {}, Modifier.testTag(badge.name))
+                    }
+                }
+                val tree = nodes(measureText = true)
+                for ((badge, row) in rows) {
+                    val card = tree.single { it.tag == badge.name }
+                    val children = tree.filter { card.rect.contains(it.rect) }
+                    val title = children.single { it.text == longName }.rect
+                    val subtitle = children.single { it.text == resources.getString(row.statusLineRes()) }.rect
+                    val chip = children.single { it.tag == "status_badge" }
+                    val label = children.single {
+                        it.text == resources.getString(badge.labelRes) && chip.rect.contains(it.rect)
+                    }
+                    val star = children.singleOrNull { it.tag == "watch_star" }
+                    val info = "$language ${dpWidth}dp $badge watched=$watched, card=${card.rect}, " +
+                        "name=$title, star=${star?.rect}, subtitle=$subtitle, chip=${chip.rect}"
+                    assertFalse(info, card.clipped || chip.clipped)
+                    assertEquals(info, watched, star != null)
+                    assertTrue(info, title.width() >= chip.rect.width())
+                    assertTrue(info, chip.rect.left > title.right && chip.rect.left > subtitle.right)
+                    if (star != null) assertTrue(info, !star.clipped && star.rect.right < chip.rect.left)
+                    assertTrue(info, chip.rect.centerY() in title.top until subtitle.bottom)
+                    label.assertWholeWords(locale, dpWidth)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun watchlistActionSharesTheRowWithoutBreakingWords() = inject {
+        val row = AppBetaOverview(
+            InstalledAppInfo("org.example", longName, null, 1, null, false, true, 1),
+            userStatus = UserBetaStatusInfo("org.example", watching = true),
+        )
+        for (scale in listOf(1f, 2f)) {
+            val resources = scaledContent(Locale.FRENCH, scale, fitWidth = 360) {
+                Box(Modifier.width(360.dp)) {
+                    WatchlistContent(WatchlistUiState(apps = listOf(row)), {}, {}, {})
+                }
+            }
+            val tree = nodes(measureText = true)
+            val title = tree.single { it.text == longName }.rect
+            val last = tree.single { it.text == resources.getString(R.string.never_checked) }.rect
+            val label = tree.single { it.text == resources.getString(R.string.check_now) }
+            val action = tree.single { it.click != null && it.rect.contains(label.rect) && !it.rect.contains(title) }
+            val info = "Watchlist at $scale, title=$title, last=$last, action=${action.rect}"
+            label.assertWholeWords(Locale.FRENCH)
+            assertFalse(info, action.clipped)
+            if (action.rect.top >= last.bottom) {
+                assertEquals(info, title.left, action.rect.left)
+                assertTrue(info, scale > 1f)
+            } else {
+                assertTrue(info, title.right < action.rect.left && title.width() >= action.rect.width())
+                assertTrue(info, requireNotNull(label.layout).lineCount <= 2)
+            }
+        }
+    }
+
+    @Test
+    fun runningHeightMatchesAnInlineEndedRowAtNormalSize() = inject { run ->
+        publish(run, PageResult.Failed)
+        val live = run.asLive()
+        for (language in listOf("fi", "de", "en", "es", "fr", "it", "pt-BR")) {
+            val widths = if (language == "fi" || language == "de") listOf(360, 412) else listOf(360)
+            for (dpWidth in widths) {
+                val locale = Locale.forLanguageTag(language)
+                val localized = scaledContent(locale, scale = 1f, fitWidth = dpWidth) {
+                    Column(Modifier.width(dpWidth.dp)) {
+                        ScanRow(ScanTarget("baseline", "Baseline"), ScanResult.OPEN, false, true, openDetail = {})
+                        Box(Modifier.height(480.dp)) { ScanScreen(live, false, false, {}, {}, {}) }
+                    }
+                }
+                val tree = nodes(measureText = true)
+                fun row(name: String): Rect {
+                    val text = tree.single { it.text == name }
+                    return tree.single { it.tag == "scan_row" && !it.clipped && it.rect.contains(text.rect) }.rect
+                }
+                val baseline = row("Baseline")
+                val first = row("Sample 0")
+                val label = tree.single { it.text == localized.getString(R.string.scan_check_failed) }
+                val message = "$language at $dpWidth dp"
+                val fraction = tree.single { it.text == localized.getString(R.string.scan_fraction, 2, 80) }.rect
+                val badge = tree.single { it.tag == "status_badge" && baseline.contains(it.rect) }
+                val baselineName = tree.single { it.text == "Baseline" }.rect
+                assertTrue(message, baselineName.right <= badge.rect.left)
+                assertEquals(message, baseline.height(), first.height())
+                assertEquals(message, baseline.height(), row(longName).height())
+                val name = tree.single { it.text == "Sample 0" }.rect
+                val warning = tree.single { it.tag == "failure_warning" && first.contains(it.rect) }.rect
+                assertTrue("$message, name=$name, warning=$warning, label=${label.rect}",
+                    name.width() >= label.rect.right - warning.left)
+                assertTrue(message, first.contains(label.rect) && label.rect.left >= name.right)
+                label.assertWholeWords(locale, dpWidth)
+                val lines = requireNotNull(label.layout)
+                assertTrue(message, lines.lineCount <= 2)
+                with(lines.layoutInput.density) {
+                    fun checkEdges(row: Rect, title: Rect, status: Rect) {
+                        val avatar = tree.single { it.tag == "scan_avatar" && row.contains(it.rect) }.rect
+                        val where = "$message, row=$row, avatar=$avatar, title=$title, status=$status, " +
+                            "fraction=$fraction"
+                        assertEquals(where, fraction.left, avatar.left)
+                        assertEquals(where, 16.dp.roundToPx(), avatar.left - row.left)
+                        assertEquals(where, 10.dp.roundToPx(), title.left - avatar.right)
+                        assertEquals(where, 10.dp.roundToPx(), status.left - title.right)
+                    }
+                    checkEdges(first, name, warning)
+                    checkEdges(baseline, baselineName, badge.rect)
+                    assertEquals(message, 16.dp.roundToPx(), baseline.right - badge.rect.right)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun labelsKeepWholeWordsAndLeaveRoomForNamesAtTheCap() = inject {
+        val name = "Long application name for measuring the space left for text"
+        val installed = AppBetaOverview(
+            InstalledAppInfo("org.example", name, null, 1, null, false, true, 1),
+            observation = BetaObservation("fixture", "org.example", LiveBetaStatus.OPEN, ObservedMembership.JOINED, 1),
+        )
+        val search = SearchRow("org.sample", name, "Developer", StatusBadge.CLOSED)
+        for (locale in listOf(Locale.GERMAN, Locale.forLanguageTag("fi"))) {
+            val current = androidx.compose.runtime.mutableStateOf(ScanResult.OPEN)
+            val resources = scaledContent(locale) {
+                Column(Modifier.width(360.dp)) {
+                    ScanRow(ScanTarget("sample", name), current.value, false, false, openDetail = {})
+                    AppRow(installed, {}, Modifier.testTag("installed"))
+                    SearchContent(SearchState("sample", Matches(catalog = listOf(search)), false), locale, {}, {})
+                }
+            }
+            fun verify(tag: String, id: Int) {
+                val tree = nodes(measureText = true)
+                val row = tree.single { it.tag == tag }.rect
+                val contents = tree.filter { row.contains(it.rect) }
+                val title = contents.single { it.text?.startsWith(name) == true }.rect
+                val label = contents.single { it.text == resources.getString(id) }
+                label.assertWholeWords(locale)
+                val status = contents.firstOrNull { it.tag == "status_badge" }?.rect
+                    ?: contents.single { it.tag == "failure_warning" }.rect
+                if (status.top >= title.bottom) {
+                    assertEquals("Status under the name", title.left.toFloat(), status.left.toFloat(), 1f)
+                } else {
+                    // A warning's icon and text together occupy the status slot.
+                    val statusWidth = maxOf(status.right, label.rect.right) - status.left
+                    assertTrue("Name $title narrower than $statusWidth px", title.width() >= statusWidth)
+                    assertTrue("Overlapping $title and $status", title.right <= status.left)
+                }
+            }
+            verify("installed", R.string.badge_joined)
+            verify("result:org.sample", R.string.badge_closed)
+            for (result in ScanResult.entries) {
+                instrumentation.runOnMainSync { current.value = result }
+                host.awaitDraw("row for $result")
+                val id = when (result) {
+                    ScanResult.JOINED -> R.string.badge_joined
+                    ScanResult.OPEN -> R.string.badge_open
+                    ScanResult.CLOSED -> R.string.badge_closed
+                    ScanResult.FULL -> R.string.badge_full
+                    ScanResult.BETA -> R.string.badge_beta
+                    ScanResult.NONE -> R.string.tab_no_beta
+                    ScanResult.FAILED -> R.string.scan_check_failed
+                }
+                verify("scan_row", id)
+            }
+        }
     }
 
     private fun atBottom(index: Int): Rect = awaitValue("Row $index not whole at the bottom") {
@@ -520,14 +779,19 @@ class ScanNavigationTest {
     }
 
     private fun checkMotion(run: ScanAttempt, start: Int) {
-        val stride = atBottom(start).height()
+        val first = atBottom(start)
+        val stride = first.height()
         val anchor = sampleName(start)
-        val top = waitForNode { it.text == anchor }.rect.top
+        val top = first.top
         val offsets = mutableListOf<Int?>()
         // Track the previous current row on every drawn frame. It should
         // travel exactly one slot up and remain visible throughout.
         val listener = android.view.ViewTreeObserver.OnPreDrawListener {
-            offsets.add(nodes().firstOrNull { it.text == anchor }?.let { top - it.rect.top })
+            // The name can move inside its slot when a failure wraps below it.
+            val tree = nodes()
+            val name = tree.firstOrNull { it.text == anchor }
+            val row = tree.firstOrNull { it.tag == "scan_row" && name != null && it.rect.contains(name.rect) }
+            offsets.add(row?.let { top - it.rect.top })
             true
         }
         instrumentation.runOnMainSync { host.window.decorView.viewTreeObserver.addOnPreDrawListener(listener) }
@@ -598,7 +862,7 @@ class ScanNavigationTest {
     @Test
     fun measurementSampleHasNoRowActionOrLabel() = inject {
         scaledContent {
-            ScanRow(ScanTarget("sample", "Measure only"), ScanResult.OPEN, false, false, 128.dp,
+            ScanRow(ScanTarget("sample", "Measure only"), ScanResult.OPEN, false, false,
                 openDetail = null)
         }
         assertFalse(nodes().any { it.tag == "scan_row" || it.click != null })
@@ -626,7 +890,11 @@ class ScanNavigationTest {
         enterScan(checking(0))
         locate(context.getString(R.string.scan_title))
         waitForNode { it.text == context.getString(R.string.scan_fraction, 1, 80) }
-        val firstTop = waitForNode { it.text == "Sample 0" }.rect.top
+        fun firstRowTop(): Int {
+            val label = waitForNode { it.text == "Sample 0" }
+            return waitForNode { it.tag == "scan_row" && it.rect.contains(label.rect) }.rect.top
+        }
+        val firstTop = firstRowTop()
         advance(run, 1)
         val full = PageResult.Stored(LiveBetaStatus.FULL, ObservedMembership.NOT_JOINED)
         app.scanRuns.publish(run, ScanEvent.Page("app1", full), SystemClock.elapsedRealtime())
@@ -643,7 +911,7 @@ class ScanNavigationTest {
             name.right < result.left && result.centerY() in name.top..name.bottom,
         )
 
-        assertEquals(firstTop, waitForNode { it.text == "Sample 0" }.rect.top)
+        assertEquals(firstTop, firstRowTop())
         for (next in listOf(14, 30, 55, 79)) {
             advance(run, next)
             atBottom(next)

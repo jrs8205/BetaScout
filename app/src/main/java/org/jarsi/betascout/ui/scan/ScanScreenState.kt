@@ -3,7 +3,6 @@ package org.jarsi.betascout.ui.scan
 import android.content.Context
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import org.jarsi.betascout.ui.components.BadgeStyle
 import org.jarsi.betascout.ui.components.style
 import org.jarsi.betascout.ui.applist.StatusBadge
@@ -70,7 +69,6 @@ internal sealed interface ScanPresentation {
         val label: Int,
         val color: Color,
         val warning: Boolean = false,
-        val weight: FontWeight = FontWeight.Medium,
     ) : ScanPresentation
     data object Checking : ScanPresentation
     data object Waiting : ScanPresentation
@@ -84,7 +82,9 @@ internal fun ScanResult?.presentation(active: Boolean, ended: Boolean, colors: C
         ScanResult.FULL -> StatusBadge.FULL
         ScanResult.CLOSED -> StatusBadge.CLOSED
         ScanResult.BETA -> StatusBadge.BETA
-        ScanResult.NONE -> return ScanPresentation.Plain(R.string.tab_no_beta, colors.onSurfaceVariant, weight = FontWeight.Normal)
+        ScanResult.NONE -> return ScanPresentation.Chip(
+            BadgeStyle(R.string.tab_no_beta, colors.surfaceContainerHighest, colors.onSurfaceVariant, R.drawable.ic_no_beta),
+        )
         ScanResult.FAILED -> return ScanPresentation.Plain(R.string.scan_check_failed, colors.error, warning = true)
         null -> return if (ended) ScanPresentation.Plain(R.string.scan_untouched, colors.onSurfaceVariant)
             else ScanPresentation.Waiting

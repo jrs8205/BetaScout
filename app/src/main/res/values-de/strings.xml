@@ -16,7 +16,7 @@
     <string name="badge_open">Offen</string>
     <string name="badge_full">Voll</string>
     <string name="badge_closed">Geschlossen</string>
-    <string name="badge_joined">Beigetreten ✓</string>
+    <string name="badge_joined">Beigetreten</string>
     <string name="open_betas_title">Offene Betas</string>
     <string name="scan_card_title_scanned">Gescannt: %1$s</string>
     <string name="scan_card_subtitle">In %1$d Betas · automatischer Scan alle 6 Std.</string>
