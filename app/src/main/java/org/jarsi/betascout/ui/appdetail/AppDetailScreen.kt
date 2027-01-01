@@ -1,5 +1,6 @@
 package org.jarsi.betascout.ui.appdetail
 
+import org.jarsi.betascout.ui.applist.message
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +61,7 @@ import org.jarsi.betascout.domain.ObservedMembership
 import org.jarsi.betascout.domain.UserBetaState
 import org.jarsi.betascout.domain.CatalogNotesKind
 import org.jarsi.betascout.domain.catalogNotesKind
+import org.jarsi.betascout.ui.applist.unchecked
 import org.jarsi.betascout.ui.applist.BetaMembership
 import org.jarsi.betascout.ui.applist.betaMembership
 import org.jarsi.betascout.ui.applist.labelRes
@@ -80,6 +82,8 @@ fun AppDetailScreen(
         viewModel.onResumed()
         onPauseOrDispose { }
     }
+    val stopped by viewModel.stopped.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(stopped) { if (stopped) onBack() }
     AppDetailContent(
         uiState = uiState,
         packageName = viewModel.packageName,
@@ -143,7 +147,12 @@ internal fun AppDetailContent(
             ) {
                 Header(overview)
                 HeroCard(overview, uiState.checkingStatus, onSetWatching, onBetaPageOpened)
-                WatchCard(overview, onSetWatching)
+                if (overview.installation != null) WatchCard(overview, onSetWatching)
+                else TextButton(onClick = { onSetWatching(false, null) }) {
+                    Text(stringResource(R.string.stop_tracking))
+                }
+                uiState.extraFeedback?.let { Text(stringResource(it.message)) }
+                if (uiState.watchFailed) Text(stringResource(R.string.tracking_failed))
                 InfoCard(
                     overview = overview,
                     signedIn = uiState.signedIn,
@@ -164,7 +173,7 @@ private fun Header(overview: AppBetaOverview) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        AppIcon(packageName = overview.app.packageName, contentDescription = null, size = 56.dp)
+        AppIcon(label = overview.app.label, installed = overview.installation != null, packageName = overview.app.packageName, contentDescription = null, size = 56.dp)
         Text(
             overview.app.label,
             style = MaterialTheme.typography.headlineSmall,
@@ -173,6 +182,7 @@ private fun Header(overview: AppBetaOverview) {
         Text(
             text = buildString {
                 append(overview.app.packageName)
+                if (overview.installation == null) append(" · " + stringResource(R.string.search_absent))
                 overview.installation?.let { installed ->
                     append(" · ")
                     append(installed.versionName ?: "?")
@@ -258,6 +268,13 @@ private fun HeroCard(
             R.string.status_line_has_beta, R.string.hero_unknown_sub,
             MaterialTheme.colorScheme.surfaceContainerHigh,
             MaterialTheme.colorScheme.onSurface,
+            R.string.open_beta_page, openPage, filledButton = false,
+        )
+
+        overview.unchecked -> Hero(
+            R.string.not_checked, R.string.hero_unknown_sub,
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.onSurfaceVariant,
             R.string.open_beta_page, openPage, filledButton = false,
         )
 
@@ -587,13 +604,13 @@ private fun KnownBetaStatus.labelRes(): Int = when (this) {
     KnownBetaStatus.NO_PROGRAM -> R.string.known_no_program
 }
 
-private fun ObservedMembership.labelRes(): Int = when (this) {
+internal fun ObservedMembership.labelRes(): Int = when (this) {
     ObservedMembership.UNKNOWN -> R.string.observed_membership_unknown
     ObservedMembership.JOINED -> R.string.observed_membership_joined
     ObservedMembership.NOT_JOINED -> R.string.observed_membership_not_joined
 }
 
-private fun LiveBetaStatus.labelRes(): Int = when (this) {
+internal fun LiveBetaStatus.labelRes(): Int = when (this) {
     LiveBetaStatus.UNKNOWN -> R.string.live_unknown
     LiveBetaStatus.OPEN -> R.string.live_open
     LiveBetaStatus.FULL -> R.string.live_full

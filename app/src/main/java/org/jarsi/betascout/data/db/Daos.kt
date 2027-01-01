@@ -16,6 +16,10 @@ internal const val SQL_VARIABLE_CHUNK = 500
 
 private const val INSTALLED_IN_ORDER = "SELECT * FROM installed_apps ORDER BY label COLLATE NOCASE, packageName"
 
+private fun track(pkg: String, hint: String?) = TrackedAppEntity(
+    pkg, hint?.trim()?.takeIf { it.isNotBlank() && it != pkg }?.take(160), java.util.UUID.randomUUID().toString(),
+)
+
 data class AppRow(
     val pkg: String,
     val displayName: String,
@@ -42,6 +46,78 @@ private const val APP_ROWS = """
 
 @Dao
 interface InstalledAppDao {
+    @Query("SELECT * FROM user_beta_status WHERE packageName = :pkg")
+    suspend fun user(pkg: String): UserBetaStatusEntity?
+
+    @Upsert
+    suspend fun saveUser(status: UserBetaStatusEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveTrack(row: TrackedAppEntity)
+
+    @Query("DELETE FROM tracked_apps WHERE packageName = :pkg")
+    suspend fun forget(pkg: String)
+
+    @Query("""SELECT COUNT(*) FROM tracked_apps t WHERE NOT EXISTS
+        (SELECT 1 FROM installed_apps i WHERE i.packageName = t.packageName)""")
+    suspend fun absentCount(): Int
+
+    @Query("""SELECT i.* FROM installed_apps i JOIN user_beta_status u ON u.packageName=i.packageName
+        WHERE u.watching=1 AND NOT EXISTS (SELECT 1 FROM tracked_apps t WHERE t.packageName=i.packageName)""")
+    suspend fun newlyConfirmed(): List<InstalledAppEntity>
+
+    // Called only with a successful fresh package snapshot. Never infer v6 tracking from v5 alone.
+    @Transaction
+    suspend fun reconcile(snapshot: List<InstalledAppEntity>) {
+        replaceAll(snapshot)
+        newlyConfirmed().forEach { saveTrack(track(it.packageName, it.label)) }
+    }
+
+    @Transaction
+    suspend fun syncPackage(pkg: String, current: InstalledAppEntity?) {
+        if (current == null) deleteIn(listOf(pkg))
+        else {
+            upsertAll(listOf(current))
+            if (user(pkg)?.watching == true) saveTrack(track(pkg, current.label))
+        }
+    }
+
+    @Query("SELECT * FROM beta_programs WHERE packageName = :pkg")
+    suspend fun storedProgram(pkg: String): BetaProgramEntity?
+
+    @Transaction
+    suspend fun addChecked(pkg: String, hint: String?, now: Long, current: InstalledAppEntity?):
+        org.jarsi.betascout.domain.AddResult {
+        syncPackage(pkg, current)
+        return add(pkg, hint, now)
+    }
+
+    @Transaction
+    suspend fun add(pkg: String, hint: String?, now: Long): org.jarsi.betascout.domain.AddResult {
+        if (installation(pkg) != null) return org.jarsi.betascout.domain.AddResult.INSTALLED
+        if (trackId(pkg) != null) return org.jarsi.betascout.domain.AddResult.EXISTS
+        if (absentCount() >= 50) return org.jarsi.betascout.domain.AddResult.LIMIT
+        saveTrack(track(pkg, hint))
+        watch(pkg, true, null, now)
+        return org.jarsi.betascout.domain.AddResult.ADDED
+    }
+
+    @Transaction
+    suspend fun watch(pkg: String, enabled: Boolean, days: Int?, now: Long, confirmed: InstalledAppEntity? = null) {
+        val old = user(pkg)?.toDomain() ?: UserBetaStatusInfo(pkg)
+        val start = enabled && !old.watching
+        if (!enabled) forget(pkg)
+        else if (confirmed != null) {
+            upsertAll(listOf(confirmed))
+            saveTrack(track(pkg, confirmed.label))
+        } else check(trackId(pkg) != null) { "Installation no longer present" }
+        saveUser(old.copy(
+            watching = enabled,
+            reminderIntervalDays = days ?: old.reminderIntervalDays,
+            lastRemindedAt = if (start) now else old.lastRemindedAt,
+        ).toEntity())
+    }
+
     @Query(APP_ROWS)
     fun observeRows(): Flow<List<AppRow>>
 

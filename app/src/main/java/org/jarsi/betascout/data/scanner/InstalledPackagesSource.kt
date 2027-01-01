@@ -18,5 +18,6 @@ data class RawInstalledPackage(
 )
 
 interface InstalledPackagesSource {
+    fun installedPackage(pkg: String): RawInstalledPackage?
     fun installedPackages(): List<RawInstalledPackage>
 }

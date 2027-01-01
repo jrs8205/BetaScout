@@ -91,7 +91,7 @@ internal fun SearchContent(
         }
         if (state.query.isNotBlank() && (!state.loading || matches != Matches() || state.play.enabled != null)) {
             LazyColumn(Modifier.fillMaxWidth().testTag("results"), state = list) {
-                fun section(title: Int, rows: List<SearchRow>, installed: Boolean = false) {
+                fun section(title: Int, rows: List<SearchRow>, detail: Boolean = false) {
                     if (rows.isEmpty()) return
                     item("section$title") {
                         org.jarsi.betascout.ui.scan.SectionTitle(
@@ -100,13 +100,14 @@ internal fun SearchContent(
                         )
                     }
                     items(rows, key = { it.pkg }) { row ->
-                        SearchItem(row) {
+                        SearchItem(row, title != R.string.search_phone) {
                             keyboard?.hide()
-                            if (installed) open(row.pkg) else selected = row.pkg
+                            if (detail) open(row.pkg) else selected = row.pkg
                         }
                     }
                 }
-                section(R.string.search_phone, matches.phone, installed = true)
+                section(R.string.search_phone, matches.phone, detail = true)
+                section(R.string.search_tracked, matches.tracked, detail = true)
                 section(R.string.search_catalog, matches.catalog)
                 if (matches.more) item { Text(stringResource(R.string.search_more)) }
                 section(R.string.search_play, matches.play)
@@ -129,7 +130,7 @@ internal fun SearchContent(
 }
 
 @Composable
-private fun SearchItem(row: SearchRow, click: () -> Unit) {
+private fun SearchItem(row: SearchRow, absent: Boolean, click: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("result:" + row.pkg).clickable(onClick = click),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val secondary = row.developer ?: row.pkg
@@ -146,15 +147,19 @@ private fun SearchItem(row: SearchRow, click: () -> Unit) {
             gap = 6.dp,
             modifier = Modifier.weight(1f),
             name = {
-                if (large) {
+                Column {
+                    if (absent) Text(stringResource(R.string.search_absent), style = MaterialTheme.typography.labelSmall)
+                    if (large) {
                     Text(row.name + " · " + secondary, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                        overflow = TextOverflow.Ellipsis, style = if (absent) MaterialTheme.typography.bodySmall
+                            else MaterialTheme.typography.bodyMedium)
                 } else {
                     Column {
                         Text(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodySmall)
                     }
+                }
                 }
             },
         ) {

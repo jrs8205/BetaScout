@@ -1,6 +1,10 @@
 package org.jarsi.betascout.work
 
 import org.jarsi.betascout.finishFixture
+import org.jarsi.betascout.awaitValue
+import org.jarsi.betascout.domain.LiveBetaStatus
+import org.jarsi.betascout.domain.ObservedMembership
+import org.jarsi.betascout.data.db.BetaObservationEntity
 import org.jarsi.betascout.withFixture
 import android.Manifest
 import android.app.ActivityOptions
@@ -93,6 +97,98 @@ class BetaSlotNotifierTest {
         if (!prepared) return
         notifier.cancelReloginNeeded()
         SignInRequests.consume()
+    }
+
+    @Test fun trackedSlotNoticeOpensThePrivateEntry() {
+        val pkg = "org.fixture.missing"
+        try {
+            notifier.showSlotOpen(pkg, "Fixture", "https://play.google.com/apps/testing/$pkg", "current", 5)
+            val notice = posted("beta_slot") { it.id == pkg.hashCode() }.notification
+            assertEquals(context.getString(org.jarsi.betascout.R.string.slot_detail),
+                notice.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString())
+            assertEquals(NotificationGate(context).openDetail(pkg, "current", 5), notice.contentIntent)
+        } finally {
+            manager.cancel("beta_slot", pkg.hashCode())
+        }
+    }
+
+    @Test fun privateTapRecreatesAfterJoiningAndRejectsRetiredIdentities() {
+        val settings = SettingsRepository(context, SessionCookieCipher())
+        assumeTrue(runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT)
+        val pkg = "org.fixture.a" + UUID.randomUUID().toString().replace("-", "")
+        val db = org.jarsi.betascout.di.AppModule.provideDatabase(context)
+        val dao = db.installedAppDao()
+        val options = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(
+                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle()
+        } else null
+        val fixtures = mutableListOf<SlotDetailActivity>()
+        val pending = mutableListOf<android.app.PendingIntent>()
+        fun created(start: () -> Unit): SlotDetailActivity {
+            val monitor = instrumentation.addMonitor(SlotDetailActivity::class.java.name, null, false)
+            return try {
+                start()
+                (requireNotNull(monitor.waitForActivityWithTimeout(15000)) as SlotDetailActivity)
+                    .also { fixtures += it }
+            } finally {
+                instrumentation.removeMonitor(monitor)
+            }
+        }
+        fun tap(session: org.jarsi.betascout.domain.PlaySession): android.app.PendingIntent {
+            val id = runBlocking {
+                dao.add(pkg, "Fixture", 1)
+                requireNotNull(dao.trackId(pkg))
+            }
+            return NotificationGate(context).openDetail(pkg, id, session.generation).also { pending += it }
+        }
+        fun open(tap: android.app.PendingIntent) = created { tap.send(context, 0, null, null, null, null, options) }
+        fun rejected(tap: android.app.PendingIntent) {
+            val activity = open(tap)
+            awaitValue("Retired slot tap opened details") { Unit.takeIf { activity.isDestroyed } }
+        }
+        fun detail() {
+            awaitValue("Missing detail destination") {
+                instrumentation.windowNodes(context.packageName).find { it.label.startsWith("$pkg · ") }
+            }
+        }
+        settings.withFrozenScans {
+            try {
+                val session = runBlocking {
+                    settings.saveFixture("SID=fixture")
+                    requireNotNull(settings.playSession.first())
+                }
+                fun observe(membership: ObservedMembership) = runBlocking {
+                    db.betaObservationDao().upsert(BetaObservationEntity(
+                        session.accountKey, pkg, LiveBetaStatus.OPEN, membership, 1, null))
+                }
+                val first = tap(session)
+                observe(ObservedMembership.NOT_JOINED)
+                val entry = open(first)
+                detail()
+                observe(ObservedMembership.JOINED)
+                val rotated = created { instrumentation.runOnMainSync { entry.recreate() } }
+                awaitValue("Original activity did not close") { Unit.takeIf { entry.isDestroyed } }
+                detail()
+                assertFalse(rotated.isFinishing)
+                instrumentation.finishFixture(rotated)
+                runBlocking { dao.watch(pkg, false, null, 2) }
+                rejected(first)
+                val second = tap(session)
+                rejected(first)
+                runBlocking { settings.savePlaySession("other@example.com", "SID=second") }
+                rejected(second)
+            } finally {
+                instrumentation.runOnMainSync { fixtures.forEach { if (!it.isDestroyed) it.finish() } }
+                pending.forEach { it.cancel() }
+                try {
+                    for (table in listOf("tracked_apps", "user_beta_status", "beta_observations")) {
+                        db.openHelper.writableDatabase.execSQL("DELETE FROM $table WHERE packageName = ?", arrayOf(pkg))
+                    }
+                } finally {
+                    db.close()
+                }
+            }
+        }
     }
 
     @Test fun privateSlotTapsAreDistinct() {

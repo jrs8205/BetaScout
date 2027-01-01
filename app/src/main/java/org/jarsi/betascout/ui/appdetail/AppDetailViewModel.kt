@@ -9,9 +9,19 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
+import org.jarsi.betascout.domain.BetaEvent
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.map
+import org.jarsi.betascout.domain.UserBetaStatusInfo
 import org.jarsi.betascout.data.settings.SessionRead
 import org.jarsi.betascout.data.settings.SettingsRepository
 import org.jarsi.betascout.domain.AppBetaOverview
@@ -38,12 +48,17 @@ data class AppDetailUiState(
     val isLoading: Boolean = false,
     val overview: AppBetaOverview? = null,
     val signedIn: Boolean = false,
+    val history: List<BetaEvent> = emptyList(),
+    val ownerGeneration: Long? = null,
+    val watchFailed: Boolean = false,
     /** A single-app status re-check is in flight (automatic or user-started). */
     val checkingStatus: Boolean = false,
     /** Set when the last re-check could not refresh the status; the screen must
      *  say so instead of silently keeping the stale membership on display. */
     val checkError: CheckStatusError? = null,
-)
+) {
+    val extraFeedback get() = overview?.checkFeedback?.takeIf { !checkingStatus && checkError == null }
+}
 
 @HiltViewModel
 class AppDetailViewModel @Inject constructor(
@@ -54,6 +69,12 @@ class AppDetailViewModel @Inject constructor(
 
     val packageName: String = checkNotNull(savedStateHandle["packageName"])
 
+    private data class WatchEdit(
+        val enabled: Boolean, val days: Int?, val leaving: AppBetaOverview?, val committed: Boolean = false,
+    )
+    private val editing = MutableStateFlow<WatchEdit?>(null)
+    private val watchError = MutableStateFlow(false)
+    val stopped = MutableStateFlow(false)
     private val checking = MutableStateFlow(false)
     private val checkError = MutableStateFlow<CheckStatusError?>(null)
 
@@ -61,29 +82,42 @@ class AppDetailViewModel @Inject constructor(
      *  status is re-checked once the screen resumes. */
     private var recheckOnResume = false
 
+    private data class AccountFacts(val key: String?, val generation: Long?, val events: List<BetaEvent>)
+    private val account = settings.playSession.map { AccountFacts(it?.accountKey, it?.generation, emptyList()) }
+
+    // Keep the content mounted across lifecycle stops. Only account facts switch with a sign-in.
     val uiState: StateFlow<AppDetailUiState> = combine(
-        repository.observeApps(),
-        settings.playSession,
-        checking,
-        checkError,
-    ) { rows, session, checkingNow, error ->
+        repository.observeApps(), account, checking, checkError, combine(watchError, editing, ::Pair),
+    ) { rows, facts, checkingNow, error, (watchFailed, edit) ->
+        val row = rows.find { it.app.packageName == packageName } ?: edit?.leaving
+        val stored = row?.userStatus
+        // Room can invalidate before or after the write returns. Only release the
+        // optimistic value once both the commit and the matching row are visible.
+        if (edit != null && edit.committed && edit.leaving == null &&
+            stored?.watching == edit.enabled && (edit.days == null || stored.reminderIntervalDays == edit.days)) {
+            editing.compareAndSet(edit, null)
+        }
+        val user = if (edit == null) stored else (stored ?: UserBetaStatusInfo(packageName)).copy(
+            watching = edit.enabled,
+            reminderIntervalDays = edit.days ?: stored?.reminderIntervalDays ?: 7,
+        )
         AppDetailUiState(
-            overview = rows.find { it.app.packageName == packageName },
-            signedIn = session != null,
+            overview = row?.copy(userStatus = user, observation = row.observation?.takeIf { it.accountKey == facts.key }),
+            signedIn = facts.key != null,
+            history = facts.events,
+            ownerGeneration = facts.generation,
             checkingStatus = checkingNow,
             checkError = error,
+            watchFailed = watchFailed,
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = AppDetailUiState(isLoading = true),
-    )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, AppDetailUiState(isLoading = true))
 
     fun onBetaPageOpened() {
         recheckOnResume = true
     }
 
     fun onResumed() {
+        viewModelScope.launch { repository.refreshApps() }
         if (!recheckOnResume) return
         recheckOnResume = false
         checkStatusNow()
@@ -123,7 +157,22 @@ class AppDetailViewModel @Inject constructor(
     }
 
     fun setWatching(watching: Boolean, reminderIntervalDays: Int? = null) {
-        viewModelScope.launch { repository.setWatching(packageName, watching, reminderIntervalDays) }
+        val leaving = uiState.value.overview?.takeIf { !watching && it.installation == null }
+        val edit = WatchEdit(watching, reminderIntervalDays, leaving)
+        if (!editing.compareAndSet(null, edit)) return
+        watchError.value = false
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            // Admission happens synchronously. Finish this one local action even on immediate Back.
+            withContext(NonCancellable) {
+                val result = repository.setWatching(packageName, watching, reminderIntervalDays)
+                watchError.value = result.isFailure
+                when {
+                    result.isFailure -> editing.value = null
+                    leaving != null -> stopped.value = true
+                    else -> editing.value = edit.copy(committed = true)
+                }
+            }
+        }
     }
 
     fun saveNote(note: String) {

@@ -164,6 +164,8 @@ const val PLAY_STORE_PACKAGE = "com.android.vending"
 val AppIdentity.isRelevantApp: Boolean
     get() = this !is InstalledAppInfo || !isSystem || hasLauncher || installerPackage == PLAY_STORE_PACKAGE
 
+enum class CheckFeedback { CHECKING, BUSY, BLOCKED, FAILED }
+
 /** Combined row for the UI: package + optional beta info + user marking + scrape. */
 data class AppBetaOverview(
     val app: AppIdentity,
@@ -171,6 +173,7 @@ data class AppBetaOverview(
     val userStatus: UserBetaStatusInfo? = null,
     val observation: BetaObservation? = null,
     val trackId: String? = null,
+    val checkFeedback: CheckFeedback? = null,
 ) {
     val installation get() = app as? InstalledAppInfo
     val eligible get() = app.isRelevantApp

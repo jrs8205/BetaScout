@@ -1,5 +1,6 @@
 package org.jarsi.betascout.data.db
 
+import kotlinx.coroutines.async
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -23,6 +24,29 @@ class MigrationTest {
         InstrumentationRegistry.getInstrumentation(),
         AppDatabase::class.java,
     )
+
+    @Test fun concurrentAdmissionsShareOneRemainingSlot() = kotlinx.coroutines.runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        try {
+            val dao = db.installedAppDao()
+            repeat(49) { assertEquals("ADDED", dao.add("org.a$it", null, 2).name) }
+            val adds = listOf("x.first", "x.second").map { pkg ->
+                async(kotlinx.coroutines.Dispatchers.IO) { dao.add(pkg, null, 3).name }
+            }
+            assertEquals(setOf("LIMIT", "ADDED"), adds.map { it.await() }.toSet())
+            assertEquals(50, dao.rows().count { it.user?.watching == true && it.installation == null })
+            val row = InstalledAppEntity("org.a1", "App", null, 1, null, false, true, 8)
+            dao.reconcile(listOf(row))
+            assertEquals(49, dao.absentCount())
+            assertEquals(row, dao.rows().single { it.pkg == row.packageName }.installation)
+            dao.watch(row.packageName, false, null, 10)
+            dao.reconcile(emptyList())
+            assertEquals(49, dao.rows().size)
+        } finally {
+            db.close()
+        }
+    }
 
     @Test fun failedEventRollsBackObservationAndPruningIsScoped() = kotlinx.coroutines.runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

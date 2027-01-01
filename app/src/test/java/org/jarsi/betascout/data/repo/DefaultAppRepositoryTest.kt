@@ -12,6 +12,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.setMain
 import org.jarsi.betascout.data.settings.FlakyStore
@@ -43,12 +44,12 @@ import org.jarsi.betascout.data.db.InstalledAppEntity
 import org.jarsi.betascout.data.db.UserBetaStatusDao
 import org.jarsi.betascout.data.db.UserBetaStatusEntity
 import org.jarsi.betascout.data.scanner.PackageScanner
-import org.jarsi.betascout.data.scrape.TestingPageParser
-import org.jarsi.betascout.data.scrape.TestingPageResult
 import org.jarsi.betascout.data.scrape.BetaStatusScraper
 import org.jarsi.betascout.data.scrape.FetchedPage
 import org.jarsi.betascout.data.scrape.HttpStatusException
 import org.jarsi.betascout.data.scrape.TestingPageSource
+import org.jarsi.betascout.data.scrape.TestingPageParser
+import org.jarsi.betascout.data.scrape.TestingPageResult
 import org.jarsi.betascout.domain.BetaSource
 import org.jarsi.betascout.domain.PlaySession
 import org.jarsi.betascout.domain.DataError
@@ -71,6 +72,16 @@ private const val ACCOUNT = "user@example.com"
 private const val OTHER_ACCOUNT = "other@example.com"
 
 internal class FakeInstalledAppDao(val users: FakeUserBetaStatusDao = FakeUserBetaStatusDao()) : InstalledAppDao {
+    override suspend fun user(pkg: String) = users.get(pkg)
+    override suspend fun saveUser(status: UserBetaStatusEntity) = users.upsert(status)
+    override suspend fun saveTrack(row: TrackedAppEntity) {
+        if (row.packageName !in tracks.value) tracks.value += row.packageName to row
+    }
+    override suspend fun forget(pkg: String) { tracks.value -= pkg }
+    override suspend fun absentCount() = tracks.value.keys.count { it !in state.value }
+    override suspend fun newlyConfirmed() = state.value.values.filter {
+        it.packageName !in tracks.value && users.state.value[it.packageName]?.watching == true
+    }
     val tracks = MutableStateFlow<Map<String, TrackedAppEntity>>(emptyMap())
     override suspend fun trackId(pkg: String) = tracks.value[pkg]?.trackId
     override suspend fun installation(pkg: String) = state.value[pkg]
@@ -78,6 +89,7 @@ internal class FakeInstalledAppDao(val users: FakeUserBetaStatusDao = FakeUserBe
         AppRow(pkg, state.value[pkg]?.label ?: tracks.value[pkg]?.labelHint ?: pkg, state.value[pkg],
             users.state.value[pkg], tracks.value[pkg]?.trackId)
     }.sortedWith(compareBy({ it.displayName.lowercase() }, { it.pkg }))
+    override suspend fun storedProgram(pkg: String): BetaProgramEntity? = null
     override fun observeRows() = kotlinx.coroutines.flow.combine(state, users.state, tracks) { _, _, _ -> rows() }
 
     val state = MutableStateFlow<Map<String, InstalledAppEntity>>(emptyMap())
@@ -202,8 +214,12 @@ internal class FakeUserBetaStatusDao : UserBetaStatusDao {
 }
 
 internal class FakeScanner(
-    var result: () -> List<InstalledAppInfo>,
+    var result: suspend () -> List<InstalledAppInfo>,
 ) : PackageScanner {
+    var single: suspend (String) -> InstalledAppInfo? = { pkg ->
+        result().firstOrNull { it.packageName == pkg }
+    }
+    override suspend fun lookup(pkg: String) = single(pkg)
     override suspend fun scan(): List<InstalledAppInfo> = result()
 }
 
@@ -226,6 +242,313 @@ private fun app(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultAppRepositoryTest {
+
+    @Test fun hiddenInstalledWatchStaysOutOfPlanAndTotals() = runTest {
+        val repo = repository()
+        val pkg = "org.hidden"
+        userDao.edit(pkg) { it.copy(watching = true) }
+        scanner.result = { listOf(app(pkg, isSystem = true, hasLauncher = false, installerPackage = null)) }
+        repo.refreshApps().getOrThrow()
+        observationDao.upsert(BetaObservationEntity(ACCOUNT, pkg, LiveBetaStatus.OPEN,
+            ObservedMembership.JOINED, 1, null))
+        assertTrue(installedDao.trackId(pkg) != null)
+        val filtered = org.jarsi.betascout.ui.applist.filterApps(repo.getApps(),
+            org.jarsi.betascout.ui.applist.AppFilters())
+        assertTrue(filtered.isEmpty())
+        assertTrue(repo.getApps().none { it.eligible })
+        val fetched = mutableListOf<String>()
+        onFetch = { fetched += it }
+        assertEquals(0, repo.refreshBetaStatus(session, force = true).getOrThrow().joined)
+        assertTrue(fetched.isEmpty())
+    }
+
+    @Test fun installedHiddenBeforeItsTurnCannotUseEarlierTrack() = runTest {
+        val repo = repository()
+        val pkg = "org.hidden"
+        repo.track(pkg, null)
+        scanner.result = { listOf(app("a.a")) }
+        repo.refreshApps().getOrThrow()
+        val fetched = mutableListOf<String>()
+        onFetch = {
+            fetched += it
+            scanner.result = { listOf(app("a.a"), app(pkg, isSystem = true, installerPackage = null)) }
+            repo.refreshApps().getOrThrow()
+        }
+        pageHtml = { "program is full" }
+        repo.refreshBetaStatus(session, force = true).getOrThrow()
+        assertEquals(listOf("a.a"), fetched)
+    }
+
+    @Test fun failedPackageRefreshCannotAdoptStaleWatchOrReportHint() = runTest {
+        val repo = repository()
+        val pkg = "org.old"
+        scanner.result = { listOf(app(pkg)) }
+        repo.refreshApps().getOrThrow()
+        userDao.edit(pkg) { it.copy(watching = true) }
+        scanner.result = { error("package read") }
+        var failed = false
+        var sent = 0
+        org.jarsi.betascout.work.scanMirror(repo, 0, 100000) { failed = true }.report { sent++ }
+        assertTrue(failed)
+        assertNull(installedDao.trackId(pkg))
+        assertEquals(0, sent)
+        scanner.result = { listOf(app(pkg)) }
+        org.jarsi.betascout.work.scanMirror(repo, 0, 100000) { throw it }.report { sent++ }
+        assertTrue(installedDao.trackId(pkg) != null)
+        assertEquals(1, sent)
+    }
+
+    @Test fun periodicCapIncludesAbsentTrackAndCountsFreshOutsideRun() = runTest {
+        val repo = repository()
+        repo.track("a.track", null)
+        scanner.result = { (0..35).map { app("org.demo$it") } }
+        repo.refreshApps().getOrThrow()
+        observationDao.upsert(BetaObservationEntity(ACCOUNT, "org.demo1", LiveBetaStatus.OPEN,
+            ObservedMembership.JOINED, 41, null))
+        val fetched = mutableListOf<String>()
+        onFetch = { fetched += it }
+        pageHtml = { "program is full" }
+        val summary = repo.refreshBetaStatus(session, cap = org.jarsi.betascout.work.BetaScanWorker.SCAN_CAP).getOrThrow()
+        assertEquals(30, fetched.size)
+        assertTrue("a.track" in fetched)
+        assertFalse("org.demo1" in fetched)
+        assertEquals(1, summary.joined)
+        assertEquals(30, summary.notJoined)
+    }
+
+    @Test fun staleInstalledStarFailsWithoutCreatingDormantWatch() = runTest {
+        val repo = repository()
+        scanner.result = { listOf(app("org.gone")) }
+        repo.refreshApps()
+        scanner.result = { emptyList() }
+        assertTrue(repo.setWatching("org.gone", true).isFailure)
+        assertNull(userDao.get("org.gone"))
+        assertNull(installedDao.trackId("org.gone"))
+    }
+
+    @Test fun switchChangesOnceAcrossLateInvalidation() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val pkg = "org.demo"
+        try {
+            for (installed in listOf(true, false)) for (enable in listOf(true, false)) {
+                val store = org.jarsi.betascout.ui.applist.FakeAppRepository()
+                fun row(watching: Boolean) = org.jarsi.betascout.domain.AppBetaOverview(
+                    app = if (installed) app(pkg) else org.jarsi.betascout.domain.UninstalledApp(pkg, "Demo"),
+                    userStatus = org.jarsi.betascout.domain.UserBetaStatusInfo(pkg, watching = watching),
+                )
+                store.rows = listOf(row(!enable))
+                val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+                val repo = object : org.jarsi.betascout.domain.AppRepository by store {
+                    override suspend fun setWatching(packageName: String, watching: Boolean,
+                        reminderIntervalDays: Int?): Result<Unit> {
+                        gate.await()
+                        return Result.success(Unit)
+                    }
+                }
+                val vm = AppDetailViewModel(SavedStateHandle(mapOf("packageName" to pkg)), repo,
+                    SettingsRepository(FlakyStore(), SessionCookieCipher(), dispatcher))
+                try {
+                    val seen = mutableListOf<Boolean>()
+                    val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                        vm.uiState.collect { state ->
+                            state.overview?.userStatus?.watching?.let { if (seen.lastOrNull() != it) seen += it }
+                        }
+                    }
+                    runCurrent()
+                    vm.setWatching(enable)
+                    runCurrent()
+                    val expected = listOf(!enable, enable)
+                    assertEquals("immediate, installed=$installed", expected, seen)
+                    gate.complete(Unit)
+                    runCurrent()
+                    assertEquals("commit before emission, installed=$installed", expected, seen)
+                    val leaving = !enable && !installed
+                    store.rows = if (leaving) emptyList() else listOf(row(enable))
+                    runCurrent()
+                    assertEquals(expected, seen)
+                    assertEquals(leaving, vm.stopped.value)
+                    if (!leaving) {
+                        store.rows = listOf(row(!enable))
+                        runCurrent()
+                        assertEquals(expected + !enable, seen)
+                    }
+                    job.cancel()
+                } finally {
+                    gate.complete(Unit)
+                    vm.viewModelScope.cancel()
+                    runCurrent()
+                }
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun starOutlivesDetailAndNeverWaitsForFullScan() = runTest {
+        val main = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(main)
+        val repo = repository()
+        val pkg = "org.demo"
+        val vm = AppDetailViewModel(SavedStateHandle(mapOf("packageName" to pkg)), repo,
+            SettingsRepository(FlakyStore(), SessionCookieCipher(), main))
+        val full = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val one = kotlinx.coroutines.CompletableDeferred<Unit>()
+        try {
+            scanner.result = { listOf(app(pkg)) }
+            repo.refreshApps()
+            val ui = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+            scanner.result = { full.await(); error("broken package read") }
+            scanner.single = { one.await(); app(it) }
+            val refresh = async { repo.refreshApps() }
+            runCurrent()
+            vm.setWatching(true)
+            runCurrent()
+            assertTrue(vm.uiState.value.overview?.userStatus?.watching == true)
+            ui.cancel()
+            vm.viewModelScope.cancel()
+            one.complete(Unit)
+            runCurrent()
+            assertTrue(userDao.get(pkg)?.watching == true)
+            assertTrue(installedDao.trackId(pkg) != null)
+            full.complete(Unit)
+            assertTrue(refresh.await().isFailure)
+        } finally {
+            full.complete(Unit)
+            one.complete(Unit)
+            vm.viewModelScope.cancel()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun stopKeepsDetailUntilBackAndSingleCheckHasOneMessage() = runTest {
+        val main = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(main)
+        val repo = repository()
+        val pkg = "org.demo"
+        val vm = AppDetailViewModel(SavedStateHandle(mapOf("packageName" to pkg)), repo,
+            SettingsRepository(FlakyStore(), SessionCookieCipher(), main))
+        try {
+            repo.track(pkg, null)
+            runCurrent()
+            val checking = vm.uiState.value.copy(checkingStatus = true,
+                overview = vm.uiState.value.overview!!.copy(checkFeedback = org.jarsi.betascout.domain.CheckFeedback.CHECKING))
+            assertNull(checking.extraFeedback)
+            assertEquals("CHECKING", checking.copy(checkingStatus = false).extraFeedback?.name)
+            vm.setWatching(false)
+            runCurrent()
+            assertTrue(vm.stopped.value)
+            assertTrue(repo.getApps().isEmpty())
+            assertEquals(pkg, vm.uiState.value.overview?.app?.packageName)
+        } finally {
+            vm.viewModelScope.cancel()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun newerStarSurvivesOlderEmptyPackageSnapshot() = runTest {
+        val repo = repository()
+        val pkg = "org.new"
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        scanner.result = { gate.await(); emptyList() }
+        val refresh = async { repo.refreshApps().getOrThrow() }
+        runCurrent()
+        scanner.single = { app(pkg) }
+        val tap = async { repo.setWatching(pkg, true).getOrThrow() }
+        runCurrent()
+        val immediate = tap.isCompleted
+        gate.complete(Unit)
+        tap.await()
+        refresh.await()
+        assertTrue(immediate)
+        assertEquals(pkg, repo.getApps().single().installation?.packageName)
+    }
+
+    @Test fun newerAbsenceSurvivesOlderInstalledSnapshot() = runTest {
+        val repo = repository()
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        scanner.result = { gate.await(); listOf(app("org.inspect"), app("org.track"), app("org.keep")) }
+        val refresh = async { repo.refreshApps().getOrThrow() }
+        runCurrent()
+        scanner.single = { null }
+        val actions = async {
+            repo.inspect("org.inspect")
+            assertEquals("ADDED", repo.track("org.track", null).name)
+        }
+        runCurrent()
+        val immediate = actions.isCompleted
+        gate.complete(Unit)
+        actions.await()
+        refresh.await()
+        assertTrue(immediate)
+        assertEquals(listOf("org.keep"), repo.getApps().mapNotNull { it.installation?.packageName })
+        assertTrue(repo.getApps().any { it.app.packageName == "org.track" && it.trackId != null })
+    }
+
+    @Test fun packageReadsCannotOvertakeOneAnother() = runTest {
+        val repo = repository()
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var calls = 0
+        scanner.result = {
+            if (++calls == 1) {
+                gate.await()
+                listOf(app("old.app"))
+            } else listOf(app("new.app"))
+        }
+        val slow = async { repo.refreshApps().getOrThrow() }
+        val recent = async { repo.refreshApps().getOrThrow() }
+        runCurrent()
+        assertEquals(1, calls)
+        gate.complete(Unit)
+        slow.await()
+        recent.await()
+        assertEquals("new.app", repo.getApps().single().app.packageName)
+    }
+
+    @Test fun freshInstallationIsRequiredAndStopSurvivesReinstall() = runTest {
+        val repo = repository()
+        val pkg = "old.app"
+        userDao.upsert(UserBetaStatusEntity(pkg, UserBetaState.UNKNOWN, true, 7, null, null, 2))
+        repo.setUserNote(pkg, "memo")
+        installedDao.upsertAll(listOf(org.jarsi.betascout.data.db.InstalledAppEntity(
+            pkg, "old", null, 1, null, false, true, 0)))
+        repo.refreshApps().getOrThrow()
+        assertTrue(repo.getApps().isEmpty())
+        scanner.result = { listOf(app(pkg, "Name")) }
+        repo.refreshApps().getOrThrow()
+        val id = requireNotNull(repo.getApps().single().trackId)
+        scanner.result = { emptyList() }
+        repo.refreshApps().getOrThrow()
+        assertEquals(id, repo.getApps().single().trackId)
+        assertEquals("Name", repo.observeApps().first().single().app.label)
+        assertEquals("EXISTS", repo.track(pkg, null).name)
+        scanner.result = { listOf(app(pkg)) }
+        repo.refreshApps().getOrThrow()
+        repo.setWatching(pkg, false).getOrThrow()
+        scanner.result = { emptyList() }
+        repo.refreshApps().getOrThrow()
+        assertTrue(repo.getApps().isEmpty())
+        assertEquals("ADDED", repo.track(pkg, "New name").name)
+        assertTrue(repo.getApps().single().trackId != id)
+        assertEquals("memo", repo.getApps().single().userStatus?.userNote)
+    }
+
+    @Test fun limitIsAtomicAndNeverEvicts() = runTest {
+        val repo = repository()
+        repeat(49) { assertEquals("ADDED", repo.track("org.app$it", null).name) }
+        val adds = listOf("a.a", "b.b").map { pkg -> async { repo.track(pkg, null).name } }
+        assertEquals(setOf("LIMIT", "ADDED"), adds.map { it.await() }.toSet())
+        assertEquals("EXISTS", repo.track("org.app0", null).name)
+        scanner.result = { listOf(app("org.app0")) }
+        assertEquals("INSTALLED", repo.track("org.app0", null).name)
+        assertEquals("ADDED", repo.track("another.app", null).name)
+        scanner.result = { emptyList() }
+        repo.refreshApps().getOrThrow()
+        assertEquals(51, repo.getApps().size)
+        assertEquals("LIMIT", repo.track("extra.app", null).name)
+    }
 
     @Test fun stoppedMiddleTargetDoesNotShiftTheLastPage() = runTest {
         val repo = repository()
@@ -261,6 +584,73 @@ class DefaultAppRepositoryTest {
         }
         assertTrue(interrupted.exceptionOrNull() is kotlinx.coroutines.CancellationException)
         assertTrue(observationDao.get(ACCOUNT, "a.b")?.lastError != null)
+    }
+
+    @Test fun releasingOneOwnerCannotClearTheNextOwnersRefusal() = runTest {
+        val pkg = "org.demo"
+        val dispatcher = UnconfinedTestDispatcher(testScheduler)
+        val repo = repository(dispatcher = dispatcher)
+        repo.track(pkg, null)
+        val hold = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val refused = kotlinx.coroutines.CompletableDeferred<Unit>()
+        try {
+            repo.withScanLock {
+                // A suspended waiter can resume inline during unlock.
+                launch(dispatcher) {
+                    repo.withScanLock {
+                        repo.refreshSingleBetaStatus(session, pkg)
+                        refused.complete(Unit)
+                        hold.await()
+                    }
+                }
+            }
+            refused.await()
+            assertEquals("BUSY", repo.getApps().single().checkFeedback?.name)
+        } finally {
+            hold.complete(Unit)
+        }
+        runCurrent()
+        assertNull(repo.getApps().single().checkFeedback)
+    }
+
+    @Test fun refusalEndsWithLockOrDeadline() = runTest {
+        val pkg = "org.demo"
+        val repo = repository()
+        repo.track(pkg, null)
+        repo.withScanLock {
+            repo.refreshSingleBetaStatus(session, pkg)
+            assertEquals("BUSY", repo.getApps().single().checkFeedback?.name)
+        }
+        assertNull(repo.getApps().single().checkFeedback)
+    }
+
+    @Test fun blockedRowUpdatesWithoutAnotherWrite() = runTest {
+        val repo = repository(blockedUntil = { 142 })
+        val pkg = "org.demo"
+        repo.track(pkg, null)
+        repo.refreshSingleBetaStatus(session, pkg)
+        val seen = mutableListOf<String?>()
+        backgroundScope.launch { repo.observeApps().collect { seen += it.single().checkFeedback?.name } }
+        runCurrent()
+        assertEquals("BLOCKED", seen.last())
+        advanceTimeBy(101)
+        runCurrent()
+        assertNull(seen.last())
+    }
+
+    @Test fun blockedAddFeedbackNeedsNoObservationAndStaysWithTheWatch() = runTest {
+        val repo = repository(blockedUntil = { Long.MAX_VALUE })
+        val pkg = "org.example"
+        repo.track(pkg, null)
+        assertTrue(repo.refreshSingleBetaStatus(session, pkg).isFailure)
+        assertEquals("BLOCKED", repo.observeApps().first().single().checkFeedback?.name)
+        assertNull(repo.getApps().single().observation)
+        currentAccountKey.value = "other"
+        assertNull(repo.getApps().single().checkFeedback)
+        currentAccountKey.value = ACCOUNT
+        repo.setWatching(pkg, false)
+        repo.track(pkg, null)
+        assertNull(repo.getApps().single().checkFeedback)
     }
 
     @Test fun everyStatusAndMembershipPairOnBothPaths() = runTest {
@@ -381,6 +771,7 @@ class DefaultAppRepositoryTest {
 
     private fun kotlinx.coroutines.test.TestScope.repository(
         seedJson: () -> String = { """{"programs":[]}""" },
+        dispatcher: kotlinx.coroutines.CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler),
         now: Long = 42L,
         blockedUntil: suspend () -> Long? = { null },
         ownsSession: suspend (PlaySession) -> Boolean = {
@@ -418,8 +809,8 @@ class DefaultAppRepositoryTest {
         ),
         currentAccountKey = currentAccountKey,
         sessionIsCurrent = ownsSession,
-        io = UnconfinedTestDispatcher(testScheduler),
-        clock = { now },
+        io = dispatcher,
+        clock = { now + testScheduler.currentTime },
         scanBlockedUntil = blockedUntil,
         setScanBlockedUntil = { savedBlockedUntil = it },
         scanTicket = { ++ticketsIssued },
@@ -1341,6 +1732,7 @@ class DefaultAppRepositoryTest {
 
     @Test
     fun `setWatching updates interval but preserves other fields`() = runTest {
+        scanner.result = { listOf(app("com.whatsapp")) }
         val repo = repository()
         repo.setUserState("com.whatsapp", UserBetaState.JOINED)
         repo.setUserNote("com.whatsapp", "my note")
@@ -1356,6 +1748,7 @@ class DefaultAppRepositoryTest {
 
     @Test
     fun `setWatching keeps previous interval when none given`() = runTest {
+        scanner.result = { listOf(app("com.whatsapp")) }
         val repo = repository()
         repo.setWatching("com.whatsapp", watching = true, reminderIntervalDays = 14)
 
@@ -1580,6 +1973,7 @@ class DefaultAppRepositoryTest {
 
     @Test
     fun `enabling watch stamps lastRemindedAt so the first reminder waits a full interval`() = runTest {
+        scanner.result = { listOf(app("com.whatsapp")) }
         val repo = repository(now = 500L)
 
         repo.setWatching("com.whatsapp", watching = true)
@@ -1589,6 +1983,7 @@ class DefaultAppRepositoryTest {
 
     @Test
     fun `re-enabling a watch restarts the reminder interval`() = runTest {
+        scanner.result = { listOf(app("com.whatsapp")) }
         repository(now = 500L).setWatching("com.whatsapp", watching = true)
         repository(now = 600L).setWatching("com.whatsapp", watching = false)
 
@@ -1601,6 +1996,7 @@ class DefaultAppRepositoryTest {
 
     @Test
     fun `changing the interval while watching does not restart the reminder clock`() = runTest {
+        scanner.result = { listOf(app("com.whatsapp")) }
         repository(now = 500L).setWatching("com.whatsapp", watching = true)
 
         repository(now = 900L).setWatching("com.whatsapp", watching = true, reminderIntervalDays = 14)

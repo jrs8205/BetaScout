@@ -283,4 +283,8 @@
     <string name="search_setting_error">Impossibile leggere o salvare la preferenza di ricerca.</string>
     <string name="history_signout">Uscendo elimini i risultati e la cronologia delle beta di tutti gli account.</string>
     <string name="slot_detail">Tocca per vedere l’app seguita in BetaScout.</string>
+    <string name="not_checked">Non verificata</string>
+    <string name="stop_tracking">Smetti di seguire</string>
+    <string name="search_tracked">Seguite</string>
+    <string name="tracking_failed">Impossibile aggiornare le app seguite. Riprova.</string>
 </resources>

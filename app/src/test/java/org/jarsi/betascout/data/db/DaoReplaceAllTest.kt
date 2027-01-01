@@ -41,6 +41,13 @@ private class FakeBetaProgramDao : BetaProgramDao {
 }
 
 private class FakeInstalledAppDao : InstalledAppDao {
+    override suspend fun user(pkg: String): UserBetaStatusEntity? = error("unused")
+    override suspend fun saveUser(status: UserBetaStatusEntity): Unit = error("unused")
+    override suspend fun saveTrack(row: TrackedAppEntity): Unit = error("unused")
+    override suspend fun forget(pkg: String): Unit = error("unused")
+    override suspend fun absentCount(): Int = error("unused")
+    override suspend fun newlyConfirmed(): List<InstalledAppEntity> = error("unused")
+    override suspend fun storedProgram(pkg: String): BetaProgramEntity? = null
     override fun observeRows(): Flow<List<AppRow>> = error("unused")
     override suspend fun rows(): List<AppRow> = error("unused")
     override suspend fun trackId(pkg: String): String? = null

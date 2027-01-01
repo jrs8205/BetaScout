@@ -32,6 +32,10 @@ class WatchlistViewModel @Inject constructor(
             initialValue = WatchlistUiState(isLoading = true),
         )
 
+    fun refresh() {
+        viewModelScope.launch { repository.refreshApps() }
+    }
+
     fun markChecked(packageName: String) {
         viewModelScope.launch { repository.markCheckedNow(packageName) }
     }

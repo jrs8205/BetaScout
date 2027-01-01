@@ -281,4 +281,8 @@
     <string name="search_setting_error">Play-haun asetusta ei voitu lukea tai tallentaa.</string>
     <string name="history_signout">Uloskirjautuminen poistaa kaikkien tilien tallennetut tulokset ja betahistorian.</string>
     <string name="slot_detail">Näytä seurattu sovellus BetaScoutissa napauttamalla.</string>
+    <string name="not_checked">Ei tarkistettu</string>
+    <string name="stop_tracking">Lopeta seuranta</string>
+    <string name="search_tracked">Seurannassa</string>
+    <string name="tracking_failed">Seurannan päivitys epäonnistui. Yritä uudelleen.</string>
 </resources>

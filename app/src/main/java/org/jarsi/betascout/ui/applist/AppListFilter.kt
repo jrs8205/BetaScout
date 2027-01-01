@@ -1,6 +1,7 @@
 package org.jarsi.betascout.ui.applist
 
 import org.jarsi.betascout.R
+import org.jarsi.betascout.domain.CheckFeedback
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.domain.BetaResult
 import org.jarsi.betascout.domain.classifyBeta
@@ -8,7 +9,6 @@ import org.jarsi.betascout.domain.knownProgram
 import org.jarsi.betascout.domain.LiveBetaStatus
 import org.jarsi.betascout.domain.ObservedMembership
 import org.jarsi.betascout.domain.UserBetaState
-import org.jarsi.betascout.domain.isRelevantApp
 
 data class AppFilters(
     val onlyBeta: Boolean = false,
@@ -74,15 +74,20 @@ enum class StatusBadge(val labelRes: Int) {
     CLOSED(R.string.badge_closed),
     JOINED(R.string.badge_joined),
     BETA(R.string.badge_beta),
+    UNCHECKED(R.string.not_checked),
 }
 
 private fun AppBetaOverview.result() = classifyBeta(
     observation?.liveStatus, observation?.observedMembership, userStatus?.state, betaProgram?.knownStatus,
 )
 
+internal val AppBetaOverview.unchecked: Boolean
+    get() = installation == null && betaProgram == null && result() == BetaResult.NONE &&
+        (observation == null || observation.liveStatus == LiveBetaStatus.UNKNOWN)
+
 fun AppBetaOverview.statusLineRes(): Int = when (result()) {
     BetaResult.JOINED -> R.string.status_line_joined
-    BetaResult.NONE -> R.string.status_line_no_beta
+    BetaResult.NONE -> if (unchecked) R.string.not_checked else R.string.status_line_no_beta
     BetaResult.OPEN -> R.string.status_line_open
     BetaResult.FULL -> R.string.status_line_full
     BetaResult.CLOSED -> R.string.status_line_closed
@@ -91,7 +96,7 @@ fun AppBetaOverview.statusLineRes(): Int = when (result()) {
 
 fun AppBetaOverview.statusBadge(): StatusBadge? = when (result()) {
     BetaResult.JOINED -> StatusBadge.JOINED
-    BetaResult.NONE -> null
+    BetaResult.NONE -> if (unchecked) StatusBadge.UNCHECKED else null
     BetaResult.OPEN -> StatusBadge.OPEN
     BetaResult.FULL -> StatusBadge.FULL
     BetaResult.CLOSED -> StatusBadge.CLOSED
@@ -145,3 +150,11 @@ fun AppBetaOverview.betaMembership(): BetaMembership = when (result()) {
     BetaResult.NONE -> BetaMembership.NONE
     else -> BetaMembership.AVAILABLE
 }
+
+internal val CheckFeedback.message: Int
+    get() = when (this) {
+        CheckFeedback.CHECKING -> R.string.detail_checking_status
+        CheckFeedback.BUSY -> R.string.account_scan_in_progress
+        CheckFeedback.BLOCKED -> R.string.account_scan_blocked
+        CheckFeedback.FAILED -> R.string.detail_check_failed
+    }

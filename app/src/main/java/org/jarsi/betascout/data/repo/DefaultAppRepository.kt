@@ -1,6 +1,9 @@
 package org.jarsi.betascout.data.repo
 
 import java.io.IOException
+import org.jarsi.betascout.domain.AddResult
+import org.jarsi.betascout.domain.isPackageName
+import org.jarsi.betascout.domain.isRelevantApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -13,6 +16,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.delay
+import org.jarsi.betascout.domain.CheckFeedback
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -24,7 +32,6 @@ import org.jarsi.betascout.data.db.BetaProgramEntity
 import org.jarsi.betascout.data.db.InstalledAppDao
 import org.jarsi.betascout.data.db.InstalledAppEntity
 import org.jarsi.betascout.data.db.UserBetaStatusDao
-import org.jarsi.betascout.data.db.UserBetaStatusEntity
 import org.jarsi.betascout.data.db.toDomain
 import org.jarsi.betascout.data.db.toEntity
 import org.jarsi.betascout.data.scanner.PackageScanner
@@ -34,7 +41,6 @@ import org.jarsi.betascout.localFailureText
 import org.jarsi.betascout.domain.AppRepository
 import org.jarsi.betascout.domain.DataError
 import org.jarsi.betascout.domain.LiveBetaStatus
-import org.jarsi.betascout.domain.isRelevantApp
 import org.jarsi.betascout.domain.ObservedMembership
 import org.jarsi.betascout.domain.PlaySession
 import org.jarsi.betascout.domain.ScanCandidate
@@ -73,6 +79,11 @@ class DefaultAppRepository(
      *  prevents interleaved Google requests (doubled rate-limit exposure) and two
      *  runs racing over the same observations and last-scan summary. */
     private val scanMutex = Mutex()
+    private val packages = Mutex()
+    // Single-package reads never queue behind enumeration. Serialize only the
+    // writes and overlay any newer facts on the in-flight full snapshot.
+    private val mirrorWrites = Mutex()
+    private var duringRead: MutableMap<String, InstalledAppEntity?>? = null
 
     private val _scanRunning = MutableStateFlow(false)
     override val scanRunning: StateFlow<Boolean> = _scanRunning.asStateFlow()
@@ -92,12 +103,22 @@ class DefaultAppRepository(
 
     /** Lets go of the scan lock and returns the ticket of that moment. */
     private fun releaseScanLock(): Long = synchronized(lockOrder) {
-        scanMutex.unlock()
+        unlock()
         scanTicket()
     }
 
     override suspend fun withScanLock(block: suspend () -> Unit) {
-        scanMutex.withLock { block() }
+        scanMutex.lock()
+        try {
+            block()
+        } finally {
+            unlock()
+        }
+    }
+
+    private fun unlock() = synchronized(lockOrder) {
+        feedback.update { entries -> entries.filterValues { it.value != CheckFeedback.BUSY } }
+        scanMutex.unlock()
     }
 
     private suspend fun sessionError(session: PlaySession): DataError? = try {
@@ -106,13 +127,27 @@ class DefaultAppRepository(
         DataError.UnreadableSession(e)
     }
 
+    // A refused first check has no observation on which to display a failure.
+    // Keep only transient UI feedback. A new watch never inherits it.
+    private data class Feedback(val owner: String, val track: String, val value: CheckFeedback, val until: Long?)
+    private val feedback = MutableStateFlow<Map<String, Feedback>>(emptyMap())
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val liveFeedback = feedback.transformLatest { messages ->
+        emit(messages)
+        for (until in messages.values.mapNotNull { it.until }.distinct().sorted()) {
+            delay(until - clock())
+            emit(messages.filterValues { it.until == null || it.until > until })
+        }
+    }
+
     override fun observeApps(): Flow<List<AppBetaOverview>> = combine(
         installedAppDao.observeRows(),
         betaProgramDao.observeAll(),
         betaObservationDao.observeAll(),
-        currentAccountKey,
-    ) { apps, programs, observations, accountKey ->
-        buildOverviews(apps, programs, observations, accountKey)
+        currentAccountKey, liveFeedback,
+    ) { apps, programs, observations, accountKey, feedback ->
+        buildOverviews(apps, programs, observations, accountKey, feedback)
     }
 
     override suspend fun getApps(): List<AppBetaOverview> = withContext(io) {
@@ -129,6 +164,7 @@ class DefaultAppRepository(
         programs: List<BetaProgramEntity>,
         observations: List<BetaObservationEntity>,
         accountKey: String?,
+        messages: Map<String, Feedback> = feedback.value,
     ): List<AppBetaOverview> {
         val programsByPkg = programs.associateBy { it.packageName }
         // Only the signed-in account's observations are surfaced; when signed out
@@ -145,12 +181,14 @@ class DefaultAppRepository(
                 userStatus = row.user?.toDomain(),
                 observation = observationsByPkg[row.pkg]?.toDomain(),
                 trackId = row.trackId,
+                checkFeedback = messages[row.pkg]?.takeIf {
+                    it.owner == accountKey && it.track == row.trackId && row.installation == null &&
+                        (it.until == null || it.until > clock())
+                }?.value,
             )
         }
     }
 
-    // Admit the request before the observing screen can disappear. The
-    // process owns the dispatcher and all I/O, including the confirmation.
     override suspend fun ensureSeeded(): Result<Unit> = try {
         seeder()
         Result.success(Unit)
@@ -160,9 +198,45 @@ class DefaultAppRepository(
         Result.failure(wrapLocal(e))
     }
 
+    private suspend fun readPackages() {
+        val changes = mutableMapOf<String, InstalledAppEntity?>()
+        mirrorWrites.withLock { duringRead = changes }
+        try {
+            val snapshot = scanner.scan().associateTo(linkedMapOf()) { it.packageName to it.toEntity() }
+            mirrorWrites.withLock {
+                for ((pkg, row) in changes) {
+                    if (row == null) snapshot.remove(pkg) else snapshot[pkg] = row
+                }
+                installedAppDao.reconcile(snapshot.values.toList())
+            }
+        } finally {
+            withContext(NonCancellable) { mirrorWrites.withLock { duringRead = null } }
+        }
+    }
+
+    private suspend fun <T> confirmPackage(pkg: String, write: suspend (InstalledAppEntity?) -> T): T {
+        val current = scanner.lookup(pkg)?.toEntity()
+        return mirrorWrites.withLock {
+            write(current).also { duringRead?.put(pkg, current) }
+        }
+    }
+
     override suspend fun refreshApps(): Result<Unit> = runCatchingData(DataError::Scan) {
-        val scanned = scanner.scan()
-        installedAppDao.replaceAll(scanned.map { it.toEntity() })
+        packages.withLock { readPackages() }
+    }
+
+    override suspend fun inspect(pkg: String) = withContext(io) {
+        confirmPackage(pkg) { installedAppDao.syncPackage(pkg, it) }
+        installedAppDao.storedProgram(pkg)?.toDomain()
+    }
+
+    override suspend fun track(pkg: String, hint: String?): AddResult {
+        if (!isPackageName(pkg) || pkg == org.jarsi.betascout.BuildConfig.APPLICATION_ID) return AddResult.FAILED
+        var result = AddResult.FAILED
+        runCatchingData(::wrapLocal) {
+            result = confirmPackage(pkg) { installedAppDao.addChecked(pkg, hint, clock(), it) }
+        }
+        return result
     }
 
     override suspend fun setUserState(packageName: String, state: UserBetaState): Result<Unit> =
@@ -171,6 +245,7 @@ class DefaultAppRepository(
     override suspend fun clearAllObservations(): Result<Unit> =
         runCatchingData(::wrapLocal) {
             betaObservationDao.clearAccountData()
+            feedback.value = emptyMap()
         }
 
     private suspend fun failure(session: PlaySession, pkg: String, stop: org.jarsi.betascout.domain.ScanEnd?,
@@ -221,12 +296,12 @@ class DefaultAppRepository(
                 // emission can be lost to an invalidation-tracker race, after which
                 // first() suspends forever because nothing rewrites these tables.
                 val plan = installedAppDao.rows().filter { it.eligible }
-                val installed = plan.map { it.identity() }
+                val targets = plan.map { it.identity() }
                 val tracks = plan.associate { it.pkg to it.trackId }
                 val observed = betaObservationDao.getAllForAccount(session.accountKey)
                     .associateBy { it.packageName }
                 android.util.Log.d(TAG, "refreshBetaStatus: observed=${observed.size}")
-                val candidates = installed.map { app ->
+                val candidates = targets.map { app ->
                     val previous = observed[app.packageName]
                     ScanCandidate(
                         packageName = app.packageName,
@@ -238,7 +313,7 @@ class DefaultAppRepository(
                     .selectDue(candidates, clock(), cap = cap ?: candidates.size, ignoreTtl = force)
                     .map { it.packageName }
                 android.util.Log.d(TAG, "refreshBetaStatus: due=${due.size} $due")
-                val labels = installed.associate { it.packageName to it.label.ifBlank { it.packageName } }
+                val labels = targets.associate { it.packageName to it.label.ifBlank { it.packageName } }
                 onEvent(ScanEvent.Plan(due.map { ScanTarget(it, labels.getValue(it)) }))
                 // Persisted per page, not per run: a cancelled or dying run keeps
                 // everything checked so far, and the next incremental scan continues
@@ -263,6 +338,7 @@ class DefaultAppRepository(
                     currentCoroutineContext().ensureActive()
                     withContext(NonCancellable) {
                         val committed = betaObservationDao.record(observation.toEntity())
+                        feedback.update { it - pkg }
                         val transition = committed.previous?.takeIf { it != observation.liveStatus }
                             ?.let { StatusTransition(pkg, it, observation.liveStatus, tracks[pkg]) }
                         if (transition != null) transitions += transition
@@ -321,38 +397,74 @@ class DefaultAppRepository(
         session: PlaySession,
         packageName: String,
     ): Result<Unit> = withContext(io) {
-        if (!scanMutex.tryLock()) return@withContext Result.failure(DataError.ScanInProgress())
-        try {
-            try {
-                checkNotBlocked()?.let { return@withContext Result.failure(it) }
-                // The caller read its session before reaching the lock, and sign-out
-                // (which cancels only the WorkManager scans) may have wiped or
-                // replaced the account inside the lock meanwhile. Re-checked here so
-                // a superseded session never fetches Google or writes a membership
-                // row back for an account that is no longer signed in. By sign-in,
-                // as in the full scan above.
-                sessionError(session)?.let { return@withContext Result.failure(it) }
-                val outcome = scraper.scrape(listOf(packageName), session,
-                    onFailure = { pkg, stop, reason -> failure(session, pkg, stop, reason) },
-                ) { observation ->
-                    currentCoroutineContext().ensureActive()
-                    withContext(NonCancellable) { betaObservationDao.record(observation.toEntity()) }
-                }
-                if (outcome.needsLogin) {
-                    return@withContext Result.failure(DataError.NeedsLogin())
-                }
-                val failure = outcome.failures[packageName]
-                if (failure != null) {
-                    return@withContext Result.failure(DataError.Local(Exception(failure)))
-                }
-                Result.success(Unit)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Result.failure(DataError.Local(e))
+        val track = try {
+            installedAppDao.trackId(packageName)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return@withContext Result.failure(DataError.Local(e))
+        }
+        fun report(value: CheckFeedback?, until: Long? = null) {
+            if (track == null) return
+            feedback.update { old ->
+                if (value == null) old - packageName
+                else old + (packageName to Feedback(session.accountKey, track, value, until))
             }
-        } finally {
-            scanMutex.unlock()
+        }
+        report(CheckFeedback.CHECKING)
+        try {
+            // Publish a refusal while the holder is still responsible for clearing it.
+            synchronized(lockOrder) {
+                if (!scanMutex.tryLock()) {
+                    report(CheckFeedback.BUSY)
+                    return@withContext Result.failure(DataError.ScanInProgress())
+                }
+            }
+            val result = try {
+                checkPage(session, packageName)
+            } finally {
+                unlock()
+            }
+            report(when (result.exceptionOrNull()) {
+                null, is DataError.StaleSession, is DataError.NeedsLogin -> null
+                is DataError.ScanBlocked -> CheckFeedback.BLOCKED
+                else -> CheckFeedback.FAILED
+            }, (result.exceptionOrNull() as? DataError.ScanBlocked)?.until)
+            result
+        } catch (e: CancellationException) {
+            report(null)
+            throw e
+        }
+    }
+
+    private suspend fun checkPage(session: PlaySession, packageName: String): Result<Unit> {
+        return try {
+            checkNotBlocked()?.let { return Result.failure(it) }
+            // The caller read its session before reaching the lock, and sign-out
+            // (which cancels only the WorkManager scans) may have wiped or
+            // replaced the account inside the lock meanwhile. Re-checked here so
+            // a superseded session never fetches Google or writes a membership
+            // row back for an account that is no longer signed in. By sign-in,
+            // as in the full scan above.
+            sessionError(session)?.let { return Result.failure(it) }
+            val outcome = scraper.scrape(listOf(packageName), session,
+                onFailure = { pkg, stop, reason -> failure(session, pkg, stop, reason) },
+            ) { observation ->
+                currentCoroutineContext().ensureActive()
+                withContext(NonCancellable) { betaObservationDao.record(observation.toEntity()) }
+            }
+            if (outcome.needsLogin) {
+                return Result.failure(DataError.NeedsLogin())
+            }
+            val failure = outcome.failures[packageName]
+            if (failure != null) {
+                return Result.failure(DataError.Local(Exception(failure)))
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(DataError.Local(e))
         }
     }
 
@@ -360,15 +472,13 @@ class DefaultAppRepository(
         packageName: String,
         watching: Boolean,
         reminderIntervalDays: Int?,
-    ): Result<Unit> = updateStatus(packageName) {
-        it.copy(
-            watching = watching,
-            reminderIntervalDays = reminderIntervalDays ?: it.reminderIntervalDays,
-            // Turning the watch on (also back on after a pause) restarts the reminder
-            // clock so the first reminder arrives a full interval later, not
-            // immediately. Interval changes while watching keep the running clock.
-            lastRemindedAt = if (watching && !it.watching) clock() else it.lastRemindedAt,
-        )
+    ): Result<Unit> = runCatchingData(::wrapLocal) {
+        if (watching) confirmPackage(packageName) {
+            installedAppDao.watch(packageName, true, reminderIntervalDays, clock(), it)
+        } else {
+            installedAppDao.watch(packageName, false, reminderIntervalDays, clock())
+            feedback.update { it - packageName }
+        }
     }
 
     override suspend fun setUserNote(packageName: String, note: String?): Result<Unit> =

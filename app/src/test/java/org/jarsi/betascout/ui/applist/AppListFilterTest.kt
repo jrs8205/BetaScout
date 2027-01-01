@@ -59,6 +59,31 @@ private fun row(
 )
 
 class AppListFilterTest {
+    @Test fun trackedSearchIsDisjoint() = kotlinx.coroutines.test.runTest {
+        val tracked = row("org.demo", watching = true).copy(
+            app = org.jarsi.betascout.domain.UninstalledApp("org.demo", "Demo"), trackId = "watch")
+        val index = org.jarsi.betascout.ui.search.SearchIndex(listOf(tracked, row("org.phone")), null, "self")
+        val matches = index.search("org", java.util.Locale.US, listOf(
+            org.jarsi.betascout.ui.search.SearchRow("org.demo", "Remote")))
+        assertEquals(listOf("org.demo"), matches.tracked.map { it.pkg })
+        assertEquals(listOf("org.phone"), matches.phone.map { it.pkg })
+        assertTrue(matches.play.isEmpty())
+    }
+
+    @Test fun uncheckedHasItsOwnEvidenceAndNoInstallation() {
+        val app = row("org.demo", watching = true).copy(
+            app = org.jarsi.betascout.domain.UninstalledApp("org.demo", "Demo"), trackId = "watch")
+        val rows = listOf(app)
+        assertEquals(StatusBadge.UNCHECKED, app.statusBadge())
+        assertEquals(R.string.not_checked, app.statusLineRes())
+        assertEquals(rows, appsForTab(rows, AppListTab.NONE))
+        assertEquals(rows, filterApps(rows, AppFilters(onlyWatched = true)))
+        assertTrue(filterApps(rows, AppFilters(onlyBeta = true)).isEmpty())
+        assertTrue(filterApps(rows, AppFilters(onlySystem = true)).isEmpty())
+        assertEquals(null, app.copy(observation = BetaObservation("a", "org.demo",
+            LiveBetaStatus.NO_PROGRAM, checkedAt = 1)).statusBadge())
+    }
+
 
     @Test
     fun `page projection agrees with both badge and status line across conflicting evidence`() {

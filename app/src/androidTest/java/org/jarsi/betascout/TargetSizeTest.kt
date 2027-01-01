@@ -178,9 +178,16 @@ class TargetSizeTest {
     private fun screen(name: String, scale: Float = 1f, body: @Composable () -> Unit) {
         CatalogSurface().show({
             CompositionLocalProvider(LocalDensity provides Density(density, scale)) {
-                BetaScoutTheme { Box(Modifier.fillMaxSize().safeDrawingPadding()) { body() } }
+                BetaScoutTheme { Box(Modifier.safeDrawingPadding().width(360.dp).fillMaxHeight()) { body() } }
             }
-        }) { walk(name) }
+        }) {
+            if (name in setOf("tracked app", "tracked watch", "tracked detail")) {
+                awaitValue("Missing initial in $name") {
+                    onUi(name) { nodes().find { it.config.getOrNull(SemanticsProperties.TestTag) == "initial:T" } }
+                }
+            }
+            walk(name)
+        }
     }
 
     @Test fun themeAndTabLabelsMeasureAtTheirOwnCaps() {
@@ -394,6 +401,26 @@ class TargetSizeTest {
         screen("expired scan") { ScanScreen(null, true, false, {}, {}, {}) }
     }
 
+    @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+    @Test fun trackedSurfaces() {
+        val absent = apps.first().copy(app = UninstalledApp("org.fixture.a0", "Tracked app"),
+            trackId = "one", betaProgram = null)
+        for (size in listOf(1f, 2f)) {
+            screen("tracked app", size) {
+                AppListContent(AppListUiState(apps = listOf(absent), hasApps = true),
+                    ScanUiState(), {}, {}, {}, {}, {}, {}, {})
+            }
+            screen("tracked watch", size) { WatchlistContent(WatchlistUiState(apps = listOf(absent)), {}, {}, {}) }
+            screen("tracked detail", size) {
+                AppDetailContent(AppDetailUiState(overview = absent), absent.app.packageName,
+                    {}, {}, { _, _ -> }, {}, {}, {}, {})
+            }
+            screen("tracked result", size) {
+                SearchContent(SearchState("test", Matches(tracked = results), false), Locale.US, {}, {})
+            }
+        }
+    }
+
     @Test fun searchAndSheets() {
         screen("offer") {
             SearchContent(SearchState("test", loading = false, play = PlayState(false)), Locale.US, {}, {})
@@ -421,7 +448,8 @@ class TargetSizeTest {
             CompositionLocalProvider(LocalDensity provides Density(density, 1f)) {
                 Column {
                     ResultSection(R.string.search_hint)
-                    val matches = Matches(listOf(results[0]), listOf(results[1]), play = listOf(results[2]))
+                    val matches = Matches(listOf(results[0]), listOf(results[1]), play = listOf(results[2]),
+                        tracked = listOf(results[3]))
                     SearchContent(SearchState("test", matches, false), Locale.US, {}, {})
                 }
             }
@@ -429,7 +457,7 @@ class TargetSizeTest {
             awaitValue("Missing headings") {
                 onUi("titles") {
                     val headings = nodes().filter { SemanticsProperties.Heading in it.config }
-                    if (headings.size != 4) return@onUi null
+                    if (headings.size != 5) return@onUi null
                     val heights = headings.map {
                         val layout = mutableListOf<TextLayoutResult>()
                         assertTrue(it.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout))

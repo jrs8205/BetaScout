@@ -1,5 +1,6 @@
 package org.jarsi.betascout.ui.search
 
+import org.jarsi.betascout.ui.applist.message
 import java.text.Collator
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -19,6 +20,7 @@ internal data class SearchRow(
     val developer: String? = null,
     val badge: StatusBadge? = null,
     val day: Long? = null,
+    val feedback: Int? = null,
 )
 
 internal data class Matches(
@@ -26,6 +28,7 @@ internal data class Matches(
     val catalog: List<SearchRow> = emptyList(),
     val more: Boolean = false,
     val play: List<SearchRow> = emptyList(),
+    val tracked: List<SearchRow> = emptyList(),
 ) {
     fun sheet(pkg: String?) = catalog.find { it.pkg == pkg } ?: play.find { it.pkg == pkg }
 }
@@ -40,8 +43,9 @@ internal class SearchIndex(apps: List<AppBetaOverview>, catalog: CatalogIndex?, 
     private val local = buildMap<String, Entry> {
         apps.forEach { app ->
             val id = app.app.packageName
-            if (id != own && app.app.isRelevantApp) {
-                val row = SearchRow(id, app.app.label, catalog?.details?.get(id)?.developer, app.statusBadge())
+            if (id != own && app.eligible) {
+                val row = SearchRow(id, app.app.label, catalog?.details?.get(id)?.developer, app.statusBadge(),
+                    feedback = app.checkFeedback?.message)
                 put(id, Entry(row, catalog?.programs?.get(id)?.appName))
             }
         }
@@ -77,6 +81,7 @@ internal class SearchIndex(apps: List<AppBetaOverview>, catalog: CatalogIndex?, 
             collator.compare(a.row.name, b.row.name)
         }.thenBy { it.row.pkg }
         val phone = mutableListOf<Hit>()
+        val tracked = mutableListOf<Hit>()
         val best = PriorityQueue(order.reversed())
         var more = false
         val context = currentCoroutineContext()
@@ -85,7 +90,9 @@ internal class SearchIndex(apps: List<AppBetaOverview>, catalog: CatalogIndex?, 
             val rank = entry.rank(q)
             if (rank < 4) {
                 val hit = Hit(rank, entry.row)
-                if (id in installed) phone += hit else {
+                if (installed[id]?.installation != null) phone += hit
+                else if (id in installed) tracked += hit
+                else {
                     best.add(hit)
                     if (best.size > 50) {
                         best.remove()
@@ -94,6 +101,7 @@ internal class SearchIndex(apps: List<AppBetaOverview>, catalog: CatalogIndex?, 
                 }
             }
         }
+        val watched = tracked.sortedWith(order).mapTo(mutableListOf()) { it.row }
         val apps = phone.sortedWith(order).mapTo(mutableListOf()) { it.row }
         val programs = best.sortedWith(order).mapTo(mutableListOf()) { it.row }
         val play = mutableListOf<SearchRow>()
@@ -104,11 +112,12 @@ internal class SearchIndex(apps: List<AppBetaOverview>, catalog: CatalogIndex?, 
                 id == own || !isPackageName(id) -> continue
                 known == null -> if (id !in installed) play += row
                 known.rank(q) < 4 -> continue // Includes matches outside the displayed 50.
-                id in installed -> apps += known.row
+                installed[id]?.installation != null -> apps += known.row
+                id in installed -> watched += known.row
                 programs.size < 50 -> programs += known.row
                 else -> more = true
             }
         }
-        return Matches(apps, programs, more, play)
+        return Matches(apps, programs, more, play, watched)
     }
 }

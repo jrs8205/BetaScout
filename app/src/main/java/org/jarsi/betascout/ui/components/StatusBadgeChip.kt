@@ -32,6 +32,7 @@ internal fun StatusBadge.style(colors: ColorScheme): BadgeStyle = with(colors) {
         StatusBadge.JOINED -> BadgeStyle(labelRes, primaryContainer, onPrimaryContainer, R.drawable.ic_joined)
         StatusBadge.FULL -> BadgeStyle(labelRes, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_group)
         StatusBadge.CLOSED -> BadgeStyle(labelRes, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_closed_lock)
+        StatusBadge.UNCHECKED -> BadgeStyle(labelRes, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_unchecked)
         StatusBadge.BETA -> BadgeStyle(labelRes, surfaceContainerHighest, onSurfaceVariant, R.drawable.ic_test_tube)
     }
 }

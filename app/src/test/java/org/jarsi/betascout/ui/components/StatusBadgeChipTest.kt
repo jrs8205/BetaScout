@@ -33,11 +33,17 @@ class StatusBadgeChipTest {
         assertFalse(canWrapStatus(0, 1, 16, 16))
     }
 
+    @Test fun absentIconUsesTheFirstCompleteCharacter() {
+        assertEquals("?", appInitial("  "))
+        assertEquals("Ä", appInitial(" äly"))
+        assertEquals("📷", appInitial("📷 Camera"))
+    }
+
     @Test fun installedChipsUseDistinctDrawablesAndThemeColors() {
         val colors = darkColorScheme()
         val icons = mapOf(StatusBadge.OPEN to R.drawable.ic_open_lock, StatusBadge.JOINED to R.drawable.ic_joined,
             StatusBadge.CLOSED to R.drawable.ic_closed_lock, StatusBadge.FULL to R.drawable.ic_group,
-            StatusBadge.BETA to R.drawable.ic_test_tube)
+            StatusBadge.UNCHECKED to R.drawable.ic_unchecked, StatusBadge.BETA to R.drawable.ic_test_tube)
         for (badge in StatusBadge.entries) {
             val (surface, ink) = with(colors) {
                 when (badge) {

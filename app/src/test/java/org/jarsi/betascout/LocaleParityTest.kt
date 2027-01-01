@@ -72,6 +72,15 @@ class LocaleParityTest {
             " configurações.")
     }
 
+    @Test fun trackingAndHistoryUseTheSameTermsAsTheControls() {
+        verify("values-it", "tracking_failed",
+            "Impossibile aggiornare le app seguite. Riprova.")
+        verify("values-pt-rBR", "tracking_failed",
+            "Não foi possível atualizar o acompanhamento. Tente novamente.")
+        verify("values-pt-rBR", "history_signout",
+            "Sair da conta apaga os resultados e o histórico de betas de todas as contas.")
+    }
+
     @Test fun joinedBadgeLeavesTheDecorativeMarkToTheIcon() {
         for (dir in localeDirs.keys + "values") {
             val label = File(resDir, "$dir/strings.xml").readText()

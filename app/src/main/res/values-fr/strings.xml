@@ -283,4 +283,8 @@
     <string name="search_setting_error">Impossible de lire ou enregistrer le réglage de recherche.</string>
     <string name="history_signout">La déconnexion efface les résultats et l’historique des bêtas de tous les comptes.</string>
     <string name="slot_detail">Touchez pour voir l’appli suivie dans BetaScout.</string>
+    <string name="not_checked">Non vérifiée</string>
+    <string name="stop_tracking">Ne plus suivre</string>
+    <string name="search_tracked">Suivies</string>
+    <string name="tracking_failed">Échec de la mise à jour du suivi. Réessayez.</string>
 </resources>

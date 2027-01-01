@@ -8,6 +8,7 @@ import org.junit.Test
 private class FakeInstalledPackagesSource(
     private val packages: List<RawInstalledPackage>,
 ) : InstalledPackagesSource {
+    override fun installedPackage(pkg: String) = installedPackages().find { it.packageName == pkg }
     override fun installedPackages(): List<RawInstalledPackage> = packages
 }
 
@@ -22,6 +23,16 @@ private fun raw(
 ) = RawInstalledPackage(packageName, label, versionName, versionCode, installerPackage, isSystem, hasLauncher)
 
 class DefaultPackageScannerTest {
+
+    @Test fun lookupRequiresOnlyOnePackage() = runTest {
+        val scanner = DefaultPackageScanner(object : InstalledPackagesSource {
+            override fun installedPackage(pkg: String) = if (pkg == "org.demo") raw(pkg, "Demo") else null
+            override fun installedPackages(): List<RawInstalledPackage> = error("full read")
+        }, "own.pkg", { 42L })
+        assertEquals("Demo", scanner.lookup("org.demo")?.label)
+        assertEquals(null, scanner.lookup("org.missing"))
+        assertEquals(null, scanner.lookup("own.pkg"))
+    }
 
     private fun scanner(
         packages: List<RawInstalledPackage>,

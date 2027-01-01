@@ -594,41 +594,48 @@ class ScanNavigationTest {
         for (language in listOf("fi", "de", "es", "en", "fr", "it", "pt-BR")) {
             val locale = Locale.forLanguageTag(language)
             for (watched in listOf(false, true)) for (dpWidth in listOf(360, 411)) {
-                val rows = StatusBadge.entries.associateWith { badge ->
-                    val pkg = "org.example.${badge.name.lowercase()}"
-                    val member = if (badge == StatusBadge.JOINED) ObservedMembership.JOINED
-                        else ObservedMembership.NOT_JOINED
-                    AppBetaOverview(
-                        InstalledAppInfo(pkg, longName, null, 1, null, false, true, 1),
-                        BetaProgramInfo(pkg, longName), UserBetaStatusInfo(pkg, watching = watched),
-                        BetaObservation("fixture", pkg, states.getValue(badge), member, 1),
-                    )
-                }
-                val resources = scaledContent(locale, scale = 1f, fitWidth = dpWidth) {
-                    Column(Modifier.width(dpWidth.dp).padding(LIST_PADDING)) {
-                        for ((badge, row) in rows) AppRow(row, {}, Modifier.testTag(badge.name))
+                for (group in StatusBadge.entries.chunked(3)) {
+                    val rows = group.associateWith { badge ->
+                        val pkg = "org.example.${badge.name.lowercase()}"
+                        val member = if (badge == StatusBadge.JOINED) ObservedMembership.JOINED
+                            else ObservedMembership.NOT_JOINED
+                        if (badge == StatusBadge.UNCHECKED) AppBetaOverview(
+                            app = org.jarsi.betascout.domain.UninstalledApp(pkg, longName),
+                            userStatus = UserBetaStatusInfo(pkg, watching = watched), trackId = "watch",
+                        ) else AppBetaOverview(
+                            InstalledAppInfo(pkg, longName, null, 1, null, false, true, 1),
+                            BetaProgramInfo(pkg, longName), UserBetaStatusInfo(pkg, watching = watched),
+                            BetaObservation("fixture", pkg, states.getValue(badge), member, 1),
+                        )
                     }
-                }
-                val tree = nodes(measureText = true)
-                for ((badge, row) in rows) {
-                    val card = tree.single { it.tag == badge.name }
-                    val children = tree.filter { card.rect.contains(it.rect) }
-                    val title = children.single { it.text == longName }.rect
-                    val subtitle = children.single { it.text == resources.getString(row.statusLineRes()) }.rect
-                    val chip = children.single { it.tag == "status_badge" }
-                    val label = children.single {
-                        it.text == resources.getString(badge.labelRes) && chip.rect.contains(it.rect)
+                    val resources = scaledContent(locale, scale = 1f, fitWidth = dpWidth) {
+                        Column(Modifier.width(dpWidth.dp).padding(LIST_PADDING)) {
+                            for ((badge, row) in rows) AppRow(row, {}, Modifier.testTag(badge.name))
+                        }
                     }
-                    val star = children.singleOrNull { it.tag == "watch_star" }
-                    val info = "$language ${dpWidth}dp $badge watched=$watched, card=${card.rect}, " +
-                        "name=$title, star=${star?.rect}, subtitle=$subtitle, chip=${chip.rect}"
-                    assertFalse(info, card.clipped || chip.clipped)
-                    assertEquals(info, watched, star != null)
-                    assertTrue(info, title.width() >= chip.rect.width())
-                    assertTrue(info, chip.rect.left > title.right && chip.rect.left > subtitle.right)
-                    if (star != null) assertTrue(info, !star.clipped && star.rect.right < chip.rect.left)
-                    assertTrue(info, chip.rect.centerY() in title.top until subtitle.bottom)
-                    label.assertWholeWords(locale, dpWidth)
+                    val tree = nodes(measureText = true)
+                    for ((badge, row) in rows) {
+                        val card = tree.single { it.tag == badge.name }
+                        val children = tree.filter { card.rect.contains(it.rect) }
+                        val title = children.single { it.text == longName }.rect
+                        val chip = children.single { it.tag == "status_badge" }
+                        val subtitle = children.single {
+                            it.text == resources.getString(row.statusLineRes()) && !chip.rect.contains(it.rect)
+                        }.rect
+                        val label = children.single {
+                            it.text == resources.getString(badge.labelRes) && chip.rect.contains(it.rect)
+                        }
+                        val star = children.singleOrNull { it.tag == "watch_star" }
+                        val info = "$language ${dpWidth}dp $badge watched=$watched, card=${card.rect}, " +
+                            "name=$title, star=${star?.rect}, subtitle=$subtitle, chip=${chip.rect}"
+                        assertFalse(info, card.clipped || chip.clipped)
+                        assertEquals(info, watched, star != null)
+                        assertTrue(info, title.width() >= chip.rect.width())
+                        assertTrue(info, chip.rect.left > title.right && chip.rect.left > subtitle.right)
+                        if (star != null) assertTrue(info, !star.clipped && star.rect.right < chip.rect.left)
+                        assertTrue(info, chip.rect.centerY() in title.top until subtitle.bottom)
+                        label.assertWholeWords(locale, dpWidth)
+                    }
                 }
             }
         }

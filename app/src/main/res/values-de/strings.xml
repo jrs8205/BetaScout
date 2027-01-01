@@ -281,4 +281,8 @@
     <string name="search_setting_error">Die Sucheinstellung konnte nicht gelesen oder gespeichert werden.</string>
     <string name="history_signout">Die Abmeldung löscht gespeicherte Ergebnisse und den Beta-Verlauf aller Konten.</string>
     <string name="slot_detail">Tippe für Details zur beobachteten App in BetaScout.</string>
+    <string name="not_checked">Nicht geprüft</string>
+    <string name="stop_tracking">Nicht mehr beobachten</string>
+    <string name="search_tracked">Beobachtet</string>
+    <string name="tracking_failed">Beobachtung konnte nicht geändert werden. Versuche es erneut.</string>
 </resources>

@@ -3,9 +3,14 @@ package org.jarsi.betascout.domain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
-interface AppRepository {
+enum class AddResult { ADDED, EXISTS, INSTALLED, LIMIT, FAILED }
 
-    /** Installed apps, beta info and the user's own marking. Each collection
+interface AppRepository {
+    suspend fun inspect(pkg: String): BetaProgramInfo? = null
+    suspend fun track(pkg: String, hint: String?): AddResult = AddResult.FAILED
+
+
+    /** Installed and tracked apps, beta info and the user's own marking. Each collection
      *  starts with a fresh query, including writes completed before it began. */
     fun observeApps(): Flow<List<AppBetaOverview>>
 
@@ -40,7 +45,7 @@ interface AppRepository {
      *  exist under keys no caller knows anymore). */
     suspend fun clearAllObservations(): Result<Unit>
 
-    /** Scrapes the authenticated testing page for the installed apps that are due a
+    /** Scrapes the authenticated testing page for the eligible apps that are due a
      *  check, recording live status and observed membership. Returns a run summary.
      *  [onEvent] receives admission, plan and each committed result or failure.
      *  [cap] bounds the number of apps per run (for scheduled background scans);

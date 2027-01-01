@@ -1,5 +1,6 @@
 package org.jarsi.betascout.ui.watchlist
 
+import org.jarsi.betascout.ui.applist.message
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,7 @@ import org.jarsi.betascout.ui.scan.showStrip
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.domain.BetaLinkBuilder
 import org.jarsi.betascout.ui.components.AppIcon
+import org.jarsi.betascout.ui.applist.statusLineRes
 import org.jarsi.betascout.ui.components.NameAndStatus
 import org.jarsi.betascout.ui.components.openUrl
 
@@ -51,6 +53,10 @@ fun WatchlistScreen(
     viewModel: WatchlistViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    androidx.lifecycle.compose.LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
     val scan by scanViewModel.state.collectAsStateWithLifecycle()
     WatchlistContent(
         uiState = uiState,
@@ -132,7 +138,7 @@ private fun WatchedAppRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AppIcon(packageName = row.app.packageName, contentDescription = null)
+            AppIcon(label = row.app.label, installed = row.installation != null, packageName = row.app.packageName, contentDescription = null)
 
             NameAndStatus(
                 gap = 12.dp,
@@ -146,11 +152,15 @@ private fun WatchedAppRow(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = stringResource(R.string.interval_line, status?.reminderIntervalDays ?: 7),
+                            text = if (row.installation == null) stringResource(R.string.search_absent)
+                                else stringResource(R.string.interval_line, status?.reminderIntervalDays ?: 7),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
+                        if (row.installation == null) {
+                            row.checkFeedback?.let { Text(stringResource(it.message), style = MaterialTheme.typography.bodySmall) }
+                            Text(stringResource(row.statusLineRes()), style = MaterialTheme.typography.bodySmall)
+                        } else Text(
                             text = status?.lastCheckedByUser
                                 ?.let { stringResource(R.string.last_checked, dateFormat.format(Date(it))) }
                                 ?: stringResource(R.string.never_checked),

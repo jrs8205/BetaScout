@@ -283,4 +283,8 @@
     <string name="search_setting_error">Não foi possível ler ou salvar a configuração de pesquisa.</string>
     <string name="history_signout">Sair da conta apaga os resultados e o histórico de betas de todas as contas.</string>
     <string name="slot_detail">Toque para ver o app acompanhado no BetaScout.</string>
+    <string name="not_checked">Não verificado</string>
+    <string name="stop_tracking">Parar de acompanhar</string>
+    <string name="search_tracked">Acompanhados</string>
+    <string name="tracking_failed">Não foi possível atualizar o acompanhamento. Tente novamente.</string>
 </resources>

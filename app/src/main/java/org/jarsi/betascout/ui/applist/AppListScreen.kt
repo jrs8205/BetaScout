@@ -329,9 +329,10 @@ private fun OpenBetasRail(apps: List<AppBetaOverview>, onAppClick: (String) -> U
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        AppIcon(packageName = row.app.packageName, contentDescription = null)
+                        AppIcon(label = row.app.label, installed = row.installation != null, packageName = row.app.packageName, contentDescription = null)
                         Text(
-                            text = row.app.label,
+                            text = if (row.installation == null) row.app.label + " · " +
+                                stringResource(R.string.search_absent) else row.app.label,
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             maxLines = 1,
@@ -453,7 +454,7 @@ internal fun AppRow(row: AppBetaOverview, onClick: () -> Unit, modifier: Modifie
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AppIcon(packageName = row.app.packageName, contentDescription = null)
+            AppIcon(label = row.app.label, installed = row.installation != null, packageName = row.app.packageName, contentDescription = null)
 
             val watching = row.userStatus?.watching == true
             val star = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.fontSize.toDp() }
@@ -481,6 +482,10 @@ internal fun AppRow(row: AppBetaOverview, onClick: () -> Unit, modifier: Modifie
                                         .testTag("watch_star"),
                                 )
                             }
+                        }
+                        row.checkFeedback?.let { Text(stringResource(it.message), style = MaterialTheme.typography.bodySmall) }
+                        if (row.installation == null) {
+                            Text(stringResource(R.string.search_absent), style = MaterialTheme.typography.bodySmall)
                         }
                         Text(
                             text = stringResource(row.statusLineRes()),

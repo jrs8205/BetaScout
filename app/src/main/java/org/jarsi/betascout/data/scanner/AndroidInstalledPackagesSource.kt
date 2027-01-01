@@ -16,23 +16,30 @@ class AndroidInstalledPackagesSource(
 
     override fun installedPackages(): List<RawInstalledPackage> {
         val launcherPackages = launcherPackageNames()
-        return getInstalledPackagesCompat().map { pkg ->
-            val appInfo = pkg.applicationInfo
-            RawInstalledPackage(
-                packageName = pkg.packageName,
-                label = appInfo?.loadLabel(packageManager)?.toString() ?: pkg.packageName,
-                versionName = pkg.versionName,
-                versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    pkg.longVersionCode
-                } else {
-                    @Suppress("DEPRECATION")
-                    pkg.versionCode.toLong()
-                },
-                installerPackage = installerOf(pkg.packageName),
-                isSystem = appInfo != null && (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
-                hasLauncher = pkg.packageName in launcherPackages,
-            )
-        }
+        return getInstalledPackagesCompat().map { describe(it, it.packageName in launcherPackages) }
+    }
+
+    override fun installedPackage(pkg: String): RawInstalledPackage? = try {
+        val info = packageManager.getPackageInfo(pkg, 0)
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(pkg)
+        describe(info, packageManager.queryIntentActivities(launcher, 0).isNotEmpty())
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
+    }
+
+    private fun describe(pkg: android.content.pm.PackageInfo, launcher: Boolean): RawInstalledPackage {
+        val info = pkg.applicationInfo
+        @Suppress("DEPRECATION")
+        val version = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pkg.longVersionCode else pkg.versionCode.toLong()
+        return RawInstalledPackage(
+            packageName = pkg.packageName,
+            label = info?.loadLabel(packageManager)?.toString() ?: pkg.packageName,
+            versionName = pkg.versionName,
+            versionCode = version,
+            installerPackage = installerOf(pkg.packageName),
+            isSystem = info != null && (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
+            hasLauncher = launcher,
+        )
     }
 
     /** Packages with a launcher activity — the apps a user would call "the apps on my phone". */

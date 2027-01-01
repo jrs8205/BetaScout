@@ -283,4 +283,8 @@
     <string name="search_setting_error">No se pudo leer o guardar el ajuste de búsqueda.</string>
     <string name="history_signout">Al cerrar sesión se borran los resultados y el historial de betas de todas las cuentas.</string>
     <string name="slot_detail">Toca para ver la app seguida en BetaScout.</string>
+    <string name="not_checked">Sin comprobar</string>
+    <string name="stop_tracking">Dejar de seguir</string>
+    <string name="search_tracked">En seguimiento</string>
+    <string name="tracking_failed">No se pudo actualizar el seguimiento. Inténtalo de nuevo.</string>
 </resources>
