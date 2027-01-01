@@ -12,6 +12,18 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchSessionTest {
+    @Test fun slashInNameFindsLocalMatches() = runTest {
+        val catalog = CatalogIndex(CatalogServer(), null,
+            mapOf("org.demo" to BetaProgramInfo("org.demo", "Friendly For Twitter/X")), emptyMap())
+        val s = SearchSession(backgroundScope, FakeAppRepository(), flowOf(catalog), "own",
+            StandardTestDispatcher(testScheduler))
+        s.resume(Locale.US)
+        s.edit("Twitter/X")
+        runCurrent()
+        assertFalse(org.jarsi.betascout.domain.localInput(s.state.value.query))
+        assertEquals("org.demo", s.state.value.matches.catalog.single().pkg)
+    }
+
     @Test fun unusedTabFocusExpiresOnEditOrPause() = runTest {
         val session = SearchSession(backgroundScope, FakeAppRepository(), flowOf(null), "own",
             StandardTestDispatcher(testScheduler))
@@ -134,7 +146,7 @@ class SearchSessionTest {
         s.pause()
     }
 
-    @Test fun editsNeverSendWordsBeforeSubmitEvenAfterResume() = runTest {
+    @Test fun onlyStableWordsOrAnImmediateKeySend() = runTest {
         val prefs = org.jarsi.betascout.data.settings.SettingsRepository(
             org.jarsi.betascout.data.settings.FlakyStore(), org.jarsi.betascout.data.settings.SessionCookieCipher())
         prefs.setPlaySearch(true)
@@ -145,23 +157,49 @@ class SearchSessionTest {
         }, { 0 })
         val session = SearchSession(backgroundScope, FakeAppRepository(), flowOf(null), "own",
             StandardTestDispatcher(testScheduler), play)
-        repeat(2) { pass ->
-            session.resume(Locale.US)
-            runCurrent()
-            assertEquals(true, session.state.value.play.enabled)
-            assertEquals(List(pass) { "te" }, requests)
-            for (edit in listOf("t", "te")) {
-                session.edit(edit)
-                advanceTimeBy(5_000)
-                runCurrent()
-                assertEquals("Unexpected send after '$edit' in pass $pass", List(pass) { "te" }, requests)
-            }
+        session.resume(Locale.US)
+        runCurrent()
+        session.edit("te")
+        session.submit()
+        advanceTimeBy(2000)
+        session.edit("tex")
+        advanceTimeBy(999)
+        session.edit("text")
+        advanceTimeBy(999)
+        runCurrent()
+        assertTrue(requests.isEmpty())
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(listOf("text"), requests)
+        session.submit()
+        session.edit(" text ")
+        advanceTimeBy(1001)
+        assertEquals(listOf("text"), requests)
+        session.edit("more")
+        session.submit()
+        runCurrent()
+        assertEquals(listOf("text", "more"), requests)
+        advanceTimeBy(1100)
+        session.edit("cancel")
+        session.pause()
+        advanceTimeBy(1100)
+        assertEquals(listOf("text", "more"), requests)
+        session.resume(Locale.US)
+        advanceTimeBy(1100)
+        assertEquals(listOf("text", "more", "cancel"), requests)
+        for (link in listOf("https://play.google.com/apps/testing/a.b", "https://evil.example/",
+            "https://", "see play.google.com/store/apps/details?id=a.b", "\u200Bplay.google.com/apps/testing/a.b",
+            "https%3A%2F%2Fplay.google.com%2Fstore")) {
+            session.edit(link)
             session.submit()
-            runCurrent()
-            assertEquals(List(pass + 1) { "te" }, requests)
-            session.pause()
-            runCurrent()
+            advanceTimeBy(1100)
         }
+        session.edit("disabled")
+        play.toggle(false)
+        advanceTimeBy(1100)
+        session.edit("still off")
+        advanceTimeBy(1100)
+        assertEquals(listOf("text", "more", "cancel"), requests)
     }
 
     @Test fun playHitsAreReclassifiedOnCatalogReplacementWithoutSendingAgain() = runTest {

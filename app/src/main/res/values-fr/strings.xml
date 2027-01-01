@@ -269,9 +269,9 @@
     <string name="search_play">Sur Google Play</string>
     <string name="search_also">Rechercher aussi sur Google Play</string>
     <string name="search_enable">Activer</string>
-    <string name="search_notice">Désactivé par défaut. Quand vous utilisez la touche Rechercher du clavier, les termes sont envoyés à Google sans utiliser votre compte Google.</string>
-    <string name="search_offer">Quand vous utilisez la touche Rechercher du clavier, les termes sont envoyés à Google sans votre compte. Vous pouvez désactiver cette option dans les paramètres.</string>
-    <string name="search_how">Appuyez sur Rechercher sur le clavier pour chercher sur Google Play.</string>
+    <string name="search_notice">Désactivée par défaut. Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement.</string>
+    <string name="search_offer">Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement. Désactivation dans les paramètres.</string>
+    <string name="search_how">Pour rechercher sur Google Play, saisissez au moins 3 caractères et attendez une seconde ou lancez la recherche.</string>
     <string name="search_busy">Recherche sur Google Play…</string>
     <string name="search_no_play">Aucun résultat sur Google Play.</string>
     <string name="search_no_extra">Aucun autre résultat sur Google Play.</string>

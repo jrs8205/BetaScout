@@ -267,9 +267,9 @@
     <string name="search_play">Google Playsta</string>
     <string name="search_also">Hae myös Google Playsta</string>
     <string name="search_enable">Ota käyttöön</string>
-    <string name="search_notice">Oletuksena pois käytöstä. Kun painat näppäimistön hakupainiketta, hakusanat lähetetään Googlelle ilman Google-tiliäsi.</string>
-    <string name="search_offer">Kun painat näppäimistön hakupainiketta, hakusanat lähetetään Googlelle ilman Google-tiliäsi. Voit kytkeä haun pois asetuksista.</string>
-    <string name="search_how">Hae Google Playsta näppäimistön hakupainikkeella.</string>
+    <string name="search_notice">Oletuksena pois käytöstä. Kun kirjoitat vähintään 3 merkkiä ja pidät sekunnin tauon, hakusanat lähetetään Googlelle ilman Google-tiliäsi. Näppäimistön hakupainike lähettää ne heti.</string>
+    <string name="search_offer">Kun kirjoitat vähintään 3 merkkiä ja pidät sekunnin tauon, hakusanat lähetetään Googlelle ilman Google-tiliäsi. Näppäimistön hakupainike lähettää ne heti. Voit kytkeä haun pois asetuksista.</string>
+    <string name="search_how">Voit hakea Google Playsta kirjoittamalla vähintään 3 merkkiä ja odottamalla sekunnin tai painamalla hakupainiketta.</string>
     <string name="search_busy">Haetaan Google Playsta…</string>
     <string name="search_no_play">Google Playsta ei löytynyt osumia.</string>
     <string name="search_no_extra">Google Playsta ei löytynyt lisää osumia.</string>

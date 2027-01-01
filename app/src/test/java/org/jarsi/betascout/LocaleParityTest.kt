@@ -17,13 +17,59 @@ class LocaleParityTest {
             "values-es" to "teclado", "values-fr" to "clavier", "values-it" to "tastiera", "values-pt-rBR" to "teclado")
         fun value(dir: String, key: String) = File(resDir, "$dir/strings.xml").readText()
             .substringAfter("name=\"$key\">", "").substringBefore("</string>")
-        for ((dir, word) in keyboards) assertTrue(dir, word in value(dir, "search_offer"))
-        assertEquals("Kun painat näppäimistön hakupainiketta, hakusanat lähetetään Googlelle ilman Google-tiliäsi. " +
-            "Voit kytkeä haun pois asetuksista.", value("values-fi", "search_offer"))
+        for ((dir, word) in keyboards) {
+            for (key in listOf("search_offer", "search_notice")) {
+                assertTrue(dir, value(dir, key).contains(word, ignoreCase = true))
+                assertTrue(dir, "3" in value(dir, key))
+            }
+            assertTrue(dir, "3" in value(dir, "search_how"))
+            assertTrue(dir, "Google Play" in value(dir, "search_how"))
+        }
         assertEquals("Google Playhin ei saatu yhteyttä, tai haku kesti liian kauan.", value("values-fi", "search_offline"))
         assertEquals("Google Play ei ottanut hakua vastaan. Play-haku on tunnin tauolla.", value("values-fi", "search_paused"))
         assertEquals("Kirjautuneena BetaScout lukee skannauksessa vain omia testisivujasi. " +
             "Se ei koskaan liity betoihin puolestasi.", value("values-fi", "account_privacy_note"))
+    }
+
+    @Test fun finnishOfferDescribesSendingWhileTyping() {
+        val offer = File(resDir, "values-fi/strings.xml").readText()
+            .substringAfter("name=\"search_offer\">").substringBefore("</string>")
+        assertEquals("Kun kirjoitat vähintään 3 merkkiä ja pidät sekunnin tauon, hakusanat lähetetään " +
+            "Googlelle ilman Google-tiliäsi. Näppäimistön hakupainike lähettää ne heti. " +
+            "Voit kytkeä haun pois asetuksista.", offer)
+    }
+
+    private fun verify(dir: String, key: String, expected: String) {
+        val text = File(resDir, "$dir/strings.xml").readText()
+            .substringAfter("name=\"$key\">").substringBefore("</string>")
+        assertEquals("$dir/$key", expected, text)
+    }
+
+    @Test fun allOffersExplainTheFullSendingRule() {
+        verify("values", "search_offer",
+            "While you type, Google gets your search terms without your account after a one-second" +
+            " pause (3 characters minimum). The keyboard Search key sends them immediately. Turn off" +
+            " in Settings.")
+        verify("values-de", "search_offer",
+            "Bei einer Schreibpause von einer Sekunde gehen ab 3 Zeichen die Suchbegriffe ohne dein" +
+            " Konto an Google. Die Suchtaste der Tastatur sendet sie sofort. In den Einstellungen" +
+            " abschaltbar.")
+        verify("values-es", "search_offer",
+            "Al escribir al menos 3 caracteres y parar un segundo, se envía la búsqueda a Google sin" +
+            " tu cuenta. La tecla de búsqueda del teclado la envía al instante. Puedes desactivarla en" +
+            " Ajustes.")
+        verify("values-fr", "search_offer",
+            "Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés" +
+            " à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement." +
+            " Désactivation dans les paramètres.")
+        verify("values-it", "search_offer",
+            "Dopo una pausa di un secondo durante la digitazione (almeno 3 caratteri), la ricerca" +
+            " viene inviata a Google senza il tuo account. Il tasto di ricerca della tastiera la invia" +
+            " subito. Puoi disattivarla nelle impostazioni.")
+        verify("values-pt-rBR", "search_offer",
+            "Ao digitar pelo menos 3 caracteres e pausar por um segundo, a pesquisa é enviada ao" +
+            " Google sem sua conta. A tecla de pesquisa do teclado envia na hora. Desative nas" +
+            " configurações.")
     }
 
     @Test fun joinedBadgeLeavesTheDecorativeMarkToTheIcon() {

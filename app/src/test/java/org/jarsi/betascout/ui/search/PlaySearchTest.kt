@@ -17,7 +17,125 @@ class PlaySearchTest {
     private fun TestScope.controller(fetch: suspend () -> PlayPage = { page }) =
         PlaySearch(backgroundScope, settings, { words, lang -> sent += "$words/$lang"; fetch() }, { 0 })
 
-    @Test fun offerOnlySavesAndOnlyTheKeyboardSends() = runTest {
+    @Test fun returningToEditedWordsRestartsCancelledFetch() = runTest {
+        verifyRestart { search -> search.edit("mapss"); search.edit("maps") }
+    }
+
+    @Test fun returnDuringFetchStartsNewDelay() = runTest {
+        verifyRestart { search -> search.leave(); search.enter(Locale.US) }
+    }
+
+    private suspend fun TestScope.verifyRestart(restore: (PlaySearch) -> Unit) {
+        settings.setPlaySearch(true)
+        val gate = CompletableDeferred<PlayPage>()
+        val search = controller { if (sent.size == 1) gate.await() else page }
+        search.enter(Locale.US)
+        runCurrent()
+        search.submit("maps")
+        runCurrent()
+        restore(search)
+        advanceTimeBy(999)
+        assertEquals(listOf("maps/en"), sent)
+        advanceTimeBy(101)
+        assertEquals(listOf("maps/en", "maps/en"), sent)
+        assertEquals(page, search.state.value.page)
+    }
+
+    @Test fun leaveHalfwayRestartsWholeDelayOnReturn() = runTest {
+        settings.setPlaySearch(true)
+        val search = controller()
+        search.enter(Locale.US)
+        runCurrent()
+        search.edit("maps")
+        advanceTimeBy(500)
+        search.leave()
+        advanceTimeBy(1500)
+        search.enter(Locale.US)
+        advanceTimeBy(999)
+        assertTrue(sent.isEmpty())
+        advanceTimeBy(101)
+        assertEquals(listOf("maps/en"), sent)
+        assertEquals(page, search.state.value.page)
+    }
+
+    @Test fun successfulPageStaysVisibleAfterTrailingSpace() = runTest {
+        settings.setPlaySearch(true)
+        val search = controller()
+        search.enter(Locale.US)
+        runCurrent()
+        search.submit("maps")
+        runCurrent()
+        assertSame(page, search.state.value.page)
+        search.edit("maps ")
+        assertSame(page, search.state.value.page)
+        advanceTimeBy(1100)
+        assertSame(page, search.state.value.page)
+        assertEquals(listOf("maps/en"), sent)
+    }
+
+    @Test fun trailingSpaceKeepsSlowRequest() = runTest {
+        settings.setPlaySearch(true)
+        val gate = CompletableDeferred<PlayPage>()
+        val search = controller { gate.await() }
+        search.enter(Locale.US)
+        runCurrent()
+        search.submit("maps")
+        runCurrent()
+        search.edit("maps ")
+        advanceTimeBy(1100)
+        gate.complete(page)
+        runCurrent()
+        assertEquals(listOf("maps/en"), sent)
+        assertEquals(page, search.state.value.page)
+    }
+
+    @Test fun cancelledOtherWordsDoNotRetryTheLastError() = runTest {
+        settings.setPlaySearch(true)
+        val search = controller { if (sent.size == 2) awaitCancellation() else PlayPage(trouble = Trouble.OFFLINE) }
+        search.enter(Locale.US)
+        runCurrent()
+        search.submit("maps")
+        runCurrent()
+        search.edit("books")
+        advanceTimeBy(1100)
+        search.edit("maps")
+        advanceTimeBy(1100)
+        assertEquals(listOf("maps/en", "books/en"), sent)
+        assertEquals(Trouble.OFFLINE, search.state.value.page?.trouble)
+    }
+
+    @Test fun onlyExplicitKeyRetriesTrouble() = runTest {
+        settings.setPlaySearch(true)
+        val search = controller { PlayPage(trouble = Trouble.OFFLINE) }
+        search.enter(Locale.US)
+        runCurrent()
+        search.submit("maps")
+        runCurrent()
+        search.edit("maps ")
+        advanceTimeBy(1100)
+        assertEquals(1, sent.size)
+        assertEquals(Trouble.OFFLINE, search.state.value.page?.trouble)
+        search.submit("maps ")
+        runCurrent()
+        assertEquals(2, sent.size)
+    }
+
+    @Test fun keyCancelsTimerEvenIfReadFailsBeforeFirstSend() = runTest {
+        settings.setPlaySearch(true)
+        val search = controller()
+        search.enter(Locale.US)
+        runCurrent()
+        search.edit("maps")
+        advanceTimeBy(300)
+        store.failingReads = 1
+        search.submit("maps")
+        runCurrent()
+        assertTrue(search.state.value.failed)
+        advanceTimeBy(1100)
+        assertTrue(sent.isEmpty())
+    }
+
+    @Test fun enablingDoesNotSubmitAndKeySendsImmediately() = runTest {
         val search = controller()
         runCurrent()
         assertEquals(false, search.state.value.enabled)

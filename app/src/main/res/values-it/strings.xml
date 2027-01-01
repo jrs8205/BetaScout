@@ -269,9 +269,9 @@
     <string name="search_play">Da Google Play</string>
     <string name="search_also">Cerca anche su Google Play</string>
     <string name="search_enable">Attiva</string>
-    <string name="search_notice">Disattivata per impostazione predefinita. Quando premi Cerca sulla tastiera, i termini di ricerca vengono inviati a Google senza usare il tuo account Google.</string>
-    <string name="search_offer">Quando premi Cerca sulla tastiera, i termini vengono inviati a Google senza il tuo account. Puoi disattivare la funzione nelle impostazioni.</string>
-    <string name="search_how">Premi Cerca sulla tastiera per cercare su Google Play.</string>
+    <string name="search_notice">Disattivata per impostazione predefinita. Dopo una pausa di un secondo durante la digitazione (almeno 3 caratteri), la ricerca viene inviata a Google senza il tuo account. Il tasto di ricerca della tastiera la invia subito.</string>
+    <string name="search_offer">Dopo una pausa di un secondo durante la digitazione (almeno 3 caratteri), la ricerca viene inviata a Google senza il tuo account. Il tasto di ricerca della tastiera la invia subito. Puoi disattivarla nelle impostazioni.</string>
+    <string name="search_how">Per cercare su Google Play, digita almeno 3 caratteri e attendi un secondo o premi Cerca.</string>
     <string name="search_busy">Ricerca su Google Play…</string>
     <string name="search_no_play">Nessun risultato su Google Play.</string>
     <string name="search_no_extra">Nessun altro risultato su Google Play.</string>

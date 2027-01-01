@@ -32,6 +32,11 @@ internal class PlaySearch(
     private var language: String? = null
     private var visible = false
     private var active: Job? = null
+    private var pending: Job? = null
+    private var currentKey: Pair<String, String>? = null
+    private var interrupted: String? = null
+    private var last: Pair<String, String>? = null
+    private var lastPage: PlayPage? = null
     private var timer: Job? = null
 
     init {
@@ -64,28 +69,62 @@ internal class PlaySearch(
 
     fun enter(locale: Locale) {
         val next = playLanguage(locale)
+        val restart = interrupted
+        interrupted = null
         if (language != next) edit()
         language = next
         visible = true
-        showPause()
+        if (restart != null) edit(restart) else showPause()
     }
 
     fun leave() {
+        if (!visible) return
+        if (pending?.isActive == true || display.value.loading) {
+            interrupted = currentKey?.first
+            currentKey = null
+        }
         visible = false
+        pending?.cancel()
         active?.cancel()
         timer?.cancel()
         display.update { it.copy(loading = false) }
     }
 
     private fun invalidate() {
+        interrupted = null
+        currentKey = null
+        last = null
+        lastPage = null
+        pending?.cancel()
         active?.cancel()
         timer?.cancel()
         display.update { it.copy(page = null, loading = false) }
     }
 
-    fun edit() {
-        invalidate()
-        showPause()
+    fun edit(words: String = "") {
+        interrupted = null
+        val key = language?.let { words.trim() to it }
+        if (key != null && key == currentKey) return
+        currentKey = key
+        pending?.cancel()
+        active?.cancel()
+        display.update { it.copy(page = null, loading = false) }
+        if (showPause() || !allowed(words)) return
+        if (key == last) {
+            display.update { it.copy(page = lastPage) }
+            return
+        }
+        pending = scope.launch {
+            delay(1000)
+            pending = null
+            if (currentKey == key && last != key) submit(words)
+        }
+    }
+
+    private fun allowed(words: String): Boolean {
+        val trimmed = words.trim()
+        return visible && display.value.enabled == true && !display.value.saving &&
+            trimmed.codePointCount(0, trimmed.length) >= 3 && !org.jarsi.betascout.domain.localInput(words)
     }
 
     private fun showPause(): Boolean {
@@ -105,10 +144,15 @@ internal class PlaySearch(
     }
 
     fun submit(words: String) {
-        val current = display.value
+        pending?.cancel()
         val lang = language ?: return
-        if (!visible || current.enabled != true || current.saving || current.loading || words.isBlank()) return
-        if (showPause()) return
+        if (!allowed(words) || display.value.loading || showPause()) return
+        val key = words.trim() to lang
+        currentKey = key
+        if (key == last && lastPage != null && lastPage?.trouble == null) {
+            display.update { it.copy(page = lastPage) }
+            return
+        }
         display.update { it.copy(loading = true, failed = false, page = null) }
         active = scope.launch {
             try {
@@ -117,14 +161,24 @@ internal class PlaySearch(
                     return@launch
                 }
                 ensureActive()
-                val response = request(words.trim(), lang)
+                // Only a finished request can suppress the next delay. Discard a
+                // previous error too if this is an explicit retry of that key.
+                if (key == last) {
+                    last = null
+                    lastPage = null
+                }
+                val response = request(key.first, lang)
                 ensureActive()
+                last = key
+                lastPage = response
                 display.update { it.copy(page = response, loading = false) }
                 showPause()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 ensureActive()
+                last = key
+                lastPage = null
                 display.update { it.copy(loading = false, failed = true) }
             }
         }

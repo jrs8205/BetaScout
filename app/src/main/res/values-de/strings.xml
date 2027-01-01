@@ -267,9 +267,9 @@
     <string name="search_play">Aus Google Play</string>
     <string name="search_also">Auch bei Google Play suchen</string>
     <string name="search_enable">Aktivieren</string>
-    <string name="search_notice">Standardmäßig aus. Wenn du auf der Tastatur auf „Suchen“ tippst, werden die Suchbegriffe ohne dein Google-Konto an Google gesendet.</string>
-    <string name="search_offer">Beim Tippen auf „Suchen“ auf der Tastatur gehen deine Suchbegriffe ohne dein Konto an Google. In den Einstellungen kannst du das ausschalten.</string>
-    <string name="search_how">Tippe auf der Tastatur auf „Suchen“, um Google Play zu durchsuchen.</string>
+    <string name="search_notice">Standardmäßig aus. Bei einer Schreibpause von einer Sekunde gehen ab 3 Zeichen die Suchbegriffe ohne dein Konto an Google. Die Suchtaste der Tastatur sendet sie sofort.</string>
+    <string name="search_offer">Bei einer Schreibpause von einer Sekunde gehen ab 3 Zeichen die Suchbegriffe ohne dein Konto an Google. Die Suchtaste der Tastatur sendet sie sofort. In den Einstellungen abschaltbar.</string>
+    <string name="search_how">Für die Suche bei Google Play mindestens 3 Zeichen eingeben und eine Sekunde warten oder die Suchtaste drücken.</string>
     <string name="search_busy">Google Play wird durchsucht…</string>
     <string name="search_no_play">Keine Treffer bei Google Play.</string>
     <string name="search_no_extra">Keine weiteren Treffer bei Google Play.</string>

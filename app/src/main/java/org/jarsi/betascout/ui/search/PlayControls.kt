@@ -38,6 +38,7 @@ internal fun PlaySwitch(controller: PlaySearch) {
 
 @Composable
 internal fun PlayFooter(state: SearchState, locale: Locale, enable: () -> Unit) {
+    if (org.jarsi.betascout.domain.localInput(state.query)) return
     val play = state.play
     val context = LocalContext.current
     val page = play.page

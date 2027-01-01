@@ -65,7 +65,7 @@ internal class SearchSession(
     fun edit(text: String) {
         tabFocus = false
         if (text == query.value) return
-        play?.edit()
+        play?.edit(text)
         query.value = text
         display.update {
             if (text.isBlank()) it.copy(query = text, matches = Matches(), rankedQuery = text)

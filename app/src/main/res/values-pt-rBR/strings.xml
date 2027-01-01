@@ -269,9 +269,9 @@
     <string name="search_play">Do Google Play</string>
     <string name="search_also">Pesquisar também no Google Play</string>
     <string name="search_enable">Ativar</string>
-    <string name="search_notice">Desativado por padrão. Quando você toca em Pesquisar no teclado, os termos são enviados ao Google sem usar sua Conta do Google.</string>
-    <string name="search_offer">Ao tocar em Pesquisar no teclado, os termos são enviados ao Google sem sua conta. Você pode desativar isso nas configurações.</string>
-    <string name="search_how">Toque em Pesquisar no teclado para buscar no Google Play.</string>
+    <string name="search_notice">Desativada por padrão. Ao digitar pelo menos 3 caracteres e pausar por um segundo, a pesquisa é enviada ao Google sem sua conta. A tecla de pesquisa do teclado envia na hora.</string>
+    <string name="search_offer">Ao digitar pelo menos 3 caracteres e pausar por um segundo, a pesquisa é enviada ao Google sem sua conta. A tecla de pesquisa do teclado envia na hora. Desative nas configurações.</string>
+    <string name="search_how">Para pesquisar no Google Play, digite pelo menos 3 caracteres e aguarde um segundo ou toque em Pesquisar.</string>
     <string name="search_busy">Pesquisando no Google Play…</string>
     <string name="search_no_play">Nenhum resultado no Google Play.</string>
     <string name="search_no_extra">Nenhum outro resultado no Google Play.</string>

@@ -270,9 +270,9 @@
     <string name="search_play">From Google Play</string>
     <string name="search_also">Also search Google Play</string>
     <string name="search_enable">Turn on</string>
-    <string name="search_notice">Off by default. When you press Search on the keyboard, your search terms are sent to Google without your Google account.</string>
-    <string name="search_offer">Search terms go to Google without your account when you press Search on the keyboard. You can turn this off in Settings.</string>
-    <string name="search_how">Press Search on the keyboard to search Google Play.</string>
+    <string name="search_notice">Off by default. While you type, Google gets your search terms without your account after a one-second pause (3 characters minimum). The keyboard Search key sends them immediately.</string>
+    <string name="search_offer">While you type, Google gets your search terms without your account after a one-second pause (3 characters minimum). The keyboard Search key sends them immediately. Turn off in Settings.</string>
+    <string name="search_how">To search Google Play, type at least 3 characters and pause for a second or press Search.</string>
     <string name="search_busy">Searching Google Play…</string>
     <string name="search_no_play">No results on Google Play.</string>
     <string name="search_no_extra">No additional results on Google Play.</string>
