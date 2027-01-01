@@ -107,33 +107,9 @@ The full privacy policy lives in [PRIVACY.md](PRIVACY.md).
 
 ## Run your own catalog server
 
-The [server notes](cloudflare/catalog-worker/README.md) describe the project's deployment.
-Before enabling the nightly [harvest](harvester/README.md) in your own copy, replace
-the project-specific settings.
-
-1. Create your own catalog KV namespace and hints D1 database. In
-   `cloudflare/catalog-worker/wrangler.jsonc`, set the service name, the `CATALOG`
-   binding's `id`, the `HINTS` binding's `database_name` and `database_id`, and an
-   unused rate limiter `namespace_id`. Apply `migrations/0001_hints.sql` to that database.
-2. Use the same KV identifier for `--namespace-id` in `harvester/src/publish.js`.
-   Set a new secret `HINTS_TOKEN` on your server and in the repository. Deploy the server.
-3. In `.github/workflows/harvest.yml`, set **both** `HINTS_URL` entries to your server's
-   HTTPS `/hints` URL for fetching and consuming hints. Create the repository secrets
-   `CLOUDFLARE_API_TOKEN` (KV list, write and delete), `GPLAY_EMAIL` and
-   `GPLAY_AAS_TOKEN` (a dedicated throwaway account). Run the harvest and check that
-   the published [v3 catalog](harvester/SCHEMA.md) is available on your server.
-
-Serve `GET /v3/catalog.json` and `POST /hints` over HTTPS. Return 204 for
-accepted hints. A v2-only server cannot update this app. If v3 is missing, the
-app keeps the last available copy and tries v3 again later.
-
-In **Settings → Catalog server**, enter the final HTTPS base address and save.
-Neither request follows redirects. A port and a path prefix are allowed if both
-routes are served under that prefix. The default is the project’s server
-`https://betascout-catalog.jarsi.workers.dev`. Changing servers, including
-**Restore default** followed by **Save**, turns sharing off. The bundled copy
-is used until the new server supplies its catalog. Sharing can resume once
-that happens and you have opted in for that server.
+The default is the project’s server `https://betascout-catalog.jarsi.workers.dev`.
+Follow the [self-hosting guide](docs/self-hosting.md) to publish
+your own catalog and connect the app to it.
 
 ## Building from source
 
