@@ -197,6 +197,10 @@
     <string name="account_signout_failed">No se pudo cerrar la sesión. Vuelve a intentarlo.</string>
     <string name="account_clear_body">BetaScout borrará los resultados de las betas de todas las cuentas, el resumen de la última verificación, la sesión local y las cookies de inicio de sesión. Vuelve a iniciar sesión y toca «%1$s» para actualizar los resultados de las aplicaciones instaladas.</string>
     <string name="account_clear_confirm">Borrar datos</string>
+    <string name="scan_checked_total">Se han revisado %1$d de %2$d</string>
+    <string name="scan_duration">Duración %1$d min %2$d s</string>
+    <string name="scan_all">Todas</string>
+    <string name="scan_open_detail">Abrir detalles de la aplicación</string>
     <string name="scan_show">Mostrar análisis</string>
     <string name="scan_title">Análisis</string>
     <string name="scan_complete">Análisis completo</string>

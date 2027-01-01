@@ -1,5 +1,6 @@
 package org.jarsi.betascout.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -30,12 +31,18 @@ internal fun StatusBadge.style(colors: ColorScheme): BadgeStyle = with(colors) {
 }
 
 @Composable
-internal fun StatusBadgeChip(style: BadgeStyle, modifier: Modifier = Modifier) {
+internal fun StatusBadgeChip(
+    style: BadgeStyle,
+    modifier: Modifier = Modifier,
+    text: String = stringResource(style.label),
+    selected: Boolean = false,
+) {
     Surface(
         modifier = modifier.testTag("status_badge"),
         shape = MaterialTheme.shapes.small,
         color = style.container,
         contentColor = style.content,
+        border = if (selected) BorderStroke(2.dp, style.content) else null,
     ) {
         val font = MaterialTheme.typography.labelMedium
         Row(
@@ -51,7 +58,7 @@ internal fun StatusBadgeChip(style: BadgeStyle, modifier: Modifier = Modifier) {
                         .testTag("open_lock"),
                 )
             }
-            Text(stringResource(style.label), style = font)
+            Text(text, style = font)
         }
     }
 }

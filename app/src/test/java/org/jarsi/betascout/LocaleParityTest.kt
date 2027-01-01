@@ -17,6 +17,8 @@ class LocaleParityTest {
         val formats = mapOf(
             "account_scan_progress" to "1d 2d 3s",
             "scan_fraction" to "1d 2d",
+            "scan_checked_total" to "1d 2d",
+            "scan_duration" to "1d 2d",
             "scan_processed" to "1d 2d",
             "scan_count" to "1s 2d",
             "scan_eta_short" to "1d",
@@ -30,6 +32,16 @@ class LocaleParityTest {
                     .map { it.groupValues[1] + it.groupValues[2] }.sorted().joinToString(" ")
                 assertEquals("$dir $key", expected, args)
                 assertEquals(expected.split(' ').size, line.count { it == '%' })
+            }
+        }
+    }
+
+    @Test fun summaryAndDetailActionAreNamedInEveryLanguage() {
+        for (dir in localeDirs.keys + "values") {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            for (key in listOf("scan_all", "scan_open_detail")) {
+                val line = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+                assertTrue("$dir $key", line.isNotBlank() && '%' !in line)
             }
         }
     }

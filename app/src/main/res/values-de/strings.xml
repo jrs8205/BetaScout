@@ -197,6 +197,10 @@
     <string name="account_signout_failed">Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut.</string>
     <string name="account_clear_body">BetaScout löscht die gespeicherten Beta-Ergebnisse aller Konten, die letzte Scanübersicht, deine lokale Sitzung und die Anmeldecookies. Melde dich erneut an und tippe auf „%1$s“, um aktuelle Ergebnisse für installierte Apps zu erhalten.</string>
     <string name="account_clear_confirm">Daten löschen</string>
+    <string name="scan_checked_total">%1$d von %2$d geprüft</string>
+    <string name="scan_duration">Dauer %1$d min %2$d s</string>
+    <string name="scan_all">Alle</string>
+    <string name="scan_open_detail">App-Details öffnen</string>
     <string name="scan_show">Scan anzeigen</string>
     <string name="scan_title">Scan</string>
     <string name="scan_complete">Scan abgeschlossen</string>

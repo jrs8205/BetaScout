@@ -32,6 +32,9 @@ data class ScanFrame(
     val finishing: Boolean = false,
     val cancelling: Boolean = false,
     val end: ScanEnd? = null,
+    /** Elapsed time at admission and termination, separate from the page intervals used for ETA. */
+    val admittedMs: Long? = null,
+    val endedMs: Long? = null,
 ) {
     val total get() = targets.orEmpty().size
     val done get() = pages.size
@@ -41,7 +44,7 @@ data class ScanFrame(
         (targets == null || current != null)
 
     fun next(event: ScanEvent, nowMs: Long): ScanFrame = when (event) {
-        ScanEvent.Admitted -> this
+        ScanEvent.Admitted -> copy(admittedMs = admittedMs ?: nowMs)
         is ScanEvent.Plan -> copy(targets = event.targets)
         is ScanEvent.Page -> {
             check(current?.packageName == event.packageName)

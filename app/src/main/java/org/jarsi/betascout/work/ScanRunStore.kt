@@ -33,12 +33,12 @@ class ScanAttempt(
     }
 
     @Synchronized
-    fun finish(end: ScanEnd) {
+    fun finish(end: ScanEnd, nowMs: Long = android.os.SystemClock.elapsedRealtime()) {
         cancelAction = null
         val last = state.value
         if (last.end != null) return
         val reason = if (last.cancelling && end == ScanEnd.INTERRUPTED) ScanEnd.CANCELLED else end
-        state.value = last.copy(end = reason, cancelling = false)
+        state.value = last.copy(end = reason, cancelling = false, endedMs = nowMs)
     }
 
     @Synchronized

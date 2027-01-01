@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import org.jarsi.betascout.ui.applist.AppRow
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -65,7 +66,7 @@ class ScanNavigationTest {
 
     // Inspect unmerged geometry on the UI thread. Decorative icons need
     // no spoken description or extra accessibility focus for these checks.
-    private data class Node(val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean)
+    private data class Node(val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean, val selected: Boolean?)
 
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     private fun nodes(): List<Node> {
@@ -76,7 +77,8 @@ class ScanNavigationTest {
             if (!rect.isEmpty) {
                 val text = node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
                 val tag = node.config.getOrNull(SemanticsProperties.TestTag)
-                result.add(Node(text, tag, rect, node.size.width > rect.width() + 1 || node.size.height > rect.height() + 1))
+                result.add(Node(text, tag, rect, node.size.width > rect.width() + 1 || node.size.height > rect.height() + 1,
+                    node.config.getOrNull(SemanticsProperties.Selected)))
             }
             node.children.forEach(::walk)
         }
@@ -180,7 +182,7 @@ class ScanNavigationTest {
         gesture(target.centerX(), target.centerY())
     }
 
-    private fun inject(manual: Boolean = false, check: (ScanAttempt) -> Unit) {
+    private fun inject(manual: Boolean = false, installedIndex: Int? = null, check: (ScanAttempt) -> Unit) {
         assumeDisposableInstall()
         val settings = app.settings
         assumeTrue(runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT)
@@ -200,7 +202,9 @@ class ScanNavigationTest {
             try {
                 host = activity
                 app.scanRuns.publish(run, ScanEvent.Admitted, 0)
-                val plan = List(80) { ScanTarget("app$it", sampleName(it)) }
+                val plan = List(80) {
+                    ScanTarget(if (it == installedIndex) "com.android.settings" else "app$it", sampleName(it))
+                }
                 app.scanRuns.publish(run, ScanEvent.Plan(plan), 1)
                 // Wait for this specific injection in the real host, before any tap.
                 locate(checking(0))
@@ -347,7 +351,7 @@ class ScanNavigationTest {
         val german = scaledContent {
             Column(Modifier.width(320.dp)) {
                 view.results.forEachIndexed { index, result ->
-                    ScanRow(view.frame.targets!![index], result, false, false, 128.dp)
+                    ScanRow(view.frame.targets!![index], result, false, false, 128.dp, openDetail = {})
                 }
                 AppRow(sample, {}, Modifier.testTag("installed"))
             }
@@ -413,6 +417,114 @@ class ScanNavigationTest {
         assertEquals(79, run.frame.value.done)
         gesture(c.centerX(), c.centerY())
         locate(context.getString(R.string.tab_watchlist))
+    }
+
+    private fun waitForNode(match: (Node) -> Boolean): Node {
+        repeat(120) {
+            nodes().firstOrNull(match)?.let { return it }
+            SystemClock.sleep(50)
+        }
+        error("Expected node missing from the current layout")
+    }
+
+    private fun tapNode(match: (Node) -> Boolean) {
+        val rect = waitForNode(match).rect
+        gesture(rect.centerX(), rect.centerY())
+    }
+
+    private fun openScan() {
+        tap(context.getString(R.string.scan_show))
+        locate(context.getString(R.string.scan_title))
+        locate("Sample 0")
+    }
+
+    private fun detailAndBack(way: Int, index: Int) {
+        tapNode { it.text == sampleName(index) }
+        waitForNode { it.text?.startsWith("com.android.settings · ") == true }
+        when (way) {
+            0 -> tap(context.getString(R.string.back))
+            1 -> gesture(1, height / 2, dx = width / 2)
+            else -> instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        }
+        locate(context.getString(R.string.scan_title))
+        instrumentation.waitForIdleSync()
+    }
+
+    @Test
+    fun liveResultsOpenDetailAndCancelledSummaryIncludesUntouchedRows() = inject(installedIndex = 0) { run ->
+        openScan()
+        publish(run, openPage)
+        locate(context.getString(R.string.badge_open))
+        detailAndBack(0, 0)
+        run.finish(ScanEnd.CANCELLED, 65_000)
+        locate(context.getString(R.string.scan_cancelled))
+        waitForNode { it.tag == "scan_summary" }
+        locate(context.getString(R.string.scan_checked_total, 1, 80))
+        locate(context.getString(R.string.scan_duration, 1, 5))
+        locate(context.getString(R.string.scan_untouched))
+        waitForNode { it.tag == "filter_ALL" && it.selected == true }
+    }
+
+    @Test
+    fun completeSummaryFiltersAndRestoresPlaceOnEveryDetailReturn() = inject(installedIndex = 20) { run ->
+        openScan()
+        repeat(80) { i -> publish(run, if (i % 2 == 0) openPage else absentPage) }
+        run.finish(ScanEnd.COMPLETE, 671_000)
+        locate(context.getString(R.string.scan_complete))
+        waitForNode { it.tag == "scan_summary" }
+        locate(context.getString(R.string.scan_checked_total, 80, 80))
+        locate(context.getString(R.string.scan_duration, 11, 11))
+        val label = context.getString(R.string.scan_count, context.getString(R.string.badge_open), 40)
+        waitForNode { it.text == label }
+        fun tapOpen() = tapNode { it.tag == "filter_OPEN" }
+        tapOpen()
+        waitForNode { it.tag == "filter_OPEN" && it.selected == true }
+        waitForNode { it.text == "Sample 0" }
+        waitForNode { it.text == "Sample 2" }
+        assertFalse(nodes().any { it.text == longName || it.text == context.getString(R.string.tab_no_beta) })
+        tapOpen()
+        waitForNode { it.tag == "filter_ALL" && it.selected == true }
+        waitForNode { it.text == longName }
+        tapOpen()
+        waitForNode { it.tag == "filter_OPEN" && it.selected == true }
+        repeat(8) {
+            if (nodes().none { it.text == "Sample 20" && !it.clipped }) scrollList(true)
+        }
+        val before = waitForNode { it.text == "Sample 20" && !it.clipped }.rect
+        for (way in 0..2) {
+            detailAndBack(way, 20)
+            waitForNode { it.tag == "filter_OPEN" && it.selected == true }
+            val after = waitForNode { it.text == "Sample 20" }.rect
+            assertEquals("Row offset after Back", before.top.toFloat(), after.top.toFloat(), 2f)
+        }
+        tapNode { it.tag == "filter_ALL" }
+        waitForNode { it.text == longName }
+    }
+
+    @Test
+    fun endedHeaderAndThreeRowsAndBackFitAtDoubleSizeInShortWindow() = inject { run ->
+        listOf(openPage, joinedPage, absentPage, PageResult.Failed).forEach { publish(run, it) }
+        run.finish(ScanEnd.CANCELLED, 65_000)
+        val live = run.asLive()
+        val german = scaledContent {
+            Box(Modifier.width(360.dp).height(312.dp).testTag("short_window")) {
+                ScanScreen(live, expired = false, blocked = false, back = {}, openDetail = {}, cancel = {})
+            }
+        }
+        waitForNode { it.text == german.getString(R.string.scan_cancelled) }
+        val tree = nodes()
+        val window = tree.single { it.tag == "short_window" }.rect
+        val card = tree.single { it.tag == "scan_summary" }
+        val bottom = tree.single { it.tag == "scan_action" }
+        val rows = tree.filter { it.tag == "scan_row" }.sortedBy { it.rect.top }.take(3)
+        assertEquals(3, rows.size)
+        for (node in listOf(card, bottom) + rows) {
+            assertFalse(node.clipped)
+            assertTrue(window.contains(node.rect))
+        }
+        assertTrue(card.rect.bottom <= rows.first().rect.top)
+        assertTrue(rows.last().rect.bottom <= bottom.rect.top)
+        assertTrue(tree.any { it.text == german.getString(R.string.back) && bottom.rect.contains(it.rect) })
     }
 
     @Test

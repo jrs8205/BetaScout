@@ -136,7 +136,9 @@ fun BetaScoutNavHost(
                 )
             }
             composable(Routes.SCAN) { entry ->
-                ScanDestination(scan, onBound = { entry.savedStateHandle["bound"] = it }, back = {
+                ScanDestination(scan, onBound = { entry.savedStateHandle["bound"] = it }, openDetail = { pkg ->
+                    if (navController.currentBackStackEntry == entry) navController.navigate(Routes.appDetail(pkg))
+                }, back = {
                     if (navController.currentBackStackEntry == entry) navController.popBackStack()
                 })
             }
