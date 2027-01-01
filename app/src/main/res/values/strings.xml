@@ -135,7 +135,7 @@
     <string name="account_full_scan_button">Scan everything</string>
     <string name="account_dynamic_color">Use device colors (Material You)</string>
     <string name="account_dynamic_color_hint">Colors follow your wallpaper instead of the BetaScout look.</string>
-    <string name="account_privacy_note">BetaScout only reads your own testing pages and never joins a beta on your behalf.</string>
+    <string name="account_privacy_note">During signed-in scans, BetaScout only reads your own testing pages. It never joins a beta for you.</string>
     <string name="share_prompt_title">Help grow the beta catalog</string>
     <string name="share_prompt_body">Help extend the catalog by sending only the package names of newly discovered testing programs to the current catalog server (%1$s). Your account, memberships and device details are never sent. You can turn sharing off at any time.</string>
     <string name="share_prompt_enable">Enable</string>
@@ -247,4 +247,19 @@
     <string name="search_unknown">Beta program · Unknown</string>
     <string name="search_verified">Last verified</string>
     <string name="search_absent">Not installed</string>
+    <string name="search_play">From Google Play</string>
+    <string name="search_also">Also search Google Play</string>
+    <string name="search_enable">Turn on</string>
+    <string name="search_notice">Off by default. When you press Search on the keyboard, your search terms are sent to Google without your Google account.</string>
+    <string name="search_offer">Search terms go to Google without your account when you press Search on the keyboard. You can turn this off in Settings.</string>
+    <string name="search_how">Press Search on the keyboard to search Google Play.</string>
+    <string name="search_busy">Searching Google Play…</string>
+    <string name="search_no_play">No results on Google Play.</string>
+    <string name="search_no_extra">No additional results on Google Play.</string>
+    <string name="search_blocked">Google Play blocked the search or needs your consent.</string>
+    <string name="search_offline">Could not connect to Google Play or the request timed out.</string>
+    <string name="search_layout">Could not read the Google Play results.</string>
+    <string name="search_service">Google Play search is unavailable.</string>
+    <string name="search_paused">Google Play refused the request. Play search is paused for one hour.</string>
+    <string name="search_setting_error">Could not read or save the Play search setting.</string>
 </resources>

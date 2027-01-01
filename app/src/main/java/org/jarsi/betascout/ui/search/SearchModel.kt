@@ -9,6 +9,7 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import org.jarsi.betascout.data.settings.SettingsRepository
 import org.jarsi.betascout.domain.AppRepository
 import org.jarsi.betascout.data.betadb.CatalogIndex
 import org.jarsi.betascout.data.betadb.CatalogService
@@ -19,18 +20,21 @@ internal data class SearchState(
     val loading: Boolean = true,
     val unavailable: Boolean = false,
     val rankedQuery: String = query,
+    val play: PlayState = PlayState(),
 ) {
     val noMatches: Boolean get() = query.isNotBlank() && query == rankedQuery &&
-        !loading && !unavailable && matches == Matches()
+        !loading && !unavailable && matches == Matches() && play.page == null && !play.loading
 }
 
 @HiltViewModel
 internal class SearchModel @Inject constructor(
     repository: AppRepository,
     service: CatalogService,
+    settings: SettingsRepository,
     @ApplicationContext context: Context,
 ) : ViewModel() {
-    val session = SearchSession(viewModelScope, repository, service.snapshots, context.packageName)
+    val play = PlaySearch(viewModelScope, settings)
+    val session = SearchSession(viewModelScope, repository, service.snapshots, context.packageName, play = play)
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,6 +44,7 @@ internal class SearchSession(
     private val snapshots: Flow<CatalogIndex?>,
     private val own: String,
     private val worker: CoroutineDispatcher = Dispatchers.Default,
+    val play: PlaySearch? = null,
 ) {
     private val query = MutableStateFlow("")
     private val display = MutableStateFlow(SearchState())
@@ -60,6 +65,7 @@ internal class SearchSession(
     fun edit(text: String) {
         tabFocus = false
         if (text == query.value) return
+        play?.edit()
         query.value = text
         display.update {
             if (text.isBlank()) it.copy(query = text, matches = Matches(), rankedQuery = text)
@@ -71,8 +77,13 @@ internal class SearchSession(
     private var lastCatalog = Pair<CatalogIndex?, Boolean>(null, false)
     private data class Local(val index: SearchIndex, val hasCatalog: Boolean, val unavailable: Boolean)
 
+    private data class SearchInput(
+        val local: Local, val words: String, val ready: Boolean?, val play: PlayState,
+    )
+
     fun resume(locale: Locale) {
         visible?.cancel()
+        play?.enter(locale)
         visible = scope.launch {
             val finished = MutableStateFlow(false)
             launch {
@@ -96,20 +107,41 @@ internal class SearchSession(
                 val index = withContext(worker) { SearchIndex(apps, snapshot, own) }
                 Local(index, snapshot != null, unavailable) to ready
             }
-            combine(local, query) { (data, ready), words ->
-                val found = withContext(worker) { data.index.search(words, locale) }
-                SearchState(words, found, !data.hasCatalog && !data.unavailable, ready == false || data.unavailable)
-            }.catch { failure ->
+            val remote = play?.state ?: MutableStateFlow(PlayState())
+            combine(local, query, remote) { (data, ready), words, status ->
+                SearchInput(data, words, ready, status)
+            }.mapLatest { (data, words, ready, status) ->
+                val loading = !data.hasCatalog && !data.unavailable
+                val extra = if (loading) emptyList() else status.page?.hits.orEmpty().map {
+                    SearchRow(it.pkg, it.title, it.developer)
+                }
+                val found = withContext(worker) { data.index.search(words, locale, extra) }
+                SearchState(words, found, loading, ready == false || data.unavailable, play = status)
+            }.retryWhen { failure, _ ->
                 if (failure is CancellationException) throw failure
-                emit(SearchState(query.value, loading = false, unavailable = true))
+                emit(SearchState(query.value, loading = false, unavailable = true, play = remote.value))
+                delay(2000)
+                true
             }.collect { result ->
-                if (result.query == query.value) display.value = result
+                if (result.query == query.value && remote.value == result.play) {
+                    display.value = if (result.loading && result.play.page?.hits?.isNotEmpty() == true) {
+                        result.copy(play = result.play.copy(loading = true, page = null))
+                    } else result
+                }
             }
         }
     }
 
+    fun submit() {
+        // The network request has finished, but its hits are still waiting
+        // for classification. Guard the raw page even before the next render.
+        if (display.value.loading && play?.state?.value?.page?.hits?.isNotEmpty() == true) return
+        play?.submit(query.value)
+    }
+
     fun pause() {
         tabFocus = false
+        play?.leave()
         visible?.cancel()
     }
 }

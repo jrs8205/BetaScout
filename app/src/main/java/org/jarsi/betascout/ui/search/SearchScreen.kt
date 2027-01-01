@@ -20,6 +20,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,7 +38,8 @@ internal fun SearchScreen(session: SearchSession, open: (String) -> Unit) {
         session.resume(locale)
         onPauseOrDispose { session.pause() }
     }
-    SearchContent(state, locale, session::edit, open, takeFocus = session::takeTabFocus)
+    SearchContent(state, locale, session::edit, open, takeFocus = session::takeTabFocus,
+        submit = { session.submit() }, enable = { session.play?.toggle(true) })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +49,8 @@ internal fun SearchContent(
     locale: Locale,
     edit: (String) -> Unit,
     open: (String) -> Unit,
+    submit: () -> Unit = {},
+    enable: () -> Unit = {},
     takeFocus: () -> Boolean = { false },
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -69,7 +73,7 @@ internal fun SearchContent(
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = LocalContentColor.current),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); submit() }),
                         decorationBox = { input ->
                             Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
                                 if (state.query.isEmpty()) Text(stringResource(R.string.search_hint), maxLines = 1)
@@ -85,7 +89,7 @@ internal fun SearchContent(
                 }
             }
         }
-        if (state.query.isNotBlank() && (!state.loading || matches != Matches())) {
+        if (state.query.isNotBlank() && (!state.loading || matches != Matches() || state.play.enabled != null)) {
             LazyColumn(Modifier.fillMaxWidth().testTag("results"), state = list) {
                 fun section(title: Int, rows: List<SearchRow>, installed: Boolean = false) {
                     if (rows.isEmpty()) return
@@ -103,11 +107,13 @@ internal fun SearchContent(
                 section(R.string.search_phone, matches.phone, installed = true)
                 section(R.string.search_catalog, matches.catalog)
                 if (matches.more) item { Text(stringResource(R.string.search_more)) }
+                section(R.string.search_play, matches.play)
                 if (state.loading) item { Text(stringResource(R.string.search_loading)) }
                 if (state.unavailable) item { Text(stringResource(R.string.search_unavailable)) }
                 if (state.noMatches) {
                     item { Text(stringResource(R.string.search_empty)) }
                 }
+                item("play_footer") { PlayFooter(state, locale, enable) }
             }
         } else if (state.query.isNotBlank()) Text(stringResource(R.string.search_loading))
     }
@@ -125,6 +131,14 @@ private fun SearchItem(row: SearchRow, click: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("result:" + row.pkg).clickable(onClick = click),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val secondary = row.developer ?: row.pkg
+        if (LocalDensity.current.fontScale < 1.5f) {
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.size(36.dp).clearAndSetSemantics { }) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(row.name.firstOrNull()?.let { if (it.isHighSurrogate()) row.name.take(2) else it.uppercase() }.orEmpty(), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
         if (LocalDensity.current.fontScale >= 1.5f) {
             Text(row.name + " · " + secondary, Modifier.weight(1f), maxLines = 1,
                 overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)

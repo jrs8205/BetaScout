@@ -143,6 +143,8 @@ class CatalogSwitchTest {
         }
         val saved = PlaySession("test@example.org", "SID=fixture", 7)
         assertEquals(CatalogChoice(original, pending = false, sharing = true), prefs.readCatalog())
+        assertFalse(prefs.readPlaySearch())
+        prefs.setPlaySearch(true)
         assertTrue(prefs.sharePromptShown.first())
         assertEquals(SessionRead.Present(saved), prefs.readPlaySession())
         val destination = requireNotNull(prefs.destination(saved))

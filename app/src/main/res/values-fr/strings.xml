@@ -132,7 +132,7 @@
     <string name="account_full_scan_button">Tout analyser</string>
     <string name="account_dynamic_color">Utiliser les couleurs de l\'appareil (Material You)</string>
     <string name="account_dynamic_color_hint">Les couleurs suivent votre fond d\'écran au lieu du style BetaScout.</string>
-    <string name="account_privacy_note">BetaScout lit uniquement vos propres pages de test et ne rejoint jamais une bêta à votre place.</string>
+    <string name="account_privacy_note">Lors des vérifications avec votre compte, BetaScout lit uniquement vos pages de test. Vous ne rejoignez jamais une bêta automatiquement.</string>
     <string name="share_prompt_title">Aidez à enrichir le catalogue de bêtas</string>
     <string name="share_prompt_body">Aidez à enrichir le catalogue en envoyant uniquement les noms de paquet des nouveaux programmes de test au serveur du catalogue actuel (%1$s). Aucune information sur votre compte, vos adhésions ou votre appareil n’est envoyée. Vous pouvez arrêter à tout moment.</string>
     <string name="share_prompt_enable">Activer</string>
@@ -244,4 +244,19 @@
     <string name="search_unknown">Programme bêta · Inconnu</string>
     <string name="search_verified">Dernière confirmation</string>
     <string name="search_absent">Non installée</string>
+    <string name="search_play">Sur Google Play</string>
+    <string name="search_also">Rechercher aussi sur Google Play</string>
+    <string name="search_enable">Activer</string>
+    <string name="search_notice">Désactivé par défaut. Quand vous utilisez la touche Rechercher du clavier, les termes sont envoyés à Google sans utiliser votre compte Google.</string>
+    <string name="search_offer">Quand vous utilisez la touche Rechercher du clavier, les termes sont envoyés à Google sans votre compte. Vous pouvez désactiver cette option dans les paramètres.</string>
+    <string name="search_how">Appuyez sur Rechercher sur le clavier pour chercher sur Google Play.</string>
+    <string name="search_busy">Recherche sur Google Play…</string>
+    <string name="search_no_play">Aucun résultat sur Google Play.</string>
+    <string name="search_no_extra">Aucun autre résultat sur Google Play.</string>
+    <string name="search_blocked">Google Play a bloqué la recherche ou demande votre consentement.</string>
+    <string name="search_offline">Connexion à Google Play impossible ou délai dépassé.</string>
+    <string name="search_layout">Impossible de lire les résultats de Google Play.</string>
+    <string name="search_service">La recherche sur Google Play est indisponible.</string>
+    <string name="search_paused">Google Play a refusé la demande. Recherche suspendue pendant une heure.</string>
+    <string name="search_setting_error">Impossible de lire ou enregistrer le réglage de recherche.</string>
 </resources>

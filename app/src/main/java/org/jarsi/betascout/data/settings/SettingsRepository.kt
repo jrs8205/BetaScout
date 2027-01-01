@@ -640,6 +640,21 @@ class SettingsRepository internal constructor(
 
     suspend fun addReportedPackages(packages: Set<String>) = acknowledge(CatalogServer(), packages)
 
+    private val playSearchKey = booleanPreferencesKey("play_search")
+    val playSearch: Flow<Boolean?> = store.data.map<Preferences, Boolean?> { it[playSearchKey] == true }
+        .retryWhen { failure, attempt ->
+            if (failure !is java.io.IOException) return@retryWhen false
+            emit(null)
+            pauseBeforeStoreRetry(attempt)
+            true
+        }
+
+    suspend fun readPlaySearch() = store.data.first()[playSearchKey] == true
+
+    suspend fun setPlaySearch(enabled: Boolean) {
+        store.edit { it[playSearchKey] = enabled }
+    }
+
     private val useDynamicColorKey = booleanPreferencesKey("use_dynamic_color")
 
     /** Opt-in Material You: the brand palette is the default so the app looks the

@@ -11,12 +11,34 @@ import org.junit.Test
  * so Android 13+ offers it as a per-app language.
  */
 class LocaleParityTest {
+    @Test fun offerNamesTheKeyboardAndFinnishMessagesAreExplicit() {
+        val keyboards = mapOf("values" to "keyboard", "values-fi" to "näppäimistön", "values-de" to "Tastatur",
+            "values-es" to "teclado", "values-fr" to "clavier", "values-it" to "tastiera", "values-pt-rBR" to "teclado")
+        fun value(dir: String, key: String) = File(resDir, "$dir/strings.xml").readText()
+            .substringAfter("name=\"$key\">", "").substringBefore("</string>")
+        for ((dir, word) in keyboards) assertTrue(dir, word in value(dir, "search_offer"))
+        assertEquals("Kun painat näppäimistön hakupainiketta, hakusanat lähetetään Googlelle ilman Google-tiliäsi. " +
+            "Voit kytkeä haun pois asetuksista.", value("values-fi", "search_offer"))
+        assertEquals("Google Playhin ei saatu yhteyttä, tai haku kesti liian kauan.", value("values-fi", "search_offline"))
+        assertEquals("Google Play ei ottanut hakua vastaan. Play-haku on tunnin tauolla.", value("values-fi", "search_paused"))
+        assertEquals("Kirjautuneena BetaScout lukee skannauksessa vain omia testisivujasi. " +
+            "Se ei koskaan liity betoihin puolestasi.", value("values-fi", "account_privacy_note"))
+    }
+
     @Test fun searchLabelsInAllLanguages() {
         val labels = mapOf("tab_search" to "Haku", "search_phone" to "Puhelimessasi",
             "search_catalog" to "Katalogista", "search_verified" to "Viimeksi vahvistettu",
-            "open_play_page" to "Avaa Playssa")
+            "search_play" to "Google Playsta", "search_also" to "Hae myös Google Playsta",
+            "search_enable" to "Ota käyttöön", "open_play_page" to "Avaa Playssa")
         for (dir in localeDirs.keys + "values") {
             val xml = File(resDir, "$dir/strings.xml").readText()
+            for (key in listOf("search_notice", "search_offer", "search_how", "search_busy",
+                "search_no_play", "search_no_extra", "search_blocked", "search_offline", "search_layout",
+                "search_service", "search_paused", "search_setting_error", "search_empty", "search_loading",
+                "search_unavailable", "search_more", "search_known", "search_unknown", "search_absent")) {
+                val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+                assertTrue("$dir $key", value.isNotBlank() && '%' !in value)
+            }
             for ((key, finnish) in labels) {
                 val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
                 assertTrue("$dir $key", value.isNotBlank() && '%' !in value)

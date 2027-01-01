@@ -11,6 +11,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SearchScreenTest {
+    @Test fun offerAndKeyboardHaveSeparateActions() {
+        val calls = java.util.concurrent.atomic.AtomicInteger()
+        val words = mutableStateOf("fixture")
+        val enabled = mutableStateOf(false)
+        CatalogSurface().show({
+            SearchContent(SearchState(words.value, loading = false, play = PlayState(enabled.value)), Locale.US,
+                { words.value = it }, {}, { calls.incrementAndGet() }, { enabled.value = true })
+        }) {
+            click(R.string.search_enable)
+            label(R.string.search_how)
+            assertEquals(0, calls.get())
+            val field = await { it.isEditable }
+            assertTrue(field.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            val args = Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "another")
+            }
+            assertTrue(field.refresh() && field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args))
+            val edited = await { it.isEditable && "another" in it.text?.toString().orEmpty() }
+            assertEquals(0, calls.get())
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                assertTrue(edited.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id))
+                await { calls.get() == 1 && it.isEditable }
+            }
+            hideKeyboard()
+        }
+    }
+
     @Test fun typedResultsOpenDetailOrFacts() {
         val opened = AtomicReference<String>()
         val phone = SearchRow("org.phone", "Phone result")

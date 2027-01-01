@@ -148,6 +148,7 @@ fun BetaScoutNavHost(
             }
             composable(Routes.ACCOUNT) { entry ->
                 AccountScreen(
+                    search = search,
                     scanViewModel = scan,
                     onOpenScan = fromStrip,
                     onBack = null,

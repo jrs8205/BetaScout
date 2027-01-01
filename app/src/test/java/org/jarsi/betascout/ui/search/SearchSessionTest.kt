@@ -70,11 +70,50 @@ class SearchSessionTest {
         s.pause()
     }
 
-    @Test fun readyRowsSurviveTypingAndResume() = runTest {
+    @Test fun unavailableCatalogRetainsPlaySheetWhileResuming() = runTest {
+        val prefs = org.jarsi.betascout.data.settings.SettingsRepository(
+            org.jarsi.betascout.data.settings.FlakyStore(), org.jarsi.betascout.data.settings.SessionCookieCipher())
+        prefs.setPlaySearch(true)
+        val play = PlaySearch(backgroundScope, prefs, { _, _ ->
+            org.jarsi.betascout.data.remote.PlayPage(listOf(
+                org.jarsi.betascout.data.remote.PlayHit("org.game", "Game", "Developer")))
+        }, { 0 })
+        val repo = FakeAppRepository()
+        val s = SearchSession(backgroundScope, repo, flowOf(null), "own", StandardTestDispatcher(testScheduler), play)
+        s.resume(Locale.US)
+        runCurrent()
+        s.edit("game")
+        s.submit()
+        runCurrent()
+        val row = s.state.value.matches.play.single()
+        assertTrue(s.state.value.unavailable)
+        val seen = mutableListOf<SearchState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { s.state.collect { seen += it } }
+        s.pause()
+        repo.seedGate = CompletableDeferred()
+        s.resume(Locale.US)
+        runCurrent()
+        assertEquals(2, repo.ensureSeededCalls)
+        assertFalse(repo.seedGate!!.isCompleted)
+        repo.seedGate!!.complete(Unit)
+        runCurrent()
+        for (frame in seen) {
+            assertFalse(frame.loading)
+            assertTrue(frame.unavailable)
+            assertEquals(listOf(row), frame.matches.play)
+            assertEquals(row, frame.matches.sheet("org.game"))
+        }
+        s.pause()
+    }
+
+    @Test fun readyRowsAndOfferSurviveTypingAndResume() = runTest {
+        val prefs = org.jarsi.betascout.data.settings.SettingsRepository(
+            org.jarsi.betascout.data.settings.FlakyStore(), org.jarsi.betascout.data.settings.SessionCookieCipher())
+        val play = PlaySearch(backgroundScope, prefs, { _, _ -> error("no submission") }, { 0 })
         val catalog = CatalogIndex(CatalogServer(), null,
             mapOf("org.abc" to BetaProgramInfo("org.abc", "Abc")), emptyMap())
         val s = SearchSession(backgroundScope, FakeAppRepository(), flowOf(catalog), "own",
-            StandardTestDispatcher(testScheduler))
+            StandardTestDispatcher(testScheduler), play)
         s.resume(Locale.US)
         s.edit("a")
         runCurrent()
@@ -89,8 +128,97 @@ class SearchSessionTest {
         assertEquals(listOf("a", "ab"), seen.map { it.query }.distinct())
         for (frame in seen) {
             assertFalse(frame.loading)
+            assertEquals(false, frame.play.enabled)
             assertEquals("Abc", frame.matches.sheet("org.abc")?.name)
         }
+        s.pause()
+    }
+
+    @Test fun editsNeverSendWordsBeforeSubmitEvenAfterResume() = runTest {
+        val prefs = org.jarsi.betascout.data.settings.SettingsRepository(
+            org.jarsi.betascout.data.settings.FlakyStore(), org.jarsi.betascout.data.settings.SessionCookieCipher())
+        prefs.setPlaySearch(true)
+        val requests = mutableListOf<String>()
+        val play = PlaySearch(backgroundScope, prefs, { words, _ ->
+            requests += words
+            org.jarsi.betascout.data.remote.PlayPage()
+        }, { 0 })
+        val session = SearchSession(backgroundScope, FakeAppRepository(), flowOf(null), "own",
+            StandardTestDispatcher(testScheduler), play)
+        repeat(2) { pass ->
+            session.resume(Locale.US)
+            runCurrent()
+            assertEquals(true, session.state.value.play.enabled)
+            assertEquals(List(pass) { "te" }, requests)
+            for (edit in listOf("t", "te")) {
+                session.edit(edit)
+                advanceTimeBy(5_000)
+                runCurrent()
+                assertEquals("Unexpected send after '$edit' in pass $pass", List(pass) { "te" }, requests)
+            }
+            session.submit()
+            runCurrent()
+            assertEquals(List(pass + 1) { "te" }, requests)
+            session.pause()
+            runCurrent()
+        }
+    }
+
+    @Test fun playHitsAreReclassifiedOnCatalogReplacementWithoutSendingAgain() = runTest {
+        val prefs = org.jarsi.betascout.data.settings.SettingsRepository(
+            org.jarsi.betascout.data.settings.FlakyStore(), org.jarsi.betascout.data.settings.SessionCookieCipher())
+        prefs.setPlaySearch(true)
+        val index = MutableStateFlow<CatalogIndex?>(null)
+        val requests = mutableListOf<String>()
+        val play = PlaySearch(backgroundScope, prefs, { words, _ ->
+            requests += words
+            org.jarsi.betascout.data.remote.PlayPage(listOf(
+                org.jarsi.betascout.data.remote.PlayHit("org.game", "Game", "Developer")))
+        }, { 0 })
+        val repo = FakeAppRepository().apply { seedGate = CompletableDeferred() }
+        var resumeGate = CompletableDeferred(Unit)
+        val snapshots = flow { resumeGate.await(); emitAll(index) }
+        val s = SearchSession(backgroundScope, repo, snapshots, "own",
+            StandardTestDispatcher(testScheduler), play)
+        s.resume(Locale.US)
+        runCurrent()
+        s.edit("term")
+        s.submit()
+        runCurrent()
+        assertTrue(s.state.value.loading)
+        assertTrue(s.state.value.matches.play.isEmpty())
+        assertNull(s.state.value.play.page)
+        assertTrue("The footer must still show the busy message", s.state.value.play.loading)
+        s.submit()
+        runCurrent()
+        assertEquals(listOf("term"), requests)
+        index.value = CatalogIndex(CatalogServer(), null,
+            mapOf("org.game" to BetaProgramInfo("org.game", "Local name")), emptyMap())
+        runCurrent()
+        assertTrue(s.state.value.matches.play.isEmpty())
+        assertEquals("Local name", s.state.value.matches.catalog.single().name)
+        val seen = mutableListOf<SearchState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { s.state.collect { seen += it } }
+        s.pause()
+        repo.seedGate!!.complete(Unit)
+        resumeGate = CompletableDeferred()
+        s.resume(Locale.US)
+        runCurrent()
+        resumeGate.complete(Unit)
+        runCurrent()
+        for (frame in seen) {
+            assertFalse(frame.loading)
+            assertTrue(frame.matches.play.isEmpty())
+            assertEquals("Local name", frame.matches.sheet("org.game")?.name)
+        }
+        index.value = null
+        runCurrent()
+        assertTrue(s.state.value.unavailable)
+        assertEquals("Developer", s.state.value.matches.play.single().developer)
+        play.toggle(false)
+        runCurrent()
+        assertNull(s.state.value.matches.sheet("org.game"))
+        assertEquals(listOf("term"), requests)
         s.pause()
     }
 

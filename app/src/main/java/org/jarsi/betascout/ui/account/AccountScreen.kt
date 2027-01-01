@@ -65,13 +65,14 @@ import org.jarsi.betascout.ui.scan.canRequestScan
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountScreen(
+internal fun AccountScreen(
     onBack: (() -> Unit)?,
     signInRequested: Boolean = false,
     onSignInRequestConsumed: () -> Unit = {},
     viewModel: AccountViewModel = hiltViewModel(),
     scanViewModel: ScanStatusViewModel = hiltViewModel(),
     catalogModel: CatalogSettingsModel = hiltViewModel(),
+    search: org.jarsi.betascout.ui.search.SearchModel = hiltViewModel(),
     onOpenScan: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -136,6 +137,7 @@ fun AccountScreen(
             }
 
             CatalogSetting(choice, catalogModel)
+            org.jarsi.betascout.ui.search.PlaySwitch(search.play)
 
             if (state.signedIn) {
                 ScanStatusCard(

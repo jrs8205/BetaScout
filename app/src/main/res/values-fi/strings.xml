@@ -132,7 +132,7 @@
     <string name="account_full_scan_button">Skannaa kaikki</string>
     <string name="account_dynamic_color">Käytä laitteen värejä (Material You)</string>
     <string name="account_dynamic_color_hint">Värit seuraavat taustakuvaa BetaScoutin oman ilmeen sijaan.</string>
-    <string name="account_privacy_note">BetaScout lukee vain omia testisivujasi eikä koskaan liity betoihin puolestasi.</string>
+    <string name="account_privacy_note">Kirjautuneena BetaScout lukee skannauksessa vain omia testisivujasi. Se ei koskaan liity betoihin puolestasi.</string>
     <string name="share_prompt_title">Auta kasvattamaan beta-katalogia</string>
     <string name="share_prompt_body">Voit auttaa kasvattamaan katalogia. Skannauksissa löytyneistä uusista testiohjelmista lähetetään vain sovellusten pakettinimet käytössä olevalle katalogipalvelimelle (%1$s). Tietoja tilistäsi, jäsenyyksistäsi tai laitteestasi ei koskaan lähetetä. Voit lopettaa jakamisen milloin tahansa.</string>
     <string name="share_prompt_enable">Ota käyttöön</string>
@@ -244,4 +244,19 @@
     <string name="search_unknown">Betaohjelma · Ei tietoa</string>
     <string name="search_verified">Viimeksi vahvistettu</string>
     <string name="search_absent">Ei asennettu</string>
+    <string name="search_play">Google Playsta</string>
+    <string name="search_also">Hae myös Google Playsta</string>
+    <string name="search_enable">Ota käyttöön</string>
+    <string name="search_notice">Oletuksena pois käytöstä. Kun painat näppäimistön hakupainiketta, hakusanat lähetetään Googlelle ilman Google-tiliäsi.</string>
+    <string name="search_offer">Kun painat näppäimistön hakupainiketta, hakusanat lähetetään Googlelle ilman Google-tiliäsi. Voit kytkeä haun pois asetuksista.</string>
+    <string name="search_how">Hae Google Playsta näppäimistön hakupainikkeella.</string>
+    <string name="search_busy">Haetaan Google Playsta…</string>
+    <string name="search_no_play">Google Playsta ei löytynyt osumia.</string>
+    <string name="search_no_extra">Google Playsta ei löytynyt lisää osumia.</string>
+    <string name="search_blocked">Google Play esti haun tai pyytää suostumustasi.</string>
+    <string name="search_offline">Google Playhin ei saatu yhteyttä, tai haku kesti liian kauan.</string>
+    <string name="search_layout">Google Playn hakutuloksia ei voitu lukea.</string>
+    <string name="search_service">Google Playn haku ei ole käytettävissä.</string>
+    <string name="search_paused">Google Play ei ottanut hakua vastaan. Play-haku on tunnin tauolla.</string>
+    <string name="search_setting_error">Play-haun asetusta ei voitu lukea tai tallentaa.</string>
 </resources>
