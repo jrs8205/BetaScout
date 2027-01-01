@@ -127,6 +127,10 @@ class ScanScreenViewModel @Inject constructor(
     private val display = MutableStateFlow<LiveScan?>(null)
     val state = display.asStateFlow()
 
+    // The session observer may hide the projection before the expiry event
+    // clears the plan. Only read the numbers from this destination's attempt.
+    internal val expiryProgress get() = bound.value?.frame?.value?.progress
+
     init {
         viewModelScope.launch {
             combine(runs.latest, runs.lastManual) { current, requested -> current to requested }

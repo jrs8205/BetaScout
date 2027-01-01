@@ -193,6 +193,20 @@
     <string name="account_signout_failed">Disconnessione non riuscita. Riprova.</string>
     <string name="account_clear_body">BetaScout eliminerà i risultati delle beta di tutti gli account, il riepilogo dell’ultima verifica, la sessione locale e i cookie di accesso. Accedi di nuovo e tocca “%1$s” per aggiornare i risultati delle app installate.</string>
     <string name="account_clear_confirm">Elimina dati</string>
+    <plurals name="scan_open_betas">
+        <item quantity="one">%1$d beta aperta</item>
+        <item quantity="many">%1$d beta aperte</item>
+        <item quantity="other">%1$d beta aperte</item>
+    </plurals>
+    <plurals name="scan_app_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d app</item>
+        <item quantity="other">%1$d app</item>
+    </plurals>
+    <string name="scan_elapsed">%1$d min %2$d s</string>
+    <string name="scan_join_now">Puoi partecipare ora</string>
+    <string name="scan_filters">Filtri</string>
+    <string name="scan_all_results">Tutti i risultati</string>
     <string name="scan_checked_total">Verificate %1$d su %2$d</string>
     <string name="scan_duration">Durata %1$d min %2$d s</string>
     <string name="scan_all">Tutte</string>

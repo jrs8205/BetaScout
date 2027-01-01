@@ -40,6 +40,22 @@ class ScanRunStoreTest {
         assertNull(retry.frame.value.targets)
     }
 
+    @Test fun expiryRetainsOnlyTheTwoNumbersEvenAfterSessionDiscard() {
+        for (eventFirst in listOf(true, false)) {
+            val run = attempt()
+            store.publish(run, ScanEvent.Admitted, 10)
+            store.publish(run, plan, 11)
+            store.publish(run, page, 12)
+            if (eventFirst) store.publish(run, ScanEvent.Expired, 13)
+            store.discardOtherSessions(null)
+            val frame = run.frame.value
+            assertEquals(1, frame.ordinal)
+            assertEquals(ScanFrame(end = ScanEnd.EXPIRED, expiredProgress = ScanProgress(1, 2)), frame)
+            assertNull(store.latest.value)
+            assertNull(store.lastManual.value)
+        }
+    }
+
     @Test
     fun `periodic stop unwinds only this child and delivers committed transitions exactly once`() = runTest {
         val run = attempt(false)

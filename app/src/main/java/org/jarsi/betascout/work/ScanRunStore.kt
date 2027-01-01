@@ -44,7 +44,7 @@ class ScanAttempt(
     @Synchronized
     internal fun redact() {
         cancelAction = null
-        state.value = ScanFrame(end = ScanEnd.EXPIRED)
+        state.value = state.value.expired()
     }
 
     /** The shade cancels by work ID directly. Its durable report can precede

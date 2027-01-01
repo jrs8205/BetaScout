@@ -1,6 +1,7 @@
 package org.jarsi.betascout.ui.scan
 
 import android.os.SystemClock
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -23,6 +24,7 @@ import org.jarsi.betascout.ui.components.NameAndStatus
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,9 +59,10 @@ internal fun ScanDestination(
         onPauseOrDispose { }
     }
     val shown = live?.takeIf { owner.signedIn && !owner.needsLogin && it.generation == owner.sessionGeneration }
-    ScanScreen(shown, owner.needsLogin, owner.blocked, back, openDetail) {
-        if (shown != null) screen.cancel(shown.token, owner.sessionGeneration)
-    }
+    ScanScreen(shown, owner.needsLogin, owner.blocked, back, openDetail,
+        cancel = { if (shown != null) screen.cancel(shown.token, owner.sessionGeneration) },
+        expiryProgress = if (owner.needsLogin) screen.expiryProgress else null,
+    )
 }
 
 // Keep the counts on their own line at every font scale when height permits.
@@ -74,6 +77,7 @@ internal fun ScanScreen(
     back: () -> Unit,
     openDetail: (String) -> Unit,
     cancel: () -> Unit,
+    expiryProgress: ScanProgress? = null,
 ) {
     val frame = live?.view?.frame
     val end = when {
@@ -82,40 +86,77 @@ internal fun ScanScreen(
         else -> frame.end
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = compactScanHeader(maxHeight)
         val summary = live?.view?.summary()?.takeUnless { expired }
+        val compact = compactScanHeader(maxHeight)
+        var filtering by remember(live?.token, compact) { mutableStateOf(false) }
+        val close = if (filtering) ({ filtering = false }) else back
+        BackHandler(enabled = filtering) { filtering = false }
         Column(Modifier.fillMaxSize()) {
             if (!compact || summary == null) ScanTitle(back)
-            if (live == null || end == ScanEnd.EXPIRED) {
-                Text(stringResource((end ?: ScanEnd.INTERRUPTED).message(blocked)),
-                    Modifier.weight(1f).padding(horizontal = 16.dp))
-            } else {
-                key(live.token) {
-                    val list = rememberLazyListState()
-                    val following = rememberSaveable { mutableStateOf(true) }
+            when {
+                live == null || end == ScanEnd.EXPIRED || (end != null && summary == null) -> {
+                    // There is no plan to display after expiry or process loss.
+                    val progress = if (end == ScanEnd.EXPIRED) expiryProgress ?: frame?.progress else null
+                    val message = ScanSummary(end ?: ScanEnd.INTERRUPTED, progress?.checked ?: 0,
+                        progress?.total ?: 0, null, emptyMap())
+                    LazyColumn(Modifier.weight(1f)) { item { ScanResultBlock(message, blocked) } }
+                }
+                summary != null -> key(live.token) {
                     var choice by rememberSaveable { mutableStateOf(ScanChoice.ALL) }
                     val selected = summary.resolve(choice)
-                    if (summary == null) {
-                        ScanHeader(live.view, blocked, compact, following.value)
-                    } else {
-                        // A mark or a catalog refresh can remove the last member
-                        // of a category. Do not revive the filter if it returns.
-                        LaunchedEffect(selected, choice) {
-                            if (selected != choice) {
-                                choice = selected
-                                list.requestScrollToItem(0)
-                            }
+                    val sections = remember(live.view, selected, compact) { live.view.sections(selected, compact) }
+                    // Consume the same slot on every restore. A separate key per form
+                    // would leave the old portrait anchor waiting across landscape.
+                    val scroll = rememberSaveable(compact, saver = SummaryScroll.saver(compact)) { SummaryScroll() }
+                    val list = remember(sections, scroll) { scroll.restore(sections) }
+                    SideEffect { scroll.bind(sections, list) }
+                    fun choose(next: ScanChoice) {
+                        choice = selected.toggle(next)
+                        scroll.reset()
+                        list.requestScrollToItem(0)
+                    }
+                    LaunchedEffect(selected, choice) {
+                        if (selected != choice) choice = selected
+                    }
+                    if (compact) {
+                        CompactSummary(summary, blocked, selected, filtering, close) { filtering = !filtering }
+                    }
+                    if (filtering) {
+                        CompactFilters(summary, selected, Modifier.weight(1f)) {
+                            choose(it)
+                            filtering = false
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (compact) ScanTitle(back, compact = true)
-                            ScanSummaryCard(summary, blocked, selected, compact) { next ->
-                                choice = selected.toggle(next)
-                                list.requestScrollToItem(0)
+                    } else {
+                        val targets = live.view.frame.targets.orEmpty()
+                        val filter = if (selected == ScanChoice.ALL) null
+                            else stringResource(selected.filterStyle(MaterialTheme.colorScheme).label)
+                        LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("scan_list")
+                            .semantics { if (filter != null) stateDescription = filter }, state = list) {
+                            if (!compact) {
+                                item("#result") { ScanResultBlock(summary, blocked) }
+                                item("#counts") { ScanCounts(summary, selected, ::choose) }
+                                // The changes section belongs here, before either set of rows.
                             }
+                            fun rows(indices: List<Int>, prefix: String) {
+                                items(indices.size, key = { prefix + targets[indices[it]].packageName }) { position ->
+                                    val i = indices[position]
+                                    ScanRow(targets[i], live.view.results.getOrNull(i), false, true,
+                                        compact, openDetail = openDetail)
+                                }
+                            }
+                            if (sections.joinNow.isNotEmpty()) {
+                                item("#join") { ResultSection(R.string.scan_join_now) }
+                                rows(sections.joinNow, "#join:")
+                                item("#all") { ResultSection(R.string.scan_all_results) }
+                            }
+                            rows(sections.rows, "")
                         }
                     }
-                    ScanList(live.view, list, following, Modifier.weight(1f),
-                        selected, compact, openDetail)
+                }
+                else -> key(live.token) {
+                    val following = rememberSaveable { mutableStateOf(true) }
+                    ScanHeader(live.view, compact, following.value)
+                    ScanList(live.view, following, Modifier.weight(1f), compact, openDetail)
                 }
             }
             val action = when {
@@ -125,7 +166,7 @@ internal fun ScanScreen(
                 else -> R.string.scan_finishing
             }
             OutlinedButton(
-                onClick = if (end != null) back else cancel,
+                onClick = if (end != null) close else cancel,
                 enabled = end != null || frame?.canCancel == true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 0.dp else 8.dp)
                     .testTag("scan_action"),
@@ -136,16 +177,53 @@ internal fun ScanScreen(
     }
 }
 
+// Capture the visible package on demand, both for a live membership update
+// and when Navigation saves the destination while its detail page is open.
+private class SummaryScroll(initial: ScanAnchor = ScanAnchor()) {
+    private var capture: () -> ScanAnchor = { initial }
+
+    fun bind(sections: ScanSections, list: LazyListState) {
+        capture = { sections.anchor(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset) }
+    }
+
+    fun reset() {
+        capture = { ScanAnchor() }
+    }
+
+    fun restore(sections: ScanSections): LazyListState {
+        val anchor = capture()
+        return LazyListState(sections.indexOf(anchor), anchor.offset)
+    }
+
+    companion object {
+        fun saver(compact: Boolean): Saver<SummaryScroll, IntArray> {
+            val form = if (compact) 1 else 0
+            return Saver(
+                save = { scroll -> scroll.capture().let { intArrayOf(form, it.group.ordinal, it.index, it.offset) } },
+                restore = {
+                    if (it.size != 4 || it[0] != form) null
+                    else SummaryScroll(ScanAnchor(ScanGroup.entries[it[1]], it[2], it[3]))
+                },
+            )
+        }
+    }
+}
+
 @Composable
-private fun ScanTitle(back: () -> Unit, compact: Boolean = false) {
+internal fun ResultSection(label: Int) {
+    Text(stringResource(label), Modifier.padding(horizontal = 16.dp, vertical = 6.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+}
+
+@Composable
+private fun ScanTitle(back: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = back) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
         }
         Text(
             stringResource(R.string.scan_title),
-            modifier = if (compact) Modifier.widthIn(max = 84.dp).padding(end = 6.dp) else Modifier,
-            style = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLarge,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -164,15 +242,12 @@ internal fun ScanBar(frame: ScanFrame) {
 }
 
 @Composable
-private fun ScanHeader(view: ScanView, blocked: Boolean, compact: Boolean, following: Boolean) {
+private fun ScanHeader(view: ScanView, compact: Boolean, following: Boolean) {
     val frame = view.frame
     val current = frame.current
     val context = LocalContext.current
     val eta = frame.secondsLeft(SystemClock.elapsedRealtime())
     val message = when {
-        frame.end == ScanEnd.FAILED && frame.done > 0 && frame.pages.all { it == PageResult.Failed } ->
-            stringResource(R.string.account_last_scan_failed, frame.done)
-        frame.end != null -> stringResource(frame.end.message(blocked))
         frame.targets == null -> stringResource(R.string.scan_card_starting)
         !following && current != null -> stringResource(R.string.account_scan_progress,
             frame.ordinal, frame.total, current.label)
@@ -183,7 +258,7 @@ private fun ScanHeader(view: ScanView, blocked: Boolean, compact: Boolean, follo
         verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 8.dp),
     ) {
         if (frame.showFraction) ScanBar(frame)
-        val scroll = key(frame.end, following) { rememberScrollState() }
+        val scroll = key(following) { rememberScrollState() }
         val line = Modifier.horizontalScroll(scroll)
         Row(line, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (frame.showFraction) {
@@ -254,10 +329,8 @@ private fun FollowScan(list: LazyListState, index: Int?, following: MutableState
 @Composable
 private fun ScanList(
     view: ScanView,
-    list: LazyListState,
     following: MutableState<Boolean>,
     modifier: Modifier,
-    selected: ScanChoice,
     compact: Boolean,
     openDetail: (String) -> Unit,
 ) {
@@ -265,12 +338,10 @@ private fun ScanList(
     val index = frame.current?.let { frame.done }
     val anchor = index ?: (frame.done - 1).takeIf { it >= 0 }
     val targets = frame.targets.orEmpty()
-    val indices = remember(view, selected) { view.rowIndices(selected) }
-    val rows: @Composable (LazyListState, Dp?) -> Unit = { state, height ->
+    val rows: @Composable (LazyListState, Dp) -> Unit = { state, height ->
         LazyColumn(Modifier.fillMaxWidth().testTag("scan_list"), state = state) {
-            items(indices.size, key = { targets[indices[it]].packageName }) { position ->
-                val i = indices[position]
-                ScanRow(targets[i], view.results.getOrNull(i), i == index, frame.end != null,
+            items(targets.size, key = { targets[it].packageName }) { i ->
+                ScanRow(targets[i], view.results.getOrNull(i), i == index, false,
                     compact = compact, height = height, openDetail = { pkg ->
                         // Looking at a result is deliberate browsing. Keep the
                         // anchor on return even if the run advanced meanwhile.
@@ -280,8 +351,8 @@ private fun ScanList(
             }
         }
     }
-    if (targets.isEmpty() || frame.end != null) {
-        Box(modifier) { rows(list, null) }
+    if (targets.isEmpty()) {
+        Spacer(modifier)
     } else {
         // A result replacing a spinner must not resize a visible row. Measure
         // one of each localized presentation, independent of the list length.

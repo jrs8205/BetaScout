@@ -196,6 +196,18 @@
     <string name="account_signout_failed">Couldn’t finish signing out. Please try again.</string>
     <string name="account_clear_body">BetaScout will clear saved beta results for all accounts, the last scan summary, your local session and sign-in cookies. Sign in again and tap “%1$s” to get current results for installed apps.</string>
     <string name="account_clear_confirm">Clear data</string>
+    <plurals name="scan_open_betas">
+        <item quantity="one">%1$d open beta</item>
+        <item quantity="other">%1$d open betas</item>
+    </plurals>
+    <plurals name="scan_app_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="scan_elapsed">%1$d min %2$d s</string>
+    <string name="scan_join_now">You can join now</string>
+    <string name="scan_filters">Filters</string>
+    <string name="scan_all_results">All results</string>
     <string name="scan_checked_total">Checked %1$d of %2$d</string>
     <string name="scan_duration">Duration %1$d min %2$d s</string>
     <string name="scan_all">All</string>

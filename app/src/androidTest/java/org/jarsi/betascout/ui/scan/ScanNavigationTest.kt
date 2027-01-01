@@ -96,7 +96,8 @@ class ScanNavigationTest {
     // Inspect unmerged geometry on the UI thread. Decorative icons need
     // no spoken description or extra accessibility focus for these checks.
     private data class Node(val depth: Int, val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean,
-        val selected: Boolean?, val click: (() -> Boolean)?, val state: String?,
+        val selected: Boolean?, val click: (() -> Boolean)?, val scrollTo: ((Int) -> Boolean)?,
+        val state: String?, val heading: Boolean, val disabled: Boolean,
         val layout: TextLayoutResult?, val horizontal: Boolean)
 
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -111,7 +112,9 @@ class ScanNavigationTest {
                 val tag = node.config.getOrNull(SemanticsProperties.TestTag)
                 result.add(Node(depth, text, tag, rect, node.size.width > rect.width() + 1 || node.size.height > rect.height() + 1,
                     node.config.getOrNull(SemanticsProperties.Selected), node.config.getOrNull(SemanticsActions.OnClick)?.action,
+                    node.config.getOrNull(SemanticsActions.ScrollToIndex)?.action,
                     node.config.getOrNull(SemanticsProperties.StateDescription),
+                    SemanticsProperties.Heading in node.config, SemanticsProperties.Disabled in node.config,
                     if (measureText && text != null) {
                         val layouts = mutableListOf<TextLayoutResult>()
                         node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
@@ -671,6 +674,7 @@ class ScanNavigationTest {
                 val locale = Locale.forLanguageTag(language)
                 val localized = scaledContent(locale, scale = 1f, fitWidth = dpWidth) {
                     Column(Modifier.width(dpWidth.dp)) {
+                        ResultSection(R.string.scan_join_now)
                         ScanRow(ScanTarget("baseline", "Baseline"), ScanResult.OPEN, false, true, openDetail = {})
                         Box(Modifier.height(480.dp)) { ScanScreen(live, false, false, {}, {}, {}) }
                     }
@@ -684,6 +688,7 @@ class ScanNavigationTest {
                 val first = row("Sample 0")
                 val label = tree.single { it.text == localized.getString(R.string.scan_check_failed) }
                 val message = "$language at $dpWidth dp"
+                val section = tree.single { it.text == localized.getString(R.string.scan_join_now) }.rect
                 val fraction = tree.single { it.text == localized.getString(R.string.scan_fraction, 2, 80) }.rect
                 val badge = tree.single { it.tag == "status_badge" && baseline.contains(it.rect) }
                 val baselineName = tree.single { it.text == "Baseline" }.rect
@@ -702,8 +707,9 @@ class ScanNavigationTest {
                     fun checkEdges(row: Rect, title: Rect, status: Rect) {
                         val avatar = tree.single { it.tag == "scan_avatar" && row.contains(it.rect) }.rect
                         val where = "$message, row=$row, avatar=$avatar, title=$title, status=$status, " +
-                            "fraction=$fraction"
+                            "section=$section, fraction=$fraction"
                         assertEquals(where, fraction.left, avatar.left)
+                        assertEquals(where, section.left, avatar.left)
                         assertEquals(where, 16.dp.roundToPx(), avatar.left - row.left)
                         assertEquals(where, 10.dp.roundToPx(), title.left - avatar.right)
                         assertEquals(where, 10.dp.roundToPx(), status.left - title.right)
@@ -927,8 +933,8 @@ class ScanNavigationTest {
         gesture(c.centerX(), c.centerY())
         assertEquals(1, calls.get())
         run.finish(ScanEnd.CANCELLED)
-        locate(context.getString(R.string.scan_cancelled))
-        locate(context.getString(R.string.scan_untouched))
+        waitForNode { it.text == context.getString(R.string.scan_cancelled) }
+        waitForNode { it.text == context.getString(R.string.scan_untouched) }
         assertEquals(79, run.frame.value.done)
         gesture(c.centerX(), c.centerY())
         destination(Routes.APPS)
@@ -959,9 +965,17 @@ class ScanNavigationTest {
         locate("Sample 0")
     }
 
-    private fun detailAndBack(way: Int, index: Int) {
+    private fun detailAndBack(way: Int, index: Int, promoted: Boolean = false) {
         host.awaitScrollRest("open Sample $index, return method $way")
-        tapNode { it.text == sampleName(index) && !it.clipped }
+        // The promoted copy and the original can both be visible.
+        val sectionEnd = if (promoted) waitForNode("end of promoted section") {
+            it.text == context.getString(R.string.scan_all_results)
+        }.rect.top else Int.MAX_VALUE
+        val label = sampleName(index)
+        val sample = waitForNode("$label, promoted=$promoted, return method $way") {
+            it.text == label && !it.clipped && it.rect.bottom <= sectionEnd
+        }
+        touch("$label, return method $way", sample.rect)
         destination(Routes.APP_DETAIL)
         waitForNode("detail for Sample $index, return method $way") {
             it.text?.startsWith("com.android.settings · ") == true
@@ -979,6 +993,27 @@ class ScanNavigationTest {
         }
     }
 
+    private fun jumpToSummaryItem(index: Int) {
+        val scroll = requireNotNull(waitForNode { it.tag == "scan_list" && it.scrollTo != null }.scrollTo)
+        instrumentation.runOnMainSync { assertTrue("Cannot scroll to item $index", scroll(index)) }
+        host.awaitDraw("jump to $index")
+        host.awaitScrollRest("jump to $index")
+    }
+
+    private fun count(choice: ScanChoice, number: Int, label: Int, selected: Boolean = false) {
+        val tag = "filter_" + choice.name
+        awaitValue("Missing count $tag ($number), selected=$selected") {
+            val tree = nodes()
+            val tile = tree.firstOrNull { it.tag == tag && !it.clipped && it.selected == selected }
+                ?: return@awaitValue null
+            val inside = tree.filter { tile.rect.contains(it.rect) }
+            Unit.takeIf {
+                tile.disabled == (number == 0) && inside.any { it.text == number.toString() } &&
+                    inside.any { it.text == context.getString(label) }
+            }
+        }
+    }
+
     @Test
     fun liveResultsOpenDetailAndCancelledSummaryIncludesUntouchedRows() = inject(installedIndex = 0) { run ->
         openScan()
@@ -986,12 +1021,20 @@ class ScanNavigationTest {
         locate(context.getString(R.string.badge_open))
         detailAndBack(0, 0)
         run.finish(ScanEnd.CANCELLED, 65_000)
-        locate(context.getString(R.string.scan_cancelled))
         waitForNode { it.tag == "scan_summary" }
-        locate(context.getString(R.string.scan_checked_total, 1, 80))
-        locate(context.getString(R.string.scan_duration, 1, 5))
-        locate(context.getString(R.string.scan_untouched))
-        waitForNode { it.tag == "filter_ALL" && it.selected == true }
+        waitForNode { it.tag == "scan_headline" && it.heading }
+        waitForNode { it.text == context.getString(R.string.scan_cancelled) }
+        waitForNode { it.text == context.getString(R.string.scan_checked_total, 1, 80) }
+        waitForNode { it.text == context.getString(R.string.scan_elapsed, 1, 5) }
+        assertFalse(nodes().any { it.tag == "scan_check" || it.selected == true })
+        count(ScanChoice.UNCHECKED, 79, R.string.scan_untouched)
+        waitForNode { it.text == context.getString(R.string.scan_join_now) }
+        detailAndBack(0, 0, promoted = true)
+        waitForNode { it.text == context.getString(R.string.scan_all_results) }
+        tapNode { it.tag == "filter_UNCHECKED" }
+        count(ScanChoice.UNCHECKED, 79, R.string.scan_untouched, selected = true)
+        waitForNode { it.text == longName }
+        assertFalse(nodes().any { it.text == "Sample 0" })
     }
 
     @Test
@@ -999,35 +1042,263 @@ class ScanNavigationTest {
         openScan()
         repeat(80) { i -> publish(run, if (i % 2 == 0) openPage else absentPage) }
         run.finish(ScanEnd.COMPLETE, 671_000)
-        locate(context.getString(R.string.scan_complete))
         waitForNode { it.tag == "scan_summary" }
-        locate(context.getString(R.string.scan_checked_total, 80, 80))
-        locate(context.getString(R.string.scan_duration, 11, 11))
-        val label = context.getString(R.string.scan_count, context.getString(R.string.badge_open), 40)
-        waitForNode { it.text == label }
+        waitForNode { it.tag == "scan_headline" && it.heading }
+        waitForNode { it.tag == "scan_check" }
+        waitForNode { it.text == context.resources.getQuantityString(R.plurals.scan_open_betas, 40, 40) }
+        val checked = context.resources.getQuantityString(R.plurals.scan_app_count, 80, 80)
+        val duration = context.getString(R.string.scan_elapsed, 11, 11)
+        val line = context.getString(R.string.scan_complete) + " · " + checked + " · " + duration
+        waitForNode { it.text == line }
+        val join = context.getString(R.string.scan_join_now)
+        val all = context.getString(R.string.scan_all_results)
+        waitForNode { it.text == join && !it.clipped }
+        count(ScanChoice.OPEN, 40, R.string.badge_open)
+        count(ScanChoice.FULL, 0, R.string.badge_full)
+        assertFalse(nodes().any { it.tag == "filter_UNCHECKED" })
+        val back = waitForNode { it.tag == "scan_action" }.rect
         fun tapOpen() = tapNode { it.tag == "filter_OPEN" }
         tapOpen()
-        waitForNode { it.tag == "filter_OPEN" && it.selected == true }
+        count(ScanChoice.OPEN, 40, R.string.badge_open, selected = true)
         waitForNode { it.text == "Sample 0" }
         waitForNode { it.text == "Sample 2" }
-        assertFalse(nodes().any { it.text == longName || it.text == context.getString(R.string.tab_no_beta) })
+        val filtered = nodes()
+        val rows = filtered.filter { it.tag == "scan_row" }
+        assertFalse(filtered.any { it.text == join || it.text == all || it.text == longName })
+        assertFalse(filtered.any { label ->
+            label.text == context.getString(R.string.tab_no_beta) && rows.any { it.rect.contains(label.rect) }
+        })
         tapOpen()
-        waitForNode { it.tag == "filter_ALL" && it.selected == true }
+        count(ScanChoice.OPEN, 40, R.string.badge_open)
+        waitForNode { it.text == join }
+        waitForNode { it.text == "Sample 0" }
+        // Result, counts, section title, 40 promoted rows, then the original list.
+        jumpToSummaryItem(43)
+        waitForNode { it.text == all }
         waitForNode { it.text == longName }
+        val original = nodes()
+        assertTrue(original.first { it.text == "Sample 0" }.rect.top < original.first { it.text == longName }.rect.top)
+        assertFalse(original.any { it.tag == "scan_summary" || it.tag == "scan_counts" })
+        assertEquals(back, original.single { it.tag == "scan_action" }.rect)
+        jumpToSummaryItem(0)
+        count(ScanChoice.OPEN, 40, R.string.badge_open)
         tapOpen()
-        waitForNode { it.tag == "filter_OPEN" && it.selected == true }
+        count(ScanChoice.OPEN, 40, R.string.badge_open, selected = true)
         repeat(8) {
             if (nodes().none { it.text == "Sample 20" && !it.clipped }) scrollList(true)
         }
         val before = waitForNode { it.text == "Sample 20" && !it.clipped }.rect
         for (way in 0..2) {
             detailAndBack(way, 20)
-            waitForNode { it.tag == "filter_OPEN" && it.selected == true }
+            // The selected cell is now above the viewport. The list still
+            // announces that filter without changing the saved offset.
+            waitForNode { it.tag == "scan_list" && it.state == context.getString(R.string.badge_open) }
             val after = waitForNode { it.text == "Sample 20" }.rect
             assertEquals("Row offset after Back", before.top.toFloat(), after.top.toFloat(), 2f)
         }
-        tapNode { it.tag == "filter_ALL" }
+        jumpToSummaryItem(0)
+        count(ScanChoice.OPEN, 40, R.string.badge_open, selected = true)
+        tapOpen()
+        count(ScanChoice.OPEN, 40, R.string.badge_open)
+        waitForNode { it.text == join }
+        jumpToSummaryItem(43)
         waitForNode { it.text == longName }
+    }
+
+    private fun tapCompactFilter(tag: String) {
+        fun toggle() {
+            instrumentation.hideKeyboard(host)
+            tapNode { it.tag == "scan_filters" && !it.clipped }
+        }
+        toggle()
+        val tile = waitForNode { it.tag == tag && !it.clipped }
+        assertTrue(tile.rect.width() >= 48 * context.resources.displayMetrics.density - 1)
+        assertFalse(nodes().any { it.horizontal })
+        instrumentation.hideKeyboard(host)
+        tapNode { it.tag == tag }
+        waitForNode { it.tag == "scan_list" }
+        toggle()
+        waitForNode { it.tag == tag && it.selected == true }
+        toggle()
+        waitForNode { it.tag == "scan_list" }
+    }
+
+    @Test
+    fun fullSummaryAtTheCapNeedsOnlyVerticalScrolling() = inject { run ->
+        listOf(openPage, joinedPage, absentPage, PageResult.Failed,
+            PageResult.Stored(LiveBetaStatus.CLOSED, ObservedMembership.NOT_JOINED),
+            PageResult.Stored(LiveBetaStatus.FULL, ObservedMembership.NOT_JOINED),
+            PageResult.Stored(LiveBetaStatus.UNKNOWN, ObservedMembership.NOT_JOINED)
+        ).forEach { publish(run, it) }
+        run.finish(ScanEnd.CANCELLED, 65_000)
+        val live = run.asLive().copy(view = run.frame.value.project(catalog = mapOf("app6" to KnownBetaStatus.UNKNOWN)))
+        val expected = mapOf(
+            "filter_OPEN" to R.string.badge_open, "filter_JOINED" to R.string.tab_joined,
+            "filter_FULL" to R.string.badge_full, "filter_CLOSED" to R.string.badge_closed,
+            "filter_NONE" to R.string.tab_no_beta, "filter_FAILED" to R.string.scan_failed_count,
+            "filter_UNCHECKED" to R.string.scan_untouched, "filter_BETA" to R.string.badge_beta,
+        )
+        for (locale in listOf(Locale.GERMAN, Locale.forLanguageTag("fi"))) {
+            val resources = scaledContent(locale) {
+                Box(Modifier.width(360.dp).height(540.dp)) { ScanScreen(live, false, false, {}, {}, {}) }
+            }
+            val first = nodes(measureText = true)
+            assertTrue(first.any { it.tag == "scan_headline" && it.heading && !it.clipped })
+            first.single { it.text == resources.getString(R.string.scan_cancelled) }.assertWholeWords(locale)
+            val back = first.single { it.tag == "scan_action" }.rect
+            val minimum = 48 * context.resources.displayMetrics.density - 1
+            val remaining = expected.toMutableMap()
+            for (step in 0..10) {
+                val tree = nodes(measureText = true)
+                assertFalse("Sideways scroll in $locale", tree.any { it.horizontal })
+                assertEquals(back, tree.single { it.tag == "scan_action" }.rect)
+                for ((tag, id) in remaining.toMap()) {
+                    val tile = tree.singleOrNull { it.tag == tag && !it.clipped } ?: continue
+                    assertTrue(tag, tile.rect.width() >= minimum && tile.rect.height() >= minimum)
+                    assertTrue(tag, tile.click != null && !tile.disabled)
+                    val children = tree.filter { tile.rect.contains(it.rect) }
+                    val label = children.single { it.text == resources.getString(id) }
+                    val number = children.single { it.text == if (tag == "filter_UNCHECKED") "73" else "1" }
+                    label.assertWholeWords(locale)
+                    number.assertWholeWords(locale)
+                    assertTrue(tag, number.rect.bottom <= label.rect.top)
+                    remaining.remove(tag)
+                }
+                if (remaining.isEmpty() && tree.none { it.tag == "scan_summary" }) break
+                host.scrollPage(forward = true, fraction = .4f)
+            }
+            assertTrue("Unreachable in $locale: $remaining", remaining.isEmpty())
+            assertFalse(nodes().any { it.tag == "scan_summary" })
+        }
+    }
+
+    @Test
+    fun restoringThroughCompactDiscardsTheOldPlaceWithOrWithoutAFilterChange() = inject { run ->
+        repeat(80) { publish(run, if (it < 2) joinedPage else openPage) }
+        run.finish(ScanEnd.COMPLETE, 65_000)
+        val live = run.asLive()
+        val compact = androidx.compose.runtime.mutableStateOf<Boolean?>(false)
+        val resources = scaledContent(Locale.US, scale = 1f, fitWidth = 360) {
+            val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            Box(Modifier.safeDrawingPadding()) {
+                compact.value?.let { short ->
+                    Box(Modifier.width(360.dp).height(if (short) 312.dp else 540.dp)) {
+                        holder.SaveableStateProvider("scan") {
+                            ScanScreen(live, false, false, {}, {}, {})
+                        }
+                    }
+                }
+            }
+        }
+        fun restore(short: Boolean) {
+            // Dispose and save before changing the constraints. A resize alone
+            // would never exercise a saved value left over from an older form.
+            instrumentation.runOnMainSync { compact.value = null }
+            awaitValue("Summary not disposed before restore") {
+                Unit.takeIf { nodes().none { it.tag == "scan_list" } }
+            }
+            instrumentation.runOnMainSync { compact.value = short }
+            waitForNode("restored list, compact=$short") { it.tag == "scan_list" }
+        }
+        fun largeAtTop(filtered: Boolean) {
+            waitForNode("Open selected=$filtered") { it.tag == "filter_OPEN" && it.selected == filtered }
+            val tree = nodes()
+            val list = tree.single { it.tag == "scan_list" }
+            val result = tree.single { it.tag == "scan_summary" }
+            assertFalse(result.clipped)
+            assertEquals("Stale position after compact", list.rect.top, result.rect.top)
+        }
+        largeAtTop(false)
+        for (change in listOf(false, true)) {
+            jumpToSummaryItem(48) // Three leading items and 45 earlier promotions.
+            summaryRowAtTop(47)
+            restore(false)
+            summaryRowAtTop(47)
+            restore(true)
+            summaryRowAtTop(0)
+            jumpToSummaryItem(47)
+            summaryRowAtTop(47)
+            if (change) {
+                tapCompactFilter("filter_OPEN")
+                waitForNode("Open filter applied") {
+                    it.tag == "scan_list" && it.state == resources.getString(R.string.badge_open)
+                }
+                summaryRowAtTop(2)
+            }
+            restore(false)
+            largeAtTop(change)
+        }
+    }
+
+    private fun summaryRowAtTop(index: Int) {
+        host.awaitStable("Expected Sample $index first", ::screen) {
+            val tree = nodes()
+            val list = tree.singleOrNull { it.tag == "scan_list" } ?: return@awaitStable null
+            val row = tree.singleOrNull { it.tag == "scan_row" && !it.clipped && it.rect.top == list.rect.top }
+                ?: return@awaitStable null
+            tree.singleOrNull { it.text == sampleName(index) && row.rect.contains(it.rect) }?.rect
+        }
+    }
+
+    @Test
+    fun formChangeResetsButMembershipKeepsThePackageOrItsNeighbour() = inject { run ->
+        repeat(80) { publish(run, openPage) }
+        run.finish(ScanEnd.COMPLETE, 65_000)
+        val live = run.asLive()
+        val short = androidx.compose.runtime.mutableStateOf(false)
+        val detail = androidx.compose.runtime.mutableStateOf(false)
+        val shown = androidx.compose.runtime.mutableStateOf(live)
+        scaledContent {
+            val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            Box(Modifier.width(360.dp).height(if (short.value) 312.dp else 540.dp)) {
+                if (!detail.value) holder.SaveableStateProvider("scan") {
+                    ScanScreen(shown.value, false, false, {}, {}, {})
+                }
+            }
+        }
+        fun first(index: Int) {
+            summaryRowAtTop(index)
+            assertFalse(nodes().any { it.tag == "scan_summary" })
+        }
+        fun away() {
+            waitForNode { it.tag == "scan_counts" }
+            jumpToSummaryItem(50)
+            first(47)
+        }
+        away()
+        instrumentation.runOnMainSync { short.value = true }
+        waitForNode { it.text == "Sample 0" && !it.clipped }
+        assertFalse(nodes().any { it.tag == "scan_counts" })
+        instrumentation.runOnMainSync { short.value = false }
+        away()
+
+        val marks = mutableMapOf<String, UserBetaState>()
+        fun join(vararg indices: Int) {
+            for (i in indices) marks["app$i"] = UserBetaState.JOINED
+            shown.value = live.copy(view = live.view.frame.project(marks))
+        }
+        instrumentation.runOnMainSync { join(0) }
+        host.awaitDraw("earlier promotion removed")
+        first(47)
+        instrumentation.runOnMainSync { join(47) }
+        first(48)
+        jumpToSummaryItem(0)
+        waitForNode { it.tag == "filter_OPEN" && !it.clipped }
+        instrumentation.hideKeyboard(host)
+        tapNode { it.tag == "filter_OPEN" }
+        waitForNode { it.tag == "filter_OPEN" && it.selected == true }
+        jumpToSummaryItem(50)
+        first(50)
+        // Dispose the destination as on a detail visit. Lose two rows,
+        // so restoring a raw list index would skip the next neighbour.
+        instrumentation.runOnMainSync { detail.value = true }
+        awaitValue("Summary not disposed") { Unit.takeIf { nodes().none { it.tag == "scan_list" } } }
+        instrumentation.runOnMainSync {
+            join(1, 50)
+            detail.value = false
+        }
+        first(51)
+        assertTrue(nodes().any { it.tag == "scan_list" && it.state != null })
     }
 
     @Test
@@ -1036,14 +1307,18 @@ class ScanNavigationTest {
         run.finish(ScanEnd.CANCELLED, 65_000)
         val live = run.asLive()
         val german = scaledContent {
-            Box(Modifier.width(360.dp).height(312.dp).testTag("short_window")) {
-                ScanScreen(live, expired = false, blocked = false, back = {}, openDetail = {}, cancel = {})
+            Box(Modifier.safeDrawingPadding()) {
+                Box(Modifier.width(360.dp).height(312.dp).testTag("short_window")) {
+                    ScanScreen(live, expired = false, blocked = false, back = {}, openDetail = {}, cancel = {})
+                }
             }
         }
         waitForNode { it.text == german.getString(R.string.scan_cancelled) }
         val tree = nodes()
         val window = tree.single { it.tag == "short_window" }.rect
         val card = tree.single { it.tag == "scan_summary" }
+        assertTrue(tree.any { it.heading && it.text == german.getString(R.string.scan_cancelled) })
+        assertFalse(tree.any { it.tag == "scan_counts" })
         val bottom = tree.single { it.tag == "scan_action" }
         val rows = tree.filter { it.tag == "scan_row" }.sortedBy { it.rect.top }.take(3)
         assertEquals(3, rows.size)
@@ -1054,6 +1329,14 @@ class ScanNavigationTest {
         assertTrue(card.rect.bottom <= rows.first().rect.top)
         assertTrue(rows.last().rect.bottom <= bottom.rect.top)
         assertTrue(tree.any { it.text == german.getString(R.string.back) && bottom.rect.contains(it.rect) })
+        tapCompactFilter("filter_OPEN")
+        waitForNode { it.text == "Sample 0" && !it.clipped }
+        assertEquals(1, nodes().count { it.tag == "scan_row" })
+        assertFalse(nodes().any { it.text == longName || it.text == "Sample 2" })
+        tapCompactFilter("filter_ALL")
+        waitForNode { it.text == longName && !it.clipped }
+        waitForNode { it.text == "Sample 2" && !it.clipped }
+        assertTrue(nodes().any { it.text == "Sample 0" && !it.clipped })
     }
 
     @Test

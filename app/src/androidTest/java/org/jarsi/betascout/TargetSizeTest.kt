@@ -372,6 +372,25 @@ class TargetSizeTest {
             catalog = mapOf(targets[6].packageName to KnownBetaStatus.UNKNOWN),
         ))
         screen("summary") { ScanScreen(summary, false, false, {}, {}, {}) }
+        screen("large summary", 2f) { ScanScreen(summary, false, false, {}, {}, {}) }
+        CatalogSurface().show({
+            CompositionLocalProvider(LocalDensity provides Density(density, 2f)) {
+                BetaScoutTheme {
+                    Box(Modifier.width(360.dp).height(312.dp)) { ScanScreen(summary, false, false, {}, {}, {}) }
+                }
+            }
+        }) {
+            walk("compact summary")
+            click(R.string.scan_filters)
+            awaitValue("Compact filters did not open") {
+                onUi("filters") { nodes().firstOrNull { it.tag == "filter_ALL" } }
+            }
+            walk("compact filters")
+        }
+        val complete = summary.copy(view = ScanFrame(targets, List(targets.size) {
+            PageResult.Stored(LiveBetaStatus.OPEN, ObservedMembership.NOT_JOINED)
+        }, end = ScanEnd.COMPLETE).project())
+        screen("completed summary") { ScanScreen(complete, false, false, {}, {}, {}) }
         screen("expired scan") { ScanScreen(null, true, false, {}, {}, {}) }
     }
 

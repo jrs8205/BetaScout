@@ -64,6 +64,7 @@ class LocaleParityTest {
             "scan_fraction" to "1d 2d",
             "scan_checked_total" to "1d 2d",
             "scan_duration" to "1d 2d",
+            "scan_elapsed" to "1d 2d",
             "scan_processed" to "1d 2d",
             "scan_count" to "1s 2d",
             "scan_eta_short" to "1d",
@@ -77,6 +78,43 @@ class LocaleParityTest {
                     .map { it.groupValues[1] + it.groupValues[2] }.sorted().joinToString(" ")
                 assertEquals("$dir $key", expected, args)
                 assertEquals(expected.split(' ').size, line.count { it == '%' })
+            }
+        }
+    }
+
+    @Test fun openBetasAndCheckedAppsUseLocalizedPlurals() {
+        for (dir in localeDirs.keys + "values") {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            fun plural(key: String, n: Int): String {
+                val block = xml.substringAfter("<plurals name=\"$key\">", "").substringBefore("</plurals>")
+                val form = when (n) {
+                    1 -> "one"
+                    1_000_000 -> "many"
+                    else -> "other"
+                }
+                val text = block.substringAfter("<item quantity=\"$form\">", "").substringBefore("</item>")
+                assertEquals("$dir $key $form", listOf("%1\$d"), Regex("%\\d+[$]\\w").findAll(text).map { it.value }.toList())
+                return String.format(java.util.Locale.ROOT, text, n)
+            }
+            if (dir in listOf("values-es", "values-fr", "values-it", "values-pt-rBR")) {
+                plural("scan_open_betas", 1_000_000)
+                plural("scan_app_count", 1_000_000)
+            }
+            val titles = listOf(1, 3).map { plural("scan_open_betas", it) }
+            val totals = listOf(1, 151).map { plural("scan_app_count", it) }
+            val complete = xml.substringAfter("name=\"scan_complete\">").substringBefore("</string>")
+            if (dir == "values-fi") {
+                assertEquals("Skannaus valmis", complete)
+                assertEquals(listOf("1 beta auki", "3 betaa auki"), titles)
+                assertEquals(listOf("1 sovellus", "151 sovellusta"), totals)
+            }
+            if (dir == "values") {
+                assertEquals("Scan complete", complete)
+                assertEquals(listOf("1 open beta", "3 open betas"), titles)
+                assertEquals(listOf("1 app", "151 apps"), totals)
+            }
+            for (key in listOf("scan_join_now", "scan_all_results", "scan_filters")) {
+                assertTrue("$dir $key", xml.substringAfter("name=\"$key\">", "").substringBefore("</string>").isNotBlank())
             }
         }
     }

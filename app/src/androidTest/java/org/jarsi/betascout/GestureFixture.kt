@@ -140,23 +140,21 @@ internal fun Activity.awaitScrollRest(reason: String, edges: List<OverscrollEffe
     }
 }
 
-internal fun Activity.scrollPage(forward: Boolean, horizontal: Boolean = false) {
+internal fun Activity.scrollPage(forward: Boolean, fraction: Float = 1f) {
     val position: () -> Float? = readFixture("scrolling a page") {
         for (node in scrollTargets()) {
-            val key = if (horizontal) SemanticsProperties.HorizontalScrollAxisRange
-                else SemanticsProperties.VerticalScrollAxisRange
-            val axis = node.config.getOrNull(key) ?: continue
+            val axis = node.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) ?: continue
             val scroll = node.config.getOrNull(SemanticsActions.ScrollBy)?.action ?: continue
             val start = axis.value()
             if (if (forward) start >= axis.maxValue() else start <= 0f) continue
-            val step = if (horizontal) node.boundsInWindow.width / 2 else node.boundsInWindow.height
+            val step = node.boundsInWindow.height * fraction
             val distance = if (forward) step else -step
             val motion = node.scrollMotion()
-            if (if (horizontal) scroll(distance, 0f) else scroll(0f, distance)) {
+            if (scroll(0f, distance)) {
                 return@readFixture { motion.atRest(axis.value())?.takeIf { it != start } }
             }
         }
-        error("No scroll action (horizontal=$horizontal, forward=$forward)")
+        error("No vertical scroll action (forward=$forward)")
     }
     awaitStable("Page movement forward=$forward", { labelBounds().toString() }) {
         readFixture("checking page position", position)

@@ -1,5 +1,7 @@
 package org.jarsi.betascout.domain
 
+data class ScanProgress(val checked: Int, val total: Int)
+
 data class ScanTarget(val packageName: String, val label: String)
 
 sealed interface PageResult {
@@ -35,12 +37,14 @@ data class ScanFrame(
     /** Elapsed time at admission and termination, separate from the page intervals used for ETA. */
     val admittedMs: Long? = null,
     val endedMs: Long? = null,
+    /** Only the two counts can outlive the session on its open scan screen. */
+    val expiredProgress: ScanProgress? = null,
 ) {
     val total get() = targets.orEmpty().size
     val showFraction get() = total > 0
     val done get() = pages.size
     /** Visible position. Counts and progress indicators always use done. */
-    val ordinal get() = if (current != null) done + 1 else done
+    val ordinal get() = if (current != null) done + 1 else expiredProgress?.checked ?: done
     val fraction get() = if (total == 0) 0f else done.toFloat() / total
     val current get() = targets?.getOrNull(done)?.takeIf { end == null && stop == null && !finishing }
     val canCancel get() = end == null && !finishing && !cancelling && stop == null &&
@@ -58,9 +62,16 @@ data class ScanFrame(
                 stop = event.stop,
             )
         }
-        ScanEvent.Expired -> ScanFrame(end = ScanEnd.EXPIRED)
+        ScanEvent.Expired -> expired()
         ScanEvent.Sealed -> copy(finishing = true)
     }
+
+    internal val progress get() = expiredProgress ?: if (total > 0) ScanProgress(done, total) else null
+
+    internal fun expired() = ScanFrame(
+        end = ScanEnd.EXPIRED,
+        expiredProgress = progress,
+    )
 
     /** Measure between completions so the first fetch does not dilute the crawl delay. */
     fun secondsLeft(nowMs: Long): Long? {
