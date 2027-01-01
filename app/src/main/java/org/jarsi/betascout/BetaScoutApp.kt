@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jarsi.betascout.data.settings.SettingsRepository
+import org.jarsi.betascout.data.betadb.CatalogService
 import org.jarsi.betascout.data.settings.pauseBeforeStoreRetry
 import org.jarsi.betascout.work.BetaScanScheduler
 import org.jarsi.betascout.work.ReloginNotice
@@ -49,6 +50,9 @@ class BetaScoutApp : Application(), Configuration.Provider {
 
     @Inject
     lateinit var settings: SettingsRepository
+
+    @Inject
+    lateinit var catalog: CatalogService
 
     @Inject
     lateinit var reloginNotice: ReloginNotice
@@ -84,6 +88,15 @@ class BetaScoutApp : Application(), Configuration.Provider {
         // Re-encrypt any legacy plaintext session at rest, app-wide rather than only
         // when the account screen is opened. Best-effort: playSession works regardless.
         val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        appScope.launch {
+            try {
+                catalog.recover()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("BetaScout", "catalog recovery failed: " + localFailureText(e))
+            }
+        }
         appScope.launch {
             runCatching { settings.migratePlaintextPlaySessionIfNeeded() }
         }

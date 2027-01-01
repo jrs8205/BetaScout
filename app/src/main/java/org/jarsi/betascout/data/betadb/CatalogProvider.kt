@@ -143,6 +143,15 @@ class CatalogProvider(
         else CatalogStatus.OFFLINE
     }
 
+    /** The durable reset flag remains set until this transaction has returned. */
+    suspend fun reset(server: CatalogServer) = updates.withLock {
+        local.withLock {
+            clear(server)
+            files.forget()
+            installBundle()
+        }
+    }
+
     private fun clear(server: CatalogServer) {
         current = server
         bundledRows = false

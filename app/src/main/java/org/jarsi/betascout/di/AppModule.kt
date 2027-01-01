@@ -14,7 +14,7 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import org.jarsi.betascout.data.betadb.CatalogCoordinator
+import org.jarsi.betascout.data.betadb.CatalogService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -140,13 +140,13 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideCoordinator(provider: CatalogProvider) =
-        CatalogCoordinator(CoroutineScope(SupervisorJob() + Dispatchers.IO)) { provider.refresh() }
+    fun provideCatalogService(settings: SettingsRepository, provider: CatalogProvider) =
+        CatalogService(settings, provider, CoroutineScope(SupervisorJob() + Dispatchers.IO))
 
     @Provides
     @Singleton
     fun provideAppRepository(
-        catalog: CatalogCoordinator,
+        catalog: CatalogService,
         scanner: PackageScanner,
         installedAppDao: InstalledAppDao,
         betaProgramDao: BetaProgramDao,

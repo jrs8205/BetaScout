@@ -85,6 +85,18 @@ class CatalogProviderTest {
         assertEquals(1, writes)
     }
 
+    @Test fun offlineServerSwitchAlsoTracksBundleRevisions() = runTest {
+        val visit = CatalogServer(revision = "other")
+        provider().reset(visit)
+        reply = Download.Failed
+        files.clear()
+        provider().refresh(visit)
+        assertTrue(files.isEmpty())
+        seed = body("later")
+        provider().refresh(visit)
+        row("later", BetaSource.BUNDLED)
+    }
+
     @Test fun refusedTagSavesBytesButCannotValidateTheGoodCopy() = runTest {
         val p = provider()
         p.refresh()

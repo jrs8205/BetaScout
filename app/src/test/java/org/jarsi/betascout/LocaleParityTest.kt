@@ -34,6 +34,44 @@ class LocaleParityTest {
         }
     }
 
+    @Test fun sharingPromptNamesTheThreeThingsKeptPrivateInEveryLanguage() {
+        val words = mapOf(
+            "values" to listOf("account", "membership", "device"),
+            "values-fi" to listOf("tili", "jäsenyy", "laitte"),
+            "values-de" to listOf("konto", "mitgliedschaft", "gerät"),
+            "values-es" to listOf("cuenta", "participaciones", "dispositivo"),
+            "values-fr" to listOf("compte", "adhésions", "appareil"),
+            "values-it" to listOf("account", "adesioni", "dispositivo"),
+            "values-pt-rBR" to listOf("conta", "participações", "aparelho"),
+        )
+        for ((dir, required) in words) {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            fun value(key: String) = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+            val prompt = value("share_prompt_body")
+            for (word in required) assertTrue("$dir $word", prompt.contains(word, ignoreCase = true))
+            if (dir == "values-fi") {
+                assertTrue(prompt.contains("Skannauksissa"))
+                assertTrue(value("share_toggle_hint").startsWith("Skannauksen jälkeen"))
+                assertTrue(value("catalog_warning").contains("uudelleen käyttöön uudelle palvelimelle"))
+            }
+            if (dir == "values-es") assertTrue(value("share_toggle_hint").contains("participaciones"))
+        }
+    }
+
+    @Test fun catalogEditorAndRecipientInEveryLanguage() {
+        val fields = "server address help warning save cancel restore loading failed pending incompatible offline length https host user query fragment port path".split(" ").map { "catalog_$it" }
+        for (dir in localeDirs.keys + "values") {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            for (key in fields + listOf("share_prompt_body", "share_toggle_hint")) {
+                val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+                assertTrue("$dir $key", value.isNotBlank())
+                val expected = if (key == "catalog_help" || key.startsWith("share_")) listOf("%1\$s") else emptyList()
+                assertEquals("$dir $key", expected, Regex("%[0-9]+[$][a-zA-Z]").findAll(value).map { it.value }.toList())
+                assertEquals(expected.size, value.count { it == '%' })
+            }
+        }
+    }
+
     private val localeDirs = mapOf(
         "values-de" to "de",
         "values-es" to "es",

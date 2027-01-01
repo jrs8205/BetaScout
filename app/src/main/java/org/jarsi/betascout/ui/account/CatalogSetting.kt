@@ -1,0 +1,201 @@
+package org.jarsi.betascout.ui.account
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import org.jarsi.betascout.R
+import org.jarsi.betascout.data.betadb.*
+import org.jarsi.betascout.data.remote.*
+import org.jarsi.betascout.data.settings.SettingsRepository
+
+@HiltViewModel
+class CatalogSettingsModel @Inject constructor(
+    private val settings: SettingsRepository,
+    private val service: CatalogService,
+) : ViewModel() {
+    val choice = settings.catalogChoice.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val status = service.status
+    var failed by mutableStateOf(false)
+        private set
+    var busy by mutableStateOf(false)
+        private set
+
+    fun share(server: CatalogServer, enabled: Boolean) = update {
+        settings.setShareDiscoveries(enabled, server)
+    }
+
+    fun retry() = update(refresh = true) { service.refresh() }
+
+    fun save(server: CatalogServer, draft: String, close: () -> Unit) = update {
+        service.save(server, draft)
+        close()
+    }
+
+    private fun update(refresh: Boolean = false, action: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        failed = false
+        viewModelScope.launch {
+            try {
+                action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Refresh failures already have their own status and retry line.
+                failed = !refresh
+            } finally {
+                busy = false
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CatalogSetting(choice: CatalogChoice?, model: CatalogSettingsModel) {
+    val status by model.status.collectAsStateWithLifecycle()
+    val server = choice?.server
+    val message = when {
+        choice?.pending == true -> R.string.catalog_pending
+        model.failed -> R.string.catalog_failed
+        choice == null -> R.string.catalog_loading
+        status == CatalogStatus.INCOMPATIBLE -> R.string.catalog_incompatible
+        status == CatalogStatus.OFFLINE -> R.string.catalog_offline
+        else -> null
+    }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        enabled = server != null,
+        onClick = { editing = true },
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.catalog_server), style = MaterialTheme.typography.titleSmall)
+            if (server != null) Text(server.base, style = MaterialTheme.typography.bodyMedium)
+            if (message != null) Text(stringResource(message), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+    if (message != null) {
+        TextButton(onClick = model::retry, enabled = !model.busy) { Text(stringResource(R.string.retry)) }
+    }
+    if (editing && server != null) {
+        CatalogEditor(server, message, model.busy, { editing = false }) {
+            model.save(server, it) { editing = false }
+        }
+    }
+}
+
+@Composable
+internal fun CatalogEditor(
+    server: CatalogServer,
+    message: Int?,
+    busy: Boolean,
+    close: () -> Unit,
+    save: (String) -> Unit,
+) {
+    var draft by rememberSaveable(server.revision) { mutableStateOf(server.base) }
+    var submitted by rememberSaveable { mutableStateOf(false) }
+    val reason = if (submitted) CatalogAddress.error(draft) else null
+    val density = LocalDensity.current
+    Dialog(
+        onDismissRequest = { if (!busy) close() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        CompositionLocalProvider(LocalDensity provides density) {
+            val focus = LocalFocusManager.current
+            val keyboard = LocalSoftwareKeyboardController.current
+            Surface(
+                modifier = Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 4.dp)
+                    .widthIn(max = 560.dp).fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    // Only the form scrolls. Reserve the full button row
+                    // before measuring the form against the space above the IME.
+                    Column(
+                        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(stringResource(R.string.catalog_server), style = MaterialTheme.typography.titleLarge)
+                        OutlinedTextField(
+                            value = draft,
+                            onValueChange = { draft = it },
+                            label = { Text(stringResource(R.string.catalog_address)) },
+                            singleLine = true,
+                            enabled = !busy,
+                            isError = reason != null,
+                            modifier = Modifier.fillMaxWidth(),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Uri,
+                                capitalization = KeyboardCapitalization.None,
+                                autoCorrectEnabled = false,
+                                imeAction = ImeAction.Done,
+                            ),
+                            keyboardActions = KeyboardActions(onDone = {
+                                keyboard?.hide()
+                                focus.clearFocus()
+                            }),
+                        )
+                        if (reason != null) {
+                            Text(stringResource(reason.resource()), color = MaterialTheme.colorScheme.error)
+                        }
+                        TextButton(onClick = { draft = DEFAULT_CATALOG }, enabled = !busy) {
+                            Text(stringResource(R.string.catalog_restore))
+                        }
+                        Text(stringResource(R.string.catalog_help, DEFAULT_CATALOG))
+                        Text(stringResource(R.string.catalog_warning))
+                        if (message != null) Text(stringResource(message))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = close, enabled = !busy, modifier = Modifier.weight(1f, fill = false)) {
+                            Text(stringResource(R.string.catalog_cancel))
+                        }
+                        TextButton(onClick = {
+                            submitted = true
+                            if (CatalogAddress.error(draft) == null) save(draft)
+                        }, enabled = !busy, modifier = Modifier.weight(1f, fill = false)) {
+                            Text(stringResource(R.string.catalog_save))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun AddressError.resource() = when (this) {
+    AddressError.LENGTH -> R.string.catalog_length
+    AddressError.HTTPS -> R.string.catalog_https
+    AddressError.HOST -> R.string.catalog_host
+    AddressError.USER -> R.string.catalog_user
+    AddressError.QUERY -> R.string.catalog_query
+    AddressError.FRAGMENT -> R.string.catalog_fragment
+    AddressError.PORT -> R.string.catalog_port
+    AddressError.PATH -> R.string.catalog_path
+}

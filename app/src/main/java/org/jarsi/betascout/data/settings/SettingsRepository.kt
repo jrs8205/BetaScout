@@ -41,6 +41,10 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 import org.jarsi.betascout.data.crowd.Destination
 import org.jarsi.betascout.data.betadb.CatalogServer
+import org.jarsi.betascout.data.betadb.CatalogChoice
+import org.jarsi.betascout.data.betadb.digest
+import org.jarsi.betascout.data.remote.CatalogAddress
+import org.jarsi.betascout.data.remote.DEFAULT_CATALOG
 import org.jarsi.betascout.domain.PlaySession
 import org.jarsi.betascout.localFailureText
 
@@ -50,6 +54,10 @@ import org.jarsi.betascout.localFailureText
 // Never recycle a range, even if the previous reset never reached sign-in.
 private const val GENERATIONS_PER_RESET = 1L shl 32
 
+private val catalogAddress = stringPreferencesKey("catalog_address")
+private val catalogRevision = stringPreferencesKey("catalog_revision")
+private val catalogPending = booleanPreferencesKey("catalog_pending")
+
 internal fun settingsRecovery(markerDirectory: () -> File) = ReplaceFileCorruptionHandler<Preferences> {
     val directory = markerDirectory()
     var seed = Long.MIN_VALUE
@@ -58,7 +66,12 @@ internal fun settingsRecovery(markerDirectory: () -> File) = ReplaceFileCorrupti
         seed += GENERATIONS_PER_RESET
     }
     android.util.Log.w("BetaScout", "Resetting corrupt settings")
-    preferencesOf(SessionPrefs.generation to seed)
+    preferencesOf(
+        SessionPrefs.generation to seed,
+        catalogAddress to DEFAULT_CATALOG,
+        catalogRevision to java.util.UUID.randomUUID().toString(),
+        catalogPending to true,
+    )
 }
 
 private class SettingsFile(context: Context) {
@@ -552,14 +565,15 @@ class SettingsRepository internal constructor(
     private val shareDiscoveriesKey = booleanPreferencesKey("share_discoveries")
     private val sharePromptShownKey = booleanPreferencesKey("share_prompt_shown")
     private fun reportedKey(server: CatalogServer) =
-        if (server.base == org.jarsi.betascout.data.remote.DEFAULT_CATALOG) stringSetPreferencesKey("reported_packages")
-        else stringSetPreferencesKey("reported_" + org.jarsi.betascout.data.betadb.digest(server.base))
+        if (server.base == DEFAULT_CATALOG) stringSetPreferencesKey("reported_packages")
+        else stringSetPreferencesKey("reported_" + digest(server.base))
 
     suspend fun destination(session: PlaySession): Destination? {
         val prefs = store.data.first()
         if (!SessionPrefs.holds(prefs, session) || prefs[shareDiscoveriesKey] != true) return null
-        val server = CatalogServer()
-        return Destination(server, prefs[reportedKey(server)].orEmpty())
+        val choice = choice(prefs)
+        if (choice.pending) return null
+        return Destination(choice.server, prefs[reportedKey(choice.server)].orEmpty())
     }
 
     suspend fun acknowledge(server: CatalogServer, packages: Set<String>) {
@@ -571,8 +585,41 @@ class SettingsRepository internal constructor(
     val shareDiscoveries: Flow<Boolean> = watched
         .map { prefs -> prefs[shareDiscoveriesKey] ?: false }
 
-    suspend fun setShareDiscoveries(enabled: Boolean) {
+    private fun choice(prefs: Preferences): CatalogChoice {
+        val address = prefs[catalogAddress]
+        val revision = prefs[catalogRevision]
+        val server = if (address == null && revision == null) CatalogServer() else {
+            check(address != null && CatalogAddress.parse(address)?.base == address)
+            check(!revision.isNullOrBlank())
+            CatalogServer(address, revision)
+        }
+        return CatalogChoice(server, prefs[catalogPending] == true, prefs[shareDiscoveriesKey] == true)
+    }
+
+    val catalogChoice = watched.map { runCatching { choice(it) }.getOrNull() }
+    suspend fun readCatalog() = choice(store.data.first())
+
+    internal suspend fun changeServer(expected: CatalogServer, address: CatalogAddress) {
         store.edit {
+            check(choice(it).server == expected)
+            it[catalogAddress] = address.base
+            it[catalogRevision] = java.util.UUID.randomUUID().toString()
+            it[shareDiscoveriesKey] = false
+            it[catalogPending] = true
+        }
+    }
+
+    internal suspend fun finishReset(server: CatalogServer) {
+        store.edit {
+            check(choice(it).server == server)
+            it[catalogPending] = false
+        }
+    }
+
+    suspend fun setShareDiscoveries(enabled: Boolean, expected: CatalogServer? = null) {
+        store.edit {
+            if (expected != null && choice(it).server != expected) return@edit
+            if (enabled && it[catalogPending] == true) return@edit
             it[shareDiscoveriesKey] = enabled
             // Deciding either way settles the one-time prompt.
             it[sharePromptShownKey] = true

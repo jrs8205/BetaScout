@@ -69,6 +69,7 @@ fun AccountScreen(
     onSignInRequestConsumed: () -> Unit = {},
     viewModel: AccountViewModel = hiltViewModel(),
     scanViewModel: ScanStatusViewModel = hiltViewModel(),
+    catalogModel: CatalogSettingsModel = hiltViewModel(),
     onOpenScan: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -89,7 +90,7 @@ fun AccountScreen(
     }
     val scanState by scanViewModel.state.collectAsStateWithLifecycle()
     val useDynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
-    val shareDiscoveries by viewModel.shareDiscoveries.collectAsStateWithLifecycle()
+    val choice by catalogModel.choice.collectAsStateWithLifecycle()
     val sharePromptShown by viewModel.sharePromptShown.collectAsStateWithLifecycle()
 
     if (state.showLogin) {
@@ -132,6 +133,8 @@ fun AccountScreen(
                 Text(stringResource(R.string.account_signout_failed), color = MaterialTheme.colorScheme.error)
             }
 
+            CatalogSetting(choice, catalogModel)
+
             if (state.signedIn) {
                 ScanStatusCard(
                     state = scanState,
@@ -139,9 +142,11 @@ fun AccountScreen(
                     onCancel = { scanViewModel.cancel(scanState) },
                     onOpen = onOpenScan,
                 )
-                if (scanState.lastScan != null && !sharePromptShown) {
+                val destination = choice?.takeUnless { it.pending }
+                if (scanState.lastScan != null && !sharePromptShown && destination != null) {
                     SharePromptCard(
-                        onEnable = { viewModel.setShareDiscoveries(true) },
+                        recipient = destination.server.base,
+                        onEnable = { catalogModel.share(destination.server, true) },
                         onDecline = viewModel::dismissSharePrompt,
                     )
                 }
@@ -150,10 +155,13 @@ fun AccountScreen(
                     enabled = scanState.canRequestScan(),
                     onFullScan = scanViewModel::fullScan,
                 )
-                SharingCard(
-                    enabled = shareDiscoveries,
-                    onToggle = viewModel::setShareDiscoveries,
-                )
+                if (destination != null) {
+                    SharingCard(
+                        recipient = destination.server.base,
+                        enabled = destination.sharing,
+                        onToggle = { catalogModel.share(destination.server, it) },
+                    )
+                }
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -402,7 +410,7 @@ private fun FullScanCard(enabled: Boolean, onFullScan: () -> Unit) {
 
 /** One-time opt-in ask after the first scan; either answer dismisses it for good. */
 @Composable
-private fun SharePromptCard(onEnable: () -> Unit, onDecline: () -> Unit) {
+private fun SharePromptCard(recipient: String, onEnable: () -> Unit, onDecline: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -420,7 +428,7 @@ private fun SharePromptCard(onEnable: () -> Unit, onDecline: () -> Unit) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text = stringResource(R.string.share_prompt_body),
+                text = stringResource(R.string.share_prompt_body, recipient),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -440,7 +448,7 @@ private fun SharePromptCard(onEnable: () -> Unit, onDecline: () -> Unit) {
 }
 
 @Composable
-private fun SharingCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+private fun SharingCard(recipient: String, enabled: Boolean, onToggle: (Boolean) -> Unit) {
     SettingsCard {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -452,7 +460,7 @@ private fun SharingCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
-                    text = stringResource(R.string.share_toggle_hint),
+                    text = stringResource(R.string.share_toggle_hint, recipient),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
