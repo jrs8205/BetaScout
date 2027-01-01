@@ -54,3 +54,24 @@ data class UserBetaStatusEntity(
     val userNote: String?,
     val lastRemindedAt: Long?,
 )
+
+@Entity(tableName = "tracked_apps")
+data class TrackedAppEntity(
+    @PrimaryKey val packageName: String,
+    val labelHint: String?,
+    val trackId: String,
+)
+
+@Entity(
+    tableName = "beta_events",
+    indices = [androidx.room.Index(value = ["accountKey", "packageName", "id"])],
+)
+data class BetaEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val accountKey: String,
+    val packageName: String,
+    val observedAt: Long,
+    val kind: String,
+    val liveStatus: LiveBetaStatus,
+    val observedMembership: ObservedMembership,
+)

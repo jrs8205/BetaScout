@@ -24,8 +24,59 @@ class MigrationTest {
         AppDatabase::class.java,
     )
 
+    @Test fun populatedFiveKeepsEveryValueAndStartsEmpty() {
+        fun rows(db: androidx.sqlite.db.SupportSQLiteDatabase, table: String) =
+            db.query("SELECT * FROM $table ORDER BY rowid").use { c ->
+                buildList { while (c.moveToNext()) add((0 until c.columnCount).map { c.getString(it) }) }
+            }
+        fun snapshot(db: androidx.sqlite.db.SupportSQLiteDatabase) =
+            listOf("installed_apps", "beta_programs", "user_beta_status", "beta_observations")
+                .associateWith { rows(db, it) }
+
+        val before = helper.createDatabase(DB_NAME, 5).use { db ->
+            db.execSQL("INSERT INTO installed_apps VALUES ('a.b','App',NULL,42,NULL,1,1,123)")
+            db.execSQL("INSERT INTO beta_programs VALUES ('a.b','App',NULL,'UNKNOWN','notes','REMOTE',9)")
+            // old.app disappeared after the last mirror read. gone.app is already absent.
+            db.execSQL("INSERT INTO installed_apps VALUES ('old.app','Removed',NULL,42,NULL,0,1,1)")
+            for (pkg in listOf("a.b", "old.app", "gone.app")) {
+                db.execSQL("INSERT INTO user_beta_status VALUES ('$pkg','JOINED',1,5,21,'memo',17)")
+                for (key in listOf("first", "second")) {
+                    val error = if (pkg == "old.app") "'previous error'" else "NULL"
+                    db.execSQL("INSERT INTO beta_observations VALUES ('$key','$pkg','FULL','NOT_JOINED',45,$error)")
+                }
+            }
+            snapshot(db)
+        }
+        helper.runMigrationsAndValidate(DB_NAME, 6, true, *APP_MIGRATIONS).use { db ->
+            assertEquals(before, snapshot(db))
+            assertEquals(0, rows(db, "tracked_apps").size)
+            assertEquals(0, rows(db, "beta_events").size)
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        fun layout(db: androidx.sqlite.db.SupportSQLiteDatabase) =
+            listOf("tracked_apps", "beta_events").map { table ->
+                listOf("table_info", "index_list").map { pragma ->
+                    db.query("PRAGMA $pragma($table)").use { c ->
+                        buildList { while (c.moveToNext()) add((0 until c.columnCount).map { c.getString(it) }) }
+                    }
+                }
+            }
+        val fresh = androidx.room.Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        val expected = try { layout(fresh.openHelper.writableDatabase) } finally { fresh.close() }
+        repeat(2) {
+            val reopened = androidx.room.Room.databaseBuilder(context, AppDatabase::class.java, DB_NAME)
+                .addMigrations(*APP_MIGRATIONS).build()
+            try {
+                assertEquals(expected, layout(reopened.openHelper.writableDatabase))
+                assertEquals(before, snapshot(reopened.openHelper.writableDatabase))
+            } finally {
+                reopened.close()
+            }
+        }
+    }
+
     @Test
-    fun migratesFrom2To5PreservingUserData() {
+    fun migratesFrom2To6PreservingUserData() {
         helper.createDatabase(DB_NAME, 2).apply {
             execSQL(
                 "INSERT INTO installed_apps " +
@@ -46,7 +97,7 @@ class MigrationTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            DB_NAME, 5, true, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
+            DB_NAME, 6, true, *APP_MIGRATIONS,
         )
 
         db.query(

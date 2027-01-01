@@ -11,8 +11,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BetaProgramEntity::class,
         BetaObservationEntity::class,
         UserBetaStatusEntity::class,
+        TrackedAppEntity::class,
+        BetaEventEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -77,3 +79,18 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         )
     }
 }
+
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE tracked_apps (
+            packageName TEXT NOT NULL PRIMARY KEY, labelHint TEXT, trackId TEXT NOT NULL)""")
+        db.execSQL("""CREATE TABLE beta_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, accountKey TEXT NOT NULL,
+            packageName TEXT NOT NULL, observedAt INTEGER NOT NULL, kind TEXT NOT NULL,
+            liveStatus TEXT NOT NULL, observedMembership TEXT NOT NULL)""")
+        db.execSQL("""CREATE INDEX index_beta_events_accountKey_packageName_id
+            ON beta_events(accountKey, packageName, id)""")
+    }
+}
+
+val APP_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
