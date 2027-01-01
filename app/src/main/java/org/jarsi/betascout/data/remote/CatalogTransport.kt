@@ -103,6 +103,7 @@ class CatalogTransport(
                     open(URL(url)).apply {
                         instanceFollowRedirects = false
                         useCaches = false
+                        setRequestProperty("User-Agent", "BetaScout/" + org.jarsi.betascout.BuildConfig.VERSION_NAME)
                         connectTimeout = 10_000
                         readTimeout = 10_000
                     }.useCancellable(block)

@@ -122,7 +122,7 @@ class HttpTestingPageSource(
     }
 
     companion object {
-        private const val DEFAULT_USER_AGENT =
+        internal const val DEFAULT_USER_AGENT =
             "Mozilla/5.0 (Linux; Android 13; Pixel 7a) AppleWebKit/537.36 " +
                 "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 

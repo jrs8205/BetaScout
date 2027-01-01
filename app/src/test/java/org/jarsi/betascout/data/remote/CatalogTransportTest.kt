@@ -17,12 +17,19 @@ class CatalogTransportTest {
     @Before fun start() = server.start()
     @After fun stop() = server.stop()
 
+    @Test fun projectAddressStaysOnWorkersDev() {
+        // Released versions depend on this exact address.
+        assertEquals("https://betascout-catalog.jarsi.workers.dev", DEFAULT_CATALOG)
+    }
+
     @Test fun canonicalBase() {
         val inputs = mapOf(
             " HTTPS://Example.Org:443/// " to "https://example.org",
             "https://[::1]:8080/Test/" to "https://[::1]:8080/Test",
             "https://127.0.0.1:1/" to "https://127.0.0.1:1",
             "https://localhost:65535/sub/a%20b" to "https://localhost:65535/sub/a%20b",
+            "https://mirror.jarsi.workers.dev/" to "https://mirror.jarsi.workers.dev",
+            "https://betascout-catalog.jarsi.workers.dev.example.org" to "https://betascout-catalog.jarsi.workers.dev.example.org",
             DEFAULT_CATALOG.padEnd(2048, '/') to DEFAULT_CATALOG,
         )
         inputs.forEach { (text, expected) -> assertEquals(expected, CatalogAddress.parse(text)?.base) }
@@ -83,6 +90,17 @@ class CatalogTransportTest {
         assertEquals(3, server.requests.size)
     }
 
+    @Test fun catalogAndReportsHaveNoDeviceFingerprint() = runBlocking {
+        server.handler = { Reply(200, "ok") }
+        client.fetch(address, null)
+        server.handler = { Reply(204) }
+        assertTrue(client.post(address, listOf("org.name")))
+        assertEquals(listOf("GET", "POST"), server.requests.map { it.method })
+        for (request in server.requests) {
+            assertEquals("BetaScout/" + org.jarsi.betascout.BuildConfig.VERSION_NAME, request.headers["user-agent"])
+        }
+    }
+
     @Test fun tagsAndStatuses() = runBlocking {
         for (tag in listOf("\"strong\"", "W/\"a,b\"")) {
             server.handler = { Reply(200, "ok", mapOf("ETag" to tag, "Set-Cookie" to "sid=private")) }
@@ -106,6 +124,23 @@ class CatalogTransportTest {
         assertEquals(Download.Failed, client.fetch(address, "\"y\""))
         server.handler = { Reply(200, raw = "HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\nä") }
         assertEquals(Download.Failed, client.fetch(address, null))
+    }
+
+    @Test fun ambientCookieHandlerPreventsOpeningEitherConnection() = runBlocking {
+        val previous = CookieHandler.getDefault()
+        val opens = java.util.concurrent.atomic.AtomicInteger()
+        val transport = CatalogTransport(open = {
+            opens.incrementAndGet()
+            error("Unexpected open")
+        })
+        try {
+            CookieHandler.setDefault(CookieManager())
+            assertEquals(Download.Failed, transport.fetch(address, null))
+            assertFalse(transport.post(address, listOf("org.name")))
+            assertEquals(0, opens.get())
+        } finally {
+            CookieHandler.setDefault(previous)
+        }
     }
 
     @Test fun refusalAndPrivacy() = runBlocking {
