@@ -2,7 +2,9 @@ package org.jarsi.betascout.ui.applist
 
 import org.jarsi.betascout.R
 import org.jarsi.betascout.domain.AppBetaOverview
-import org.jarsi.betascout.domain.KnownBetaStatus
+import org.jarsi.betascout.domain.BetaResult
+import org.jarsi.betascout.domain.classifyBeta
+import org.jarsi.betascout.domain.knownProgram
 import org.jarsi.betascout.domain.LiveBetaStatus
 import org.jarsi.betascout.domain.ObservedMembership
 import org.jarsi.betascout.domain.UserBetaState
@@ -81,24 +83,26 @@ enum class StatusBadge(val labelRes: Int) {
     BETA(R.string.badge_beta),
 }
 
-/** Plain-language one-liner for an app row — tells the user what the state
- *  means for them instead of echoing an enum. */
-fun AppBetaOverview.statusLineRes(): Int = when {
-    betaMembership() == BetaMembership.JOINED -> R.string.status_line_joined
-    betaMembership() == BetaMembership.NONE -> R.string.status_line_no_beta
-    observation?.liveStatus == LiveBetaStatus.OPEN -> R.string.status_line_open
-    observation?.liveStatus == LiveBetaStatus.FULL -> R.string.status_line_full
-    observation?.liveStatus == LiveBetaStatus.CLOSED -> R.string.status_line_closed
-    else -> R.string.status_line_has_beta
+private fun AppBetaOverview.result() = classifyBeta(
+    observation?.liveStatus, observation?.observedMembership, userStatus?.state, betaProgram?.knownStatus,
+)
+
+fun AppBetaOverview.statusLineRes(): Int = when (result()) {
+    BetaResult.JOINED -> R.string.status_line_joined
+    BetaResult.NONE -> R.string.status_line_no_beta
+    BetaResult.OPEN -> R.string.status_line_open
+    BetaResult.FULL -> R.string.status_line_full
+    BetaResult.CLOSED -> R.string.status_line_closed
+    BetaResult.BETA -> R.string.status_line_has_beta
 }
 
-fun AppBetaOverview.statusBadge(): StatusBadge? = when {
-    betaMembership() == BetaMembership.JOINED -> StatusBadge.JOINED
-    betaMembership() == BetaMembership.NONE -> null
-    observation?.liveStatus == LiveBetaStatus.OPEN -> StatusBadge.OPEN
-    observation?.liveStatus == LiveBetaStatus.FULL -> StatusBadge.FULL
-    observation?.liveStatus == LiveBetaStatus.CLOSED -> StatusBadge.CLOSED
-    else -> StatusBadge.BETA
+fun AppBetaOverview.statusBadge(): StatusBadge? = when (result()) {
+    BetaResult.JOINED -> StatusBadge.JOINED
+    BetaResult.NONE -> null
+    BetaResult.OPEN -> StatusBadge.OPEN
+    BetaResult.FULL -> StatusBadge.FULL
+    BetaResult.CLOSED -> StatusBadge.CLOSED
+    BetaResult.BETA -> StatusBadge.BETA
 }
 
 /** Label for the user's own manual marking (detail screen and status chips). */
@@ -120,19 +124,10 @@ fun openBetas(rows: List<AppBetaOverview>): List<AppBetaOverview> = rows
 private const val OPEN_BETAS_CAP = 10
 
 /** Rule for the "Beta available" badge: the program is known and not marked non-existent. */
-fun AppBetaOverview.hasKnownBeta(): Boolean {
-    // A positive membership signal (scrape saw a leave form, or the user manually
-    // marked JOINED) means there IS a program, even if this account's scrape reads
-    // NO_PROGRAM — the user may have joined on a different Google account.
-    if (observation?.observedMembership == ObservedMembership.JOINED) return true
-    if (userStatus?.state == UserBetaState.JOINED) return true
-    return when (observation?.liveStatus) {
-        LiveBetaStatus.OPEN, LiveBetaStatus.FULL, LiveBetaStatus.CLOSED -> true
-        LiveBetaStatus.NO_PROGRAM -> false
-        LiveBetaStatus.UNKNOWN, null ->
-            betaProgram != null && betaProgram.knownStatus != KnownBetaStatus.NO_PROGRAM
-    }
-}
+fun AppBetaOverview.hasKnownBeta(): Boolean =
+    observation?.observedMembership == ObservedMembership.JOINED ||
+        userStatus?.state == UserBetaState.JOINED ||
+        knownProgram(observation?.liveStatus, betaProgram?.knownStatus)
 
 /** Which beta tab an app belongs to. */
 enum class BetaMembership { JOINED, AVAILABLE, NONE }
@@ -152,13 +147,8 @@ enum class BetaMembership { JOINED, AVAILABLE, NONE }
 /** Whether the detail screen should offer joining this app's testing program. */
 fun AppBetaOverview.canJoinBeta(): Boolean = betaMembership() == BetaMembership.AVAILABLE
 
-fun AppBetaOverview.betaMembership(): BetaMembership {
-    if (observation?.observedMembership == ObservedMembership.JOINED) return BetaMembership.JOINED
-    if (userStatus?.state == UserBetaState.JOINED) return BetaMembership.JOINED
-    if (!hasKnownBeta()) return BetaMembership.NONE
-    if (observation?.observedMembership == ObservedMembership.NOT_JOINED) return BetaMembership.AVAILABLE
-    return when (userStatus?.state) {
-        UserBetaState.NO_PROGRAM -> BetaMembership.NONE
-        else -> BetaMembership.AVAILABLE
-    }
+fun AppBetaOverview.betaMembership(): BetaMembership = when (result()) {
+    BetaResult.JOINED -> BetaMembership.JOINED
+    BetaResult.NONE -> BetaMembership.NONE
+    else -> BetaMembership.AVAILABLE
 }

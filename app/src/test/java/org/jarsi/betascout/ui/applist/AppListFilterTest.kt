@@ -1,6 +1,7 @@
 package org.jarsi.betascout.ui.applist
 
 import org.jarsi.betascout.R
+import org.jarsi.betascout.domain.classifyBeta
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.domain.BetaObservation
 import org.jarsi.betascout.domain.BetaProgramInfo
@@ -58,6 +59,34 @@ private fun row(
 )
 
 class AppListFilterTest {
+
+    @Test
+    fun `page projection agrees with both badge and status line across conflicting evidence`() {
+        val lines = mapOf(
+            "JOINED" to R.string.status_line_joined,
+            "OPEN" to R.string.status_line_open,
+            "FULL" to R.string.status_line_full,
+            "CLOSED" to R.string.status_line_closed,
+            "NONE" to R.string.status_line_no_beta,
+            "BETA" to R.string.status_line_has_beta,
+        )
+        for (live in LiveBetaStatus.entries) for (membership in ObservedMembership.entries) {
+            for (mark in UserBetaState.entries) for (catalog in KnownBetaStatus.entries + null) {
+                val main = row("p", userState = mark, betaStatus = catalog,
+                    observedLiveStatus = live, observedMembership = membership)
+                val result = classifyBeta(live, membership, mark, catalog)
+                assertEquals(main.statusBadge()?.name ?: "NONE", result.name)
+                assertEquals(lines.getValue(result.name), main.statusLineRes())
+                if (membership == ObservedMembership.JOINED || mark == UserBetaState.JOINED) {
+                    assertEquals("JOINED", result.name)
+                } else if (live == LiveBetaStatus.NO_PROGRAM) {
+                    assertEquals("NONE", result.name)
+                } else if (membership == ObservedMembership.NOT_JOINED && live != LiveBetaStatus.UNKNOWN) {
+                    assertEquals(live.name, result.name)
+                }
+            }
+        }
+    }
 
     @Test
     fun `status line and badge follow membership and live status`() {
