@@ -72,6 +72,9 @@ class CatalogProvider(
     suspend fun refresh(server: CatalogServer = CatalogServer()): CatalogStatus = updates.withLock {
         val tag = local.withLock {
             prepare(server)
+            // Prefer a recoverable server copy. On first launch the same
+            // fallback installs the bundle before a potentially slow GET.
+            if (dao.count() == 0) fallback(server)
             if (applied != null && freshAt?.let { clock() - it in 0 until 3_600_000L } == true) {
                 return CatalogStatus.READY
             }

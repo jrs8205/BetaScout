@@ -56,6 +56,20 @@ class CatalogProviderTest {
         assertEquals(source, dao.state.value.values.single().source)
     }
 
+    @Test fun firstRequestSeesUnconfirmedBundleAndReplacesIt() = runTest {
+        val p = provider()
+        during = {
+            row("seed", BetaSource.BUNDLED)
+            assertNull(p.snapshot()?.identity)
+            assertEquals(0L, p.snapshot()?.details?.get("com.seed")?.reports)
+            assertNull(tags.last())
+            assertFalse(file.exists())
+        }
+        p.refresh()
+        row("one")
+        assertNotNull(p.snapshot()?.identity)
+    }
+
     @Test fun offlineUpgradeReplacesOnlyOldBundledRowsOnce() = runTest {
         reply = Download.Failed
         seed = body("obsolete")
@@ -82,7 +96,7 @@ class CatalogProviderTest {
         reply = Download.Failed
         provider().refresh()
         row("one")
-        assertEquals(1, writes)
+        assertEquals(2, writes)
     }
 
     @Test fun offlineServerSwitchAlsoTracksBundleRevisions() = runTest {
@@ -173,7 +187,7 @@ class CatalogProviderTest {
         noDelete = true
         reply = Download.Body(body("new"), "\"new\"")
         assertTrue(runCatching { provider().refresh() }.exceptionOrNull() is IllegalStateException)
-        assertEquals(1, writes)
+        assertEquals(2, writes)
         row("one")
         reply = Download.Same(tag)
         provider().refresh()
@@ -205,7 +219,7 @@ class CatalogProviderTest {
         val p = provider()
         p.refresh()
         row("one")
-        assertEquals(listOf("catalog.state", "catalog.state", "catalog.pair"), files)
+        assertEquals(listOf("catalog.state", "catalog.state", "catalog.state", "catalog.state", "catalog.pair"), files)
         files.clear()
         now = 3_599_999
         p.refresh()
@@ -218,8 +232,8 @@ class CatalogProviderTest {
         val cold = provider()
         cold.refresh()
         assertEquals(listOf(null, tag, tag), tags)
-        assertEquals(1, writes)
-        assertEquals(1, parses)
+        assertEquals(2, writes)
+        assertEquals(2, parses)
         assertTrue(files.isEmpty())
         assertEquals(0L, cold.snapshot()!!.details.getValue("com.one").reports)
     }
@@ -232,7 +246,7 @@ class CatalogProviderTest {
         provider().refresh()
         provider().refresh()
         assertEquals(listOf(null, tag, "\"next\"", null), tags)
-        assertEquals(1, writes)
+        assertEquals(2, writes)
     }
 
     @Test fun incompatibleOrBrokenNeverOverwritesOrStartsAnHour() = runTest {
@@ -378,7 +392,7 @@ class CatalogProviderTest {
         during = { dao.state.value = emptyMap() }
         provider().refresh()
         row("one")
-        assertEquals(2, writes)
+        assertEquals(3, writes)
     }
 
     @Test fun legacyAheadRecoveredOnlyAtOriginalServerAndOnlyWithFloor() = runTest {

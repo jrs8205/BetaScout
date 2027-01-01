@@ -97,7 +97,7 @@ class CatalogTrafficTest {
         val provider = CatalogProvider(dao, CatalogFiles(folder.root, folder.root, write = { f, text ->
             if (text == "pending") writes++
             f.writeTextAtomically(text)
-        }), { error("unexpected fallback") }, client::fetch, { now }) { json, source ->
+        }), { body }, client::fetch, { now }) { json, source ->
             assertEquals(body, json)
             parses++
             SlimCatalog.parse(json, source)
@@ -159,8 +159,8 @@ class CatalogTrafficTest {
         record("restart")
         second.viewModelScope.cancel()
         assertEquals(3, server.paths.size)
-        assertEquals(1, parses)
-        assertEquals(1, writes)
+        assertEquals(2, parses)
+        assertEquals(2, writes)
     }
 
     @Test fun coveredListAndPull() = scenario(true) { server ->
@@ -170,11 +170,11 @@ class CatalogTrafficTest {
         val pull = CompletableDeferred<Boolean>()
         vm.refreshByUser { pull.complete(it) }
         assertTrue(pull.await())
-        assertEquals(0, writes)
+        assertEquals(1, writes)
         server.release.countDown()
         completed.receive()
         assertEquals(1, server.paths.size)
-        assertEquals(1, writes)
+        assertEquals(2, writes)
         vm.viewModelScope.cancel()
     }
 
@@ -249,7 +249,7 @@ class CatalogTrafficTest {
         server.release.countDown()
         completed.receive()
         assertEquals(1, server.paths.size)
-        assertEquals(1, writes)
+        assertEquals(2, writes)
         next.viewModelScope.cancel()
     }
 }
