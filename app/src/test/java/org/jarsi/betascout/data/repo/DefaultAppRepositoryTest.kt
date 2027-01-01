@@ -29,7 +29,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.jarsi.betascout.data.betadb.BetaSeedParser
 import org.jarsi.betascout.data.betadb.BetaSeeder
-import org.jarsi.betascout.data.betadb.CatalogFingerprint
 import org.jarsi.betascout.data.betadb.CatalogSnapshot
 import org.jarsi.betascout.data.db.BetaObservationDao
 import org.jarsi.betascout.data.db.BetaObservationEntity
@@ -90,6 +89,7 @@ internal class FakeBetaProgramDao : BetaProgramDao {
 
     override fun observeAll(): Flow<List<BetaProgramEntity>> = state.map { it.values.toList() }
 
+    override suspend fun hasRemote() = getAll().any { it.source == org.jarsi.betascout.domain.BetaSource.REMOTE }
     override suspend fun getAll(): List<BetaProgramEntity> = state.value.values.toList()
 
     override suspend fun insertIgnoring(programs: List<BetaProgramEntity>) {
@@ -248,12 +248,11 @@ class DefaultAppRepositoryTest {
                 CatalogSnapshot(
                     programs = BetaSeedParser.parse(json, BetaSource.REMOTE),
                     source = BetaSource.REMOTE,
-                    fingerprint = CatalogFingerprint.of(json),
                 )
             },
             markApplied = {},
             dao = betaDao,
-        ),
+        )::seed,
         scraper = BetaStatusScraper(
             source = TestingPageSource { pkg, _ ->
                 onFetch(pkg)

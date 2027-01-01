@@ -54,6 +54,7 @@ private class FakeBetaProgramDao : BetaProgramDao {
 
     override fun observeAll(): Flow<List<BetaProgramEntity>> = state.map { it.values.toList() }
 
+    override suspend fun hasRemote() = getAll().any { it.source == org.jarsi.betascout.domain.BetaSource.REMOTE }
     override suspend fun getAll(): List<BetaProgramEntity> = state.value.values.toList()
 
     override suspend fun insertIgnoring(programs: List<BetaProgramEntity>) {

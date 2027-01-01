@@ -80,28 +80,30 @@ private class Recorder(val bytes: ByteArray, hold: Boolean) : AutoCloseable {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CatalogTrafficTest {
-    private val body = File("../catalog/catalog.json").readText().replace("\r\n", "\n")
+    private val body = File("../catalog/catalog-v3.json").readText().replace("\r\n", "\n")
     private val dao = FakeBetaProgramDao()
     private var now = 42L
-    private var cache: String? = null
-    private var version: Long? = null
+    @get:org.junit.Rule val folder = org.junit.rules.TemporaryFolder()
     private var parses = 0
     private var writes = 0
     private val packages = Channel<Unit>(Channel.UNLIMITED)
     private val completed = Channel<Unit>(Channel.UNLIMITED)
 
     private fun repository(server: Recorder): AppRepository {
-        val client = CatalogWorkerClient(server.base)
-        val provider = CatalogProvider(client::fetchCatalog, { cache }, { cache = it }, { cache = null },
-            { error("unexpected fallback") }, { version }, { version = it }, { dao.count() == 0 },
-            { json, source ->
-                assertEquals(body, json)
-                parses++
-                BetaSeedParser.parseCatalog(json, source)
-            }, { now })
+        val client = CatalogTransport(open = {
+            java.net.URL(server.base + it.path).openConnection() as java.net.HttpURLConnection
+        })
+        val provider = CatalogProvider(dao, CatalogFiles(folder.root, folder.root, write = { f, text ->
+            if (text == "pending") writes++
+            f.writeTextAtomically(text)
+        }), { error("unexpected fallback") }, client::fetch, { now }) { json, source ->
+            assertEquals(body, json)
+            parses++
+            SlimCatalog.parse(json, source)
+        }
         val repo = DefaultAppRepository(
             FakeScanner { emptyList() }, FakeInstalledAppDao(), dao, FakeBetaObservationDao(), FakeUserBetaStatusDao(),
-            BetaSeeder(provider::catalog, { writes++; provider.markApplied(it) }, dao),
+            { provider.refresh() },
             BetaStatusScraper(TestingPageSource { _, _ -> error("signed out") }, { now }),
             flowOf(null), { false }, Dispatchers.IO, { now },
         )
@@ -155,8 +157,8 @@ class CatalogTrafficTest {
         record("restart")
         second.viewModelScope.cancel()
         assertEquals(3, server.paths.size)
-        assertEquals(3, parses)
-        assertEquals(2, writes)
+        assertEquals(1, parses)
+        assertEquals(1, writes)
     }
 
     @Test fun coveredListAndPull() = scenario(true) { server ->

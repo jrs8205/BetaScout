@@ -81,6 +81,9 @@ interface BetaProgramDao {
     @Upsert
     suspend fun upsert(program: BetaProgramEntity)
 
+    @Query("SELECT EXISTS(SELECT 1 FROM beta_programs WHERE source = 'REMOTE')")
+    suspend fun hasRemote(): Boolean
+
     @Query("SELECT COUNT(*) FROM beta_programs")
     suspend fun count(): Int
 }

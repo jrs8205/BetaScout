@@ -1,408 +1,424 @@
 package org.jarsi.betascout.data.betadb
 
+import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.*
 import kotlinx.coroutines.test.runTest
-import org.jarsi.betascout.domain.BetaProgramInfo
+import org.jarsi.betascout.data.db.*
+import org.jarsi.betascout.data.remote.*
+import org.jarsi.betascout.data.repo.FakeBetaProgramDao
 import org.jarsi.betascout.domain.BetaSource
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
+import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class CatalogProviderTest {
-
-    private var now = 1_000_000L
-    private var remoteFetches = 0
-
-    /** A toy catalog format: the text is the single program's package name,
-     *  optionally followed by "@<generatedAt>"; "EMPTY" and "CORRUPT" are the two
-     *  shapes of an unusable catalog. */
-    private val parse: (String, BetaSource) -> ParsedCatalog? = { text, source ->
-        when (text) {
-            "EMPTY", "CORRUPT" -> null
-            else -> {
-                val name = text.substringBefore('@')
-                ParsedCatalog(
-                    programs = listOf(BetaProgramInfo(packageName = name, appName = name, source = source)),
-                    generatedAt = text.substringAfter('@', "").toLongOrNull(),
-                )
+    @get:Rule val folder = TemporaryFolder()
+    private val dir get() = folder.root
+    private val file get() = File(dir, "catalog.pair")
+    private val mark get() = File(dir, "catalog.state")
+    private val dao = FakeBetaProgramDao()
+    private val tags = mutableListOf<String?>()
+    private val files = mutableListOf<String>()
+    private var now = 0L
+    private var parses = 0
+    private var writes = 0
+    private var failure: Exception? = null
+    private var failCache = false
+    private var failMark = false
+    private var noDelete = false
+    private var during: suspend () -> Unit = {}
+    private var parseThread: Thread? = null
+    private var seed = body("seed", 5)
+    private fun body(name: String, time: Long = 20) =
+        """{"version":3,"generatedAt":$time,"columns":["packageName","reports"],"programs":[["com.$name",0]]}"""
+    private val tag = "W/\"first\""
+    private var reply: Download = Download.Body(body("one"), tag)
+    private fun provider() = CatalogProvider(
+        object : BetaProgramDao by dao {
+            override suspend fun replaceAll(programs: List<BetaProgramEntity>) {
+                writes++
+                failure?.let { throw it }
+                dao.replaceAll(programs)
             }
+        },
+        CatalogFiles(dir, dir, write = { f, text ->
+            if ((failCache && f == file) || (failMark && f == mark)) throw IOException()
+            files += f.name
+            f.writeTextAtomically(text)
+        }, remove = { !noDelete && it.delete() }, log = {}),
+        { seed }, { _, t -> tags += t; during(); reply }, { now },
+    ) { text, source -> parses++; parseThread = Thread.currentThread(); SlimCatalog.parse(text, source) }
+
+    private fun row(name: String, source: BetaSource = BetaSource.REMOTE) {
+        assertEquals(listOf("com.$name"), dao.state.value.keys.toList())
+        assertEquals(source, dao.state.value.values.single().source)
+    }
+
+    @Test fun offlineUpgradeReplacesOnlyOldBundledRowsOnce() = runTest {
+        reply = Download.Failed
+        seed = body("obsolete")
+        provider().refresh()
+        row("obsolete", BetaSource.BUNDLED)
+        assertTrue(mark.delete()) // A released installation has no slim proof.
+        seed = body("new")
+        provider().refresh()
+        row("new", BetaSource.BUNDLED)
+        val before = writes to parses
+        files.clear()
+        provider().refresh()
+        assertTrue(files.isEmpty())
+        assertEquals(before, writes to parses)
+        seed = body("next")
+        provider().refresh()
+        row("next", BetaSource.BUNDLED)
+    }
+
+    @Test fun offlineBundleCannotDisplaceRemoteRowsEvenWithoutProof() = runTest {
+        provider().refresh()
+        mark.delete()
+        file.delete()
+        reply = Download.Failed
+        provider().refresh()
+        row("one")
+        assertEquals(1, writes)
+    }
+
+    @Test fun refusedTagSavesBytesButCannotValidateTheGoodCopy() = runTest {
+        val p = provider()
+        p.refresh()
+        now += 3_600_000
+        val old = file.readText()
+        val rejected = "\"broken\""
+        reply = Download.Body("{}", rejected)
+        assertEquals(CatalogStatus.INCOMPATIBLE, p.refresh())
+        reply = Download.Same(null)
+        repeat(2) { assertEquals(CatalogStatus.INCOMPATIBLE, p.refresh()) }
+        assertEquals(listOf(null, tag, rejected, rejected), tags)
+        assertEquals(old, file.readText())
+        row("one")
+        reply = Download.Body(body("fixed"), "\"fixed\"")
+        p.refresh()
+        now += 3_600_000
+        reply = Download.Same(null)
+        assertEquals(CatalogStatus.READY, p.refresh())
+        assertEquals("\"fixed\"", tags.last())
+        row("fixed")
+    }
+
+    @Test fun refusedTagWorksWithoutAPairAndNeverCrossesVisitsOrRestarts() = runTest {
+        val p = provider()
+        reply = Download.Body("{}", tag)
+        p.refresh()
+        reply = Download.Same(tag)
+        assertEquals(CatalogStatus.INCOMPATIBLE, p.refresh())
+        assertEquals(tag, tags.last())
+        row("seed", BetaSource.BUNDLED)
+        provider().refresh()
+        assertNull(tags.last())
+        val visit = CatalogServer(revision = "new")
+        p.refresh(visit)
+        assertNull(tags.last())
+    }
+
+    @Test fun coldSnapshotDecodesOffCallerDuringHeldFetch() = runBlocking {
+        provider().refresh()
+        val cold = provider()
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        during = { started.complete(Unit); release.await() }
+        reply = Download.Same(null)
+        val refresh = async { cold.refresh() }
+        started.await()
+        val caller = Thread.currentThread()
+        try {
+            val index = withTimeoutOrNull(2000) { cold.snapshot() }
+            assertEquals(0L, index?.details?.get("com.one")?.reports)
+            assertNotSame(caller, parseThread)
+            assertFalse(refresh.isCompleted)
+        } finally {
+            release.complete(Unit)
+        }
+        assertEquals(CatalogStatus.READY, refresh.await())
+    }
+
+    @Test fun markerFailureInvalidatesPresentProofBeforeReplacement() = runTest {
+        provider().refresh()
+        failMark = true
+        reply = Download.Body(body("new"), "\"new\"")
+        provider().refresh()
+        assertFalse(mark.exists())
+        row("new")
+        reply = Download.Failed
+        provider().refresh()
+        assertNull(tags.last())
+    }
+
+    @Test fun irremovableProofBlocksReplacementWhenMarkerFails() = runTest {
+        provider().refresh()
+        failMark = true
+        noDelete = true
+        reply = Download.Body(body("new"), "\"new\"")
+        assertTrue(runCatching { provider().refresh() }.exceptionOrNull() is IllegalStateException)
+        assertEquals(1, writes)
+        row("one")
+        reply = Download.Same(tag)
+        provider().refresh()
+        assertEquals(tag, tags.last())
+    }
+
+    @Test fun coldProofNeedsExactCountOnBothSidesOfRequest() = runTest {
+        reply = Download.Body(body("one").replace("]]", """],["com.two",0]]"""), tag)
+        provider().refresh()
+        val pair = dao.state.value
+        assertEquals(2, pair.size)
+        val extra = pair.values.first().copy(packageName = "com.extra")
+        for (different in listOf(pair - "com.one", pair + ("com.extra" to extra))) {
+            dao.state.value = different
+            reply = Download.Failed
+            provider().refresh()
+            assertNull(tags.last())
+            dao.state.value = pair
+            reply = Download.Same(tag)
+            during = { dao.state.value = different }
+            provider().refresh()
+            assertEquals(listOf(tag, null), tags.takeLast(2))
+            assertEquals(different, dao.state.value)
+            during = {}
         }
     }
 
-    /** The persisted version of the catalog the database holds; survives a
-     *  "restart" because both provider instances share it. */
-    private var appliedVersion: Long? = null
-
-    private fun provider(
-        fetchRemote: suspend () -> String?,
-        readCache: () -> String?,
-        writeCache: (String) -> Unit = {},
-        deleteCache: () -> Unit = {},
-        readBundled: () -> String = { "BUNDLED" },
-        remoteFreshFor: Long = 3_600_000L,
-        writeAppliedVersion: (Long?) -> Unit = { appliedVersion = it },
-    ) = CatalogProvider(
-        fetchRemote = { remoteFetches++; fetchRemote() },
-        readCache = readCache,
-        writeCache = writeCache,
-        deleteCache = deleteCache,
-        readBundled = readBundled,
-        readAppliedVersion = { appliedVersion },
-        writeAppliedVersion = writeAppliedVersion,
-        isCatalogEmpty = { false },
-        parse = parse,
-        clock = { now },
-        remoteFreshFor = remoteFreshFor,
-    )
-
-    private fun CatalogSnapshot?.singlePackage(): String = this!!.programs.single().packageName
-
-    /** Hands the catalog out and confirms it reached the database, like the seeder does. */
-    private suspend fun CatalogProvider.catalogApplied(): CatalogSnapshot? =
-        catalog()?.also { markApplied(it) }
-
-    @Test
-    fun `remote success is returned, cached and marked as remote data`() = runTest {
-        var cached: String? = null
-        val provider = provider(
-            fetchRemote = { "REMOTE" },
-            readCache = { cached },
-            writeCache = { cached = it },
-        )
-
-        val snapshot = provider.catalog()
-
-        assertEquals("REMOTE", snapshot.singlePackage())
-        assertEquals(BetaSource.REMOTE, snapshot!!.source)
-        assertEquals(BetaSource.REMOTE, snapshot.programs.single().source)
-        assertEquals("REMOTE", cached)
+    @Test fun weakTagColdAndWarm304DoNoWork() = runTest {
+        val p = provider()
+        p.refresh()
+        row("one")
+        assertEquals(listOf("catalog.state", "catalog.state", "catalog.pair"), files)
+        files.clear()
+        now = 3_599_999
+        p.refresh()
+        now++
+        reply = Download.Same("\"first\"")
+        p.refresh()
+        now++
+        p.refresh()
+        reply = Download.Same(null)
+        val cold = provider()
+        cold.refresh()
+        assertEquals(listOf(null, tag, tag), tags)
+        assertEquals(1, writes)
+        assertEquals(1, parses)
+        assertTrue(files.isEmpty())
+        assertEquals(0L, cold.snapshot()!!.details.getValue("com.one").reports)
     }
 
-    @Test
-    fun `remote failure falls back to cache without overwriting it`() = runTest {
-        var writes = 0
-        val provider = provider(
-            fetchRemote = { null },
-            readCache = { "CACHED" },
-            writeCache = { writes++ },
-        )
-
-        val snapshot = provider.catalog()
-
-        assertEquals("CACHED", snapshot.singlePackage())
-        // A cached copy is a previously downloaded catalog, so it is still remote data.
-        assertEquals(BetaSource.REMOTE, snapshot!!.source)
-        assertEquals(0, writes)
+    @Test fun sameBodyCanRotateOrLoseItsTagWithoutReplacingRows() = runTest {
+        provider().refresh()
+        reply = Download.Body(body("one"), "\"next\"")
+        provider().refresh()
+        reply = Download.Body(body("one"), null)
+        provider().refresh()
+        provider().refresh()
+        assertEquals(listOf(null, tag, "\"next\"", null), tags)
+        assertEquals(1, writes)
     }
 
-    @Test
-    fun `remote and cache both empty falls back to the bundled seed`() = runTest {
-        val provider = provider(fetchRemote = { null }, readCache = { null })
-
-        val snapshot = provider.catalog()
-
-        assertEquals("BUNDLED", snapshot.singlePackage())
-        assertEquals(BetaSource.BUNDLED, snapshot!!.source)
-    }
-
-    @Test
-    fun `an invalid remote catalog is discarded, not cached`() = runTest {
-        // The catalog Worker answers a missing KV key with HTTP 200 and an empty
-        // catalog; accepting it would leave a fresh install with zero programs
-        // and poison the cache.
-        var cached: String? = "CACHED"
-        val provider = provider(
-            fetchRemote = { "EMPTY" },
-            readCache = { cached },
-            writeCache = { cached = it },
-        )
-
-        assertEquals("CACHED", provider.catalog().singlePackage())
-        assertEquals("CACHED", cached)
-    }
-
-    @Test
-    fun `an invalid cached catalog falls back to bundled`() = runTest {
-        val provider = provider(fetchRemote = { null }, readCache = { "CORRUPT" })
-
-        assertEquals("BUNDLED", provider.catalog().singlePackage())
-    }
-
-    @Test
-    fun `a failing cache write does not discard a good remote catalog`() = runTest {
-        // Disk full after a perfectly good download: the cache is best effort, the
-        // fresh catalog must still reach the database.
-        val provider = provider(
-            fetchRemote = { "REMOTE" },
-            readCache = { null },
-            writeCache = { throw IOException("ENOSPC") },
-        )
-
-        assertEquals("REMOTE", provider.catalog().singlePackage())
-    }
-
-    @Test
-    fun `a stale disk cache cannot replace a download whose cache write failed`() = runTest {
-        // The download reached the database but not the disk. Inside the freshness
-        // window the provider must keep serving that download from memory — going
-        // back to the disk would hand out the OLD catalog as fresh remote data and
-        // make the seeder delete every program the download had just added.
-        val provider = provider(
-            fetchRemote = { "REMOTE2" },
-            readCache = { "REMOTE1" },
-            writeCache = { throw IOException("ENOSPC") },
-        )
-
-        assertEquals("REMOTE2", provider.catalogApplied().singlePackage())
-        now += 60_000L
-
-        assertNull(provider.catalog())
-    }
-
-    @Test
-    fun `an offline refresh after the window prefers the last download over an older disk cache`() = runTest {
-        // Same situation an hour later: the download reached the database, its cache
-        // write failed, and now the network is gone. The in-memory download is the
-        // newest catalog there is; falling through to the older disk copy would hand
-        // it out as REMOTE and the seeder would delete the newer programs.
-        var online = true
-        val provider = provider(
-            fetchRemote = { if (online) "REMOTE2" else null },
-            readCache = { "REMOTE1" },
-            writeCache = { throw IOException("ENOSPC") },
-        )
-
-        assertEquals("REMOTE2", provider.catalogApplied().singlePackage())
-        now += 3_600_000L
-        online = false
-
-        assertNull(provider.catalog())
-    }
-
-    @Test
-    fun `a failed cache write discards the older disk copy so a restart cannot roll the database back`() = runTest {
-        // After a process restart the in-memory download is gone. An offline start
-        // then reads the disk; if the older copy were still there it would be handed
-        // out as REMOTE and the seeder would delete the newer programs the database
-        // already holds. With the stale copy gone the bundled seed is used, and that
-        // one only ever fills gaps.
-        var cached: String? = "REMOTE1"
-        val disk = object {
-            val read: () -> String? = { cached }
-            val write: (String) -> Unit = { throw IOException("ENOSPC") }
-            val delete: () -> Unit = { cached = null }
+    @Test fun incompatibleOrBrokenNeverOverwritesOrStartsAnHour() = runTest {
+        val p = provider()
+        p.refresh()
+        val previous = file.readText()
+        now += 3_600_000
+        for (error in listOf(Download.Missing, Download.Body("{}", tag), Download.Body("bad", tag),
+            Download.Body("""{"version":2,"programs":[{"packageName":"com.a"}]}""", tag), Download.Failed)) {
+            reply = error
+            assertNotEquals(CatalogStatus.READY, p.refresh())
+            row("one")
+            assertEquals(previous, file.readText())
         }
-        val beforeRestart = provider(
-            fetchRemote = { "REMOTE2" },
-            readCache = disk.read,
-            writeCache = disk.write,
-            deleteCache = disk.delete,
-        )
-        assertEquals("REMOTE2", beforeRestart.catalogApplied().singlePackage())
-
-        val afterRestart = provider(
-            fetchRemote = { null },
-            readCache = disk.read,
-            writeCache = disk.write,
-            deleteCache = disk.delete,
-        )
-        val snapshot = afterRestart.catalog()
-
-        assertEquals(BetaSource.BUNDLED, snapshot!!.source)
+        assertEquals(6, tags.size)
+        reply = Download.Body(body("older", 1), null)
+        p.refresh()
+        row("older")
     }
 
-    @Test
-    fun `the remote is not fetched again inside the freshness window`() = runTest {
-        // The list screen refreshes on every resume (every back-navigation from a
-        // detail screen); the worker's cache-control allows an hour, so hitting the
-        // network each time only burns the user's data plan.
-        val provider = provider(fetchRemote = { "REMOTE" }, readCache = { "REMOTE" })
-
-        provider.catalogApplied()
-        now += 30 * 60_000L
-        provider.catalog()
-
-        assertEquals(1, remoteFetches)
+    @Test fun unsolicitedAndConflicting304NeverBuyFreshness() = runTest {
+        reply = Download.Same(null)
+        val p = provider()
+        p.refresh()
+        row("seed", BetaSource.BUNDLED)
+        reply = Download.Body(seed, tag)
+        p.refresh()
+        row("seed")
+        now += 3_600_000
+        reply = Download.Same("\"other\"")
+        p.refresh()
+        p.refresh()
+        assertEquals(listOf(null, null, tag, null, tag, null), tags)
     }
 
-    @Test
-    fun `the remote is fetched again once the freshness window has passed`() = runTest {
-        val provider = provider(fetchRemote = { "REMOTE" }, readCache = { "REMOTE" })
-
-        provider.catalogApplied()
-        now += 3_600_000L
-        provider.catalog()
-
-        assertEquals(2, remoteFetches)
-    }
-
-    @Test
-    fun `a failed remote fetch opens no freshness window`() = runTest {
-        // Offline at first launch must not pin the bundled seed for an hour: the
-        // next resume retries the download immediately.
-        var online = false
-        val provider = provider(
-            fetchRemote = { if (online) "REMOTE" else null },
-            readCache = { null },
-        )
-
-        provider.catalogApplied()
-        online = true
-        now += 1_000L
-
-        assertEquals("REMOTE", provider.catalog().singlePackage())
-    }
-
-    @Test
-    fun `a catalog is handed out again until the caller confirms it was applied`() = runTest {
-        // The database write can fail or the seeding coroutine can be cancelled
-        // after the hand-out; the next attempt must get the same catalog again, or
-        // the table stays empty or stale until the process restarts.
-        val provider = provider(fetchRemote = { "REMOTE" }, readCache = { "REMOTE" })
-
-        assertNotNull(provider.catalog())
-
-        assertEquals("REMOTE", provider.catalog().singlePackage())
-    }
-
-    @Test
-    fun `a catalog confirmed as applied is not handed out again`() = runTest {
-        // Re-seeding the same 2000 programs on every resume rewrites the whole
-        // table and makes every observeApps() collector recompute and flicker.
-        val provider = provider(fetchRemote = { "REMOTE" }, readCache = { "REMOTE" })
-
-        provider.catalogApplied()
-
-        assertNull(provider.catalog())
-    }
-
-    @Test
-    fun `a changed remote catalog is handed out even when the previous one was fresh`() = runTest {
-        var remote = "REMOTE"
-        val provider = provider(fetchRemote = { remote }, readCache = { null })
-
-        provider.catalogApplied()
-        remote = "REMOTE2"
-        now += 3_600_000L
-
-        assertEquals("REMOTE2", provider.catalog().singlePackage())
-    }
-
-    @Test
-    fun `a restart cannot roll the database back even when the stale disk copy cannot be removed`() = runTest {
-        // The known gap of the delete-on-failed-write guard: the download reached
-        // the database, but writing AND deleting the cache both failed. The
-        // persisted version of the applied catalog shows the disk copy is older
-        // than the database, so an offline restart hands out nothing instead of
-        // letting the seeder delete the newer programs.
-        val failingDisk = object {
-            val read: () -> String? = { "REMOTE1@10" }
-            val write: (String) -> Unit = { throw IOException("ENOSPC") }
-            val delete: () -> Unit = { throw IOException("EROFS") }
+    @Test fun failedOrCancelledTransactionLeavesOldPairAndRetriesCandidate() = runTest {
+        provider().refresh()
+        val previous = file.readText()
+        for (e in listOf(IOException(), CancellationException())) {
+            val p = provider()
+            failure = e
+            reply = Download.Body(body("two"), "\"two\"")
+            assertSame(e, runCatching { p.refresh() }.exceptionOrNull())
+            assertEquals("pending", mark.readText())
+            assertEquals(previous, file.readText())
+            row("one")
         }
-        val beforeRestart = provider(
-            fetchRemote = { "REMOTE2@20" },
-            readCache = failingDisk.read,
-            writeCache = failingDisk.write,
-            deleteCache = failingDisk.delete,
-        )
-        assertEquals("REMOTE2", beforeRestart.catalogApplied().singlePackage())
-
-        val afterRestart = provider(
-            fetchRemote = { null },
-            readCache = failingDisk.read,
-            writeCache = failingDisk.write,
-            deleteCache = failingDisk.delete,
-            readBundled = { "BUNDLED@5" },
-        )
-
-        assertNull(afterRestart.catalog())
+        val retry = provider()
+        runCatching { retry.refresh() }
+        failure = null
+        reply = Download.Failed
+        val before = tags.size
+        retry.refresh()
+        assertEquals(before, tags.size)
+        row("two")
+        provider().refresh()
+        assertEquals("\"two\"", tags.last())
     }
 
-    @Test
-    fun `a disk cache newer than the database is applied after a restart`() = runTest {
-        // The opposite order: the download was cached, then the process died before
-        // the database write finished. The disk copy is the newest catalog there is.
-        appliedVersion = 10L
-        val provider = provider(fetchRemote = { null }, readCache = { "REMOTE2@20" })
-
-        val snapshot = provider.catalog()
-
-        assertEquals("REMOTE2", snapshot.singlePackage())
-        assertEquals(BetaSource.REMOTE, snapshot!!.source)
+    @Test fun noWritableMarkerCanStillInvalidateByRemovingProofAlone() = runTest {
+        provider().refresh()
+        failMark = true
+        failCache = true
+        noDelete = true
+        mark.delete()
+        reply = Download.Body(body("new"), tag)
+        provider().refresh()
+        row("new")
+        reply = Download.Failed
+        provider().refresh()
+        assertNull(tags.last())
+        row("new")
     }
 
-    @Test
-    fun `a disk cache of the applied version is still handed out after a restart`() = runTest {
-        // Same catalog as the database: rewriting it is harmless, and refusing it
-        // would leave nothing to show if the table were ever emptied.
-        appliedVersion = 20L
-        val provider = provider(fetchRemote = { null }, readCache = { "REMOTE2@20" })
-
-        assertEquals("REMOTE2", provider.catalog().singlePackage())
+    @Test fun failedCacheAndDeleteCannotRollBackEvenAfterRestart() = runTest {
+        provider().refresh()
+        failCache = true
+        noDelete = true
+        reply = Download.Body(body("two"), "\"new\"")
+        val p = provider()
+        p.refresh()
+        row("two")
+        now += 3_600_000
+        reply = Download.Failed
+        p.refresh()
+        assertEquals("\"new\"", tags.last())
+        provider().refresh()
+        assertNull(tags.last())
+        row("two")
+        noDelete = false
+        reply = Download.Body(body("three"), tag)
+        provider().refresh()
+        assertFalse(file.exists())
+        row("three")
     }
 
-    @Test
-    fun `the bundled seed no longer fills gaps once a newer download has been applied`() = runTest {
-        // Merging the months-old seed into a newer catalog would bring back programs
-        // the backend has since dropped.
-        appliedVersion = 20L
-        val provider = provider(
-            fetchRemote = { null },
-            readCache = { null },
-            readBundled = { "BUNDLED@5" },
-        )
-
-        assertNull(provider.catalog())
+    @Test fun restartAtEachBoundaryWithPopulatedTableForcesUnconditional() = runTest {
+        provider().refresh()
+        val old = file.readText()
+        reply = Download.Body(body("two"), "\"two\"")
+        provider().refresh()
+        val current = mark.readText()
+        reply = Download.Failed
+        for (state in listOf("pending", current, null, "torn")) {
+            file.writeText(old)
+            if (state == null) mark.delete() else mark.writeText(state)
+            provider().refresh()
+            assertNull(tags.last())
+            row("two")
+        }
+        mark.writeText(current)
+        file.writeText("bad")
+        provider().refresh()
+        assertNull(tags.last())
+        row("two")
+        file.delete()
+        provider().refresh()
+        assertNull(tags.last())
+        row("two")
     }
 
-    @Test
-    fun `applying a download persists its version`() = runTest {
-        val provider = provider(fetchRemote = { "REMOTE@20" }, readCache = { null })
-
-        provider.catalogApplied()
-
-        assertEquals(20L, appliedVersion)
+    @Test fun emptiedTableRecoversFromMemoryDiskThenSeed() = runTest {
+        val p = provider()
+        p.refresh()
+        reply = Download.Failed
+        dao.state.value = emptyMap()
+        p.refresh()
+        row("one")
+        assertEquals(1, tags.size)
+        dao.state.value = emptyMap()
+        provider().refresh()
+        row("one")
+        file.writeText("bad")
+        dao.state.value = emptyMap()
+        failMark = true
+        provider().refresh()
+        row("seed", BetaSource.BUNDLED)
     }
 
-    @Test
-    fun `applying the bundled seed persists no version`() = runTest {
-        // The seed only fills gaps, so the database does not hold "that catalog".
-        val provider = provider(
-            fetchRemote = { null },
-            readCache = { null },
-            readBundled = { "BUNDLED@5" },
-        )
-
-        provider.catalogApplied()
-
-        assertNull(appliedVersion)
+    @Test fun lossDuring304IsRepaired() = runTest {
+        provider().refresh()
+        reply = Download.Same(null)
+        during = { dao.state.value = emptyMap() }
+        provider().refresh()
+        row("one")
+        assertEquals(2, writes)
     }
 
-    @Test
-    fun `applying a download without a version clears the persisted one`() = runTest {
-        // Unknown provenance: comparing later cache copies against the old version
-        // could refuse a newer one, so the guard steps aside until the next version.
-        appliedVersion = 20L
-        val provider = provider(fetchRemote = { "REMOTE" }, readCache = { null })
-
-        provider.catalogApplied()
-
-        assertNull(appliedVersion)
+    @Test fun legacyAheadRecoveredOnlyAtOriginalServerAndOnlyWithFloor() = runTest {
+        val legacy = File(dir, "catalog_cache.json")
+        val floor = File(dir, "catalog_applied_version")
+        reply = Download.Failed
+        provider().refresh()
+        mark.delete()
+        legacy.writeText("""{"version":2,"generatedAt":10,"programs":[{"packageName":"com.old"}]}""")
+        for (value in listOf("11", "broken")) {
+            floor.writeText(value)
+            provider().refresh()
+            row("seed", BetaSource.BUNDLED)
+        }
+        floor.writeText("9")
+        provider().refresh()
+        row("old")
+        reply = Download.Body(body("new", 1), tag)
+        provider().refresh()
+        row("new")
+        reply = Download.Failed
+        provider().refresh()
+        row("new")
+        dao.state.value = emptyMap()
+        provider().refresh(CatalogServer(revision = "returned"))
+        row("seed", BetaSource.BUNDLED)
+        assertTrue(tags.all { it == null || it == tag })
+        assertNull(tags.last())
     }
 
-    @Test
-    fun `a failing version write still counts the catalog as applied`() = runTest {
-        // Best effort like the cache: the database write already happened.
-        val provider = provider(
-            fetchRemote = { "REMOTE@20" },
-            readCache = { null },
-            writeAppliedVersion = { throw IOException("ENOSPC") },
-        )
+    @Test fun recoveredLegacyCanRestoreEmptyAgainAndNeverOverwritesPopulated() = runTest {
+        val old = File(dir, "catalog_cache.json")
+        old.writeText("""{"version":2,"generatedAt":10,"programs":[{"packageName":"com.old"}]}""")
+        reply = Download.Missing
+        val p = provider()
+        p.refresh()
+        row("old")
+        dao.state.value = emptyMap()
+        p.refresh()
+        row("old")
+        old.writeText("""{"version":2,"generatedAt":11,"programs":[{"packageName":"com.other"}]}""")
+        provider().refresh()
+        row("old")
+    }
 
-        provider.catalogApplied()
-
-        assertNull(provider.catalog())
+    @Test fun emptyLegacyRecoveryIgnoresOrphanedVersion() = runTest {
+        File(dir, "catalog_cache.json").writeText("""{"version":2,"generatedAt":3,"programs":[{"packageName":"com.old"}]}""")
+        File(dir, "catalog_applied_version").writeText("42")
+        reply = Download.Failed
+        provider().refresh()
+        row("old")
+        provider().refresh()
+        row("old")
     }
 }

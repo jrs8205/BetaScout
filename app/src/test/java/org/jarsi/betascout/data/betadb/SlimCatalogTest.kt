@@ -8,6 +8,21 @@ class SlimCatalogTest {
     private fun read(rows: String, columns: String = "\"packageName\"") =
         SlimCatalog.parse("""{"version":3,"generatedAt":42,"columns":[$columns],"programs":[$rows]}""", BetaSource.REMOTE)
 
+    @Test fun excessiveRowCountCannotHideInSkippedRows() {
+        assertNull(read("[],".repeat(25_000) + """["com.a"]"""))
+    }
+
+    @Test fun releaseSnapshotsUseDifferentReaders() {
+        val legacy = java.io.File("../catalog/catalog.json").readText()
+        assertTrue(BetaSeedParser.parse(legacy).isNotEmpty())
+        assertNull(SlimCatalog.parse(legacy, BetaSource.REMOTE))
+        val bundled = java.io.File("src/main/assets/beta_programs.json").readText()
+        val parsed = SlimCatalog.parse(bundled, BetaSource.BUNDLED)!!
+        assertEquals(3974, parsed.programs.size)
+        assertTrue(parsed.programs.all { it.notes == null && it.source == BetaSource.BUNDLED })
+        assertEquals(parsed.programs.size, parsed.details.size)
+    }
+
     @Test fun reorderedAndOptionalCells() {
         val c = read("""[null,1,"org.A_b2","Studio",0,15,12,"Title"],[false,2,"com.other"]""",
             """"free","more","packageName","developer","reports","verifiedDay","addedDay","name"""")!!

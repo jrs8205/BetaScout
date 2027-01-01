@@ -1,202 +1,230 @@
 package org.jarsi.betascout.data.betadb
 
-import org.jarsi.betascout.localFailureText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.jarsi.betascout.data.db.BetaProgramDao
+import org.jarsi.betascout.data.db.toDomain
+import org.jarsi.betascout.data.db.toEntity
+import org.jarsi.betascout.data.remote.CatalogAddress
+import org.jarsi.betascout.data.remote.DEFAULT_CATALOG
+import org.jarsi.betascout.data.remote.Download
 import org.jarsi.betascout.domain.BetaProgramInfo
 import org.jarsi.betascout.domain.BetaSource
 
-/** Identity of one catalog text, cheap enough to keep for every candidate. */
-data class CatalogFingerprint(val length: Int, val hash: Int) {
-    companion object {
-        fun of(json: String) = CatalogFingerprint(json.length, json.hashCode())
-    }
+data class CatalogSnapshot(val programs: List<BetaProgramInfo>, val source: BetaSource)
+
+data class CatalogServer(val base: String = DEFAULT_CATALOG, val revision: String = "original") {
+    val owner get() = digest("$revision\n$base")
 }
 
-/** A parsed catalog ready to be mirrored into the database, with its provenance:
- *  [BetaSource.REMOTE] for a download (or the cached copy of one), [BetaSource.BUNDLED]
- *  for the seed shipped inside the APK. [generatedAt] is the backend's generation
- *  time, null when the file carries none. */
-data class CatalogSnapshot(
-    val programs: List<BetaProgramInfo>,
-    val source: BetaSource,
-    val fingerprint: CatalogFingerprint,
-    val generatedAt: Long? = null,
+data class CatalogIndex(
+    val server: CatalogServer,
+    val identity: String?,
+    val programs: Map<String, BetaProgramInfo>,
+    val details: Map<String, CatalogDetails>,
 )
 
+enum class CatalogStatus { READY, INCOMPATIBLE, OFFLINE }
+
 /**
- * Resolves the beta catalog, preferring fresh remote data, then the last cached
- * copy, and finally the bundled seed so the app always has something to show —
- * even offline on first launch. Every candidate must [parse] into a non-empty
- * program list before it is used or cached: the backend can serve an empty
- * catalog (HTTP 200) for a missing KV key, and a bad remote body must not poison
- * the cache.
- *
- * The provider also remembers what the database already holds: the list screen
- * asks on every resume, and neither a second download inside the backend's cache
- * window nor a second full table rewrite of an unchanged catalog is useful work.
- * A catalog counts as applied only once the caller says so via [markApplied] —
- * a failed or cancelled database write must get the same catalog again.
- *
- * The disk cache is only ever allowed to be as new as the database. A download
- * is applied even when its cache write fails, so the older disk copy is deleted
- * then: handed out later as REMOTE data it would make the seeder delete the
- * programs that download had just added. Should that delete fail too, the
- * persisted version of the applied catalog ([readAppliedVersion]) still keeps a
- * restart from handing the older copy — or the even older bundled seed — out:
- * only a download may take a populated database back in time. If the table is
- * empty (for example after SQLite corruption recovery), its old applied state
- * is discarded so any usable local catalog can restore it offline.
+ * A download can replace the mirror even if its generation went backwards.
+ * An applied record and matching count authorize a conditional request.
+ * Local v3 data may restore an empty table. An upgrade can also replace a
+ * bundle-only mirror or recover a legacy file ahead of its old watermark.
  */
 class CatalogProvider(
-    private val fetchRemote: suspend () -> String?,
-    private val readCache: () -> String?,
-    private val writeCache: (String) -> Unit,
-    private val deleteCache: () -> Unit,
-    private val readBundled: () -> String,
-    /** generatedAt of the remote catalog the database was last made equal to. */
-    private val readAppliedVersion: () -> Long?,
-    /** Persists that version; null forgets it. */
-    private val writeAppliedVersion: (Long?) -> Unit,
-    /** Checks the live table, opening/recovering the database before using its watermark. */
-    private val isCatalogEmpty: suspend () -> Boolean,
-    /** Null when the text is not a usable, non-empty catalog. */
-    private val parse: (json: String, source: BetaSource) -> ParsedCatalog?,
+    private val dao: BetaProgramDao,
+    private val files: CatalogFiles,
+    private val seed: () -> String,
+    private val fetch: suspend (CatalogAddress, String?) -> Download,
     private val clock: () -> Long,
-    private val remoteFreshFor: Long = DEFAULT_REMOTE_FRESH_FOR_MS,
-    private val log: (String) -> Unit = { android.util.Log.d("BetaScout", it) },
+    private val parse: (String, BetaSource) -> ParsedCatalog? = SlimCatalog::parse,
 ) {
-    private val lock = Mutex()
+    // Writers serialize across the fetch. Readers only wait for local work.
+    private val updates = Mutex()
+    private val local = Mutex()
+    private var refusedTag: String? = null
+    private val bundle by lazy { seed().let { it to digest(it) } }
+    private var bundledRows = false
+    private var current: CatalogServer? = null
+    private var applied: CatalogPair? = null
+    private var decoded: ParsedCatalog? = null
+    private var retry: Candidate? = null
+    private var freshAt: Long? = null
 
-    /** The last successful download. Inside the freshness window it is served
-     *  without touching the network; after that it stays the preferred fallback
-     *  for a failed download, because it is never older than the disk cache. */
-    private var lastDownload: Download? = null
+    private data class Candidate(val pair: CatalogPair, val parsed: ParsedCatalog, val received: Long)
 
-    /** Identity of the catalog the caller confirmed it applied. */
-    private var appliedFingerprint: CatalogFingerprint? = null
-
-    /** In-memory copy of the persisted applied version, read on first use. */
-    private var appliedVersion: Long? = null
-    private var appliedVersionLoaded = false
-
-    /** The catalog to mirror, or null when the database already holds exactly
-     *  this catalog (see [markApplied]) or something newer than every local copy,
-     *  so there is nothing to apply. */
-    suspend fun catalog(): CatalogSnapshot? = lock.withLock {
-        // Room can recreate a corrupt database without clearing no-backup files.
-        // Check before even the in-memory fast path: a matching fingerprint must
-        // not prevent restoring a table that was emptied in this process either.
-        if (isCatalogEmpty()) {
-            appliedFingerprint = null
-            updateAppliedVersion(null)
+    /** Decode a cold snapshot on demand, independently of any network wait. */
+    suspend fun snapshot(): CatalogIndex? = withContext(Dispatchers.IO) {
+        local.withLock {
+            val server = current ?: return@withLock null
+            val data = decoded ?: when {
+                bundledRows -> parse(bundle.first, BetaSource.BUNDLED)
+                else -> applied?.let { parse(it.body, BetaSource.REMOTE) }
+            }?.also { decoded = it } ?: ParsedCatalog(dao.getAll().map { it.toDomain() }, null)
+            if (data.programs.isEmpty()) return@withLock null
+            CatalogIndex(server, applied?.id, data.programs.associateBy { it.packageName }, data.details.toMap())
         }
-        val now = clock()
-        lastDownload?.takeIf { now - it.fetchedAt < remoteFreshFor }?.let { fresh ->
-            return@withLock deliver(fresh)
+    }
+
+    suspend fun refresh(server: CatalogServer = CatalogServer()): CatalogStatus = updates.withLock {
+        val tag = local.withLock {
+            prepare(server)
+            if (applied != null && freshAt?.let { clock() - it in 0 until 3_600_000L } == true) {
+                return CatalogStatus.READY
+            }
+            refusedTag ?: applied?.tag
         }
-        val remote = fetchRemote()
-        val remoteCatalog = remote?.let { parse(it, BetaSource.REMOTE) }
-        if (remote != null && remoteCatalog != null) {
-            cacheBestEffort(remote)
-            val download = Download(CatalogFingerprint.of(remote), remoteCatalog, fetchedAt = now)
-            lastDownload = download
-            return@withLock deliver(download)
-        }
-        lastDownload?.let { return@withLock deliver(it) }
-        val floor = appliedVersion()
-        readCache()?.let { cached ->
-            parse(cached, BetaSource.REMOTE)?.let { catalog ->
-                if (!catalog.isOlderThan(floor)) {
-                    return@withLock deliver(CatalogFingerprint.of(cached), catalog, BetaSource.REMOTE)
+        val url = requireNotNull(CatalogAddress.parse(server.base))
+        var answer = fetch(url, tag)
+        if (answer is Download.Same && tag != null) {
+            val returned = answer.tag
+            if (returned == null || returned.removePrefix("W/") == tag.removePrefix("W/")) {
+                local.withLock {
+                    // A refused tag saves bandwidth only. It never certifies
+                    // the rows, advances freshness or enters the disk proof.
+                    if (refusedTag != null) {
+                        fallback(server)
+                        return CatalogStatus.INCOMPATIBLE
+                    }
+                    val pair = checkNotNull(applied)
+                    if (dao.count() == 0) restore(pair)
+                    if (dao.count() == pair.count) {
+                        freshAt = clock()
+                        return CatalogStatus.READY
+                    }
+                    clear(server)
                 }
-                log("catalog cache older than the database; not applied")
+            }
+            answer = fetch(url, null)
+        }
+        local.withLock { applyAnswer(server, answer) }
+    }
+
+    private suspend fun prepare(server: CatalogServer) {
+        val cold = current != server
+        if (cold) {
+            clear(server)
+            applied = files.cached(server.owner)?.takeIf { files.appliedId() == it.id }
+        }
+        retry?.let { commit(it) }
+        val copy = applied ?: return
+        val count = dao.count()
+        if (count != copy.count) {
+            applied = null
+            decoded = null
+            refusedTag = null
+            if (count == 0 && !cold) restore(copy) else freshAt = null
+        }
+    }
+
+    private suspend fun applyAnswer(server: CatalogServer, answer: Download): CatalogStatus {
+        if (answer is Download.Body) {
+            refusedTag = null
+            val old = applied
+            if (old?.body == answer.text && dao.count() == old.count) {
+                val rotated = old.copy(tag = answer.tag)
+                if (old != rotated) publish(rotated)
+                freshAt = clock()
+                return CatalogStatus.READY
+            }
+            val parsed = parse(answer.text, BetaSource.REMOTE)
+            if (parsed != null) {
+                val pair = CatalogPair(server.owner, parsed.programs.size, answer.tag, answer.text)
+                commit(Candidate(pair, parsed, clock()))
+                return CatalogStatus.READY
+            }
+            refusedTag = answer.tag
+        }
+        fallback(server)
+        return if (answer is Download.Missing || answer is Download.Body) CatalogStatus.INCOMPATIBLE
+        else CatalogStatus.OFFLINE
+    }
+
+    private fun clear(server: CatalogServer) {
+        current = server
+        bundledRows = false
+        refusedTag = null
+        freshAt = null
+        decoded = null
+        applied = null
+        retry = null
+    }
+
+    private suspend fun commit(candidate: Candidate) {
+        retry = candidate
+        mirror(candidate.parsed, BetaSource.REMOTE) {
+            publish(candidate.pair)
+            freshAt = candidate.received
+            retry = null
+        }
+    }
+
+    private fun publish(pair: CatalogPair) {
+        applied = pair
+        files.record(pair.id)
+        files.publish(pair.encode())
+        files.retireLegacy()
+    }
+
+    private suspend fun mirror(catalog: ParsedCatalog, source: BetaSource, confirm: () -> Unit) {
+        files.begin()
+        BetaSeeder(
+            readCatalog = { CatalogSnapshot(catalog.programs, source) },
+            markApplied = {
+                bundledRows = false
+                decoded = catalog
+                confirm()
+            },
+            dao = dao,
+        ).seed()
+    }
+
+    private suspend fun restore(pair: CatalogPair): Boolean {
+        val parsed = parse(pair.body, BetaSource.REMOTE) ?: return false
+        if (parsed.programs.size != pair.count) return false
+        mirror(parsed, BetaSource.REMOTE) { publish(pair) }
+        return true
+    }
+
+    private suspend fun fallback(server: CatalogServer) {
+        val size = dao.count()
+        val empty = size == 0
+        if (empty) {
+            val saved = applied ?: files.cached(server.owner)
+            if (saved != null && restore(saved)) return
+        }
+        if (server == CatalogServer()) {
+            val legacy = files.legacy(empty)?.let {
+                try { BetaSeedParser.parseCatalog(it, BetaSource.REMOTE) }
+                catch (_: IllegalArgumentException) { null }
+            }
+            val floor = files.legacyFloor()
+            if (legacy != null && legacy.programs.isNotEmpty() &&
+                (empty || (floor != null && (legacy.generatedAt ?: -1) >= floor))
+            ) {
+                mirror(legacy, BetaSource.REMOTE) { files.record("legacy") }
+                return
             }
         }
-        val bundled = readBundled()
-        val bundledCatalog = parse(bundled, BetaSource.BUNDLED)
-        if (bundledCatalog.isOlderThan(floor)) return@withLock null
-        deliver(
-            CatalogFingerprint.of(bundled),
-            bundledCatalog ?: ParsedCatalog(emptyList(), generatedAt = null),
-            BetaSource.BUNDLED,
-        )
+        if (!empty && dao.hasRemote()) return
+        if (!empty && files.appliedId() == bundleId(size)) {
+            bundledRows = true
+            return
+        }
+        installBundle()
     }
 
-    /** Confirms that [snapshot] reached the database; it will not be handed out again.
-     *  A remote catalog replaced the whole table, so its version becomes the floor
-     *  for later cache copies; the bundled seed only filled gaps and sets none. */
-    suspend fun markApplied(snapshot: CatalogSnapshot) = lock.withLock {
-        appliedFingerprint = snapshot.fingerprint
-        if (snapshot.source == BetaSource.REMOTE) {
-            updateAppliedVersion(snapshot.generatedAt)
-        }
-    }
+    private fun bundleId(size: Int) = "seed:$size:${bundle.second}"
 
-    private fun updateAppliedVersion(version: Long?) {
-        appliedVersion = version
-        appliedVersionLoaded = true
-        try {
-            writeAppliedVersion(version)
-        } catch (e: Exception) {
-            log("applied catalog version not saved: " + localFailureText(e))
-        }
-    }
-
-    private fun appliedVersion(): Long? {
-        if (!appliedVersionLoaded) {
-            appliedVersion = try {
-                readAppliedVersion()
-            } catch (e: Exception) {
-                log("applied catalog version unreadable: " + localFailureText(e))
-                null
-            }
-            appliedVersionLoaded = true
-        }
-        return appliedVersion
-    }
-
-    /** A catalog without a version counts as older than any known one. */
-    private fun ParsedCatalog?.isOlderThan(floor: Long?): Boolean =
-        floor != null && (this?.generatedAt ?: Long.MIN_VALUE) < floor
-
-    /** The cache is best effort: a failed write (disk full) must not throw away a
-     *  good download. The older copy must go, though — see the class comment. */
-    private fun cacheBestEffort(remote: String) {
-        try {
-            writeCache(remote)
-        } catch (e: Exception) {
-            log("catalog cache write failed: " + localFailureText(e))
-            try {
-                deleteCache()
-            } catch (e: Exception) {
-                log("stale catalog cache could not be removed: " + localFailureText(e))
-            }
-        }
-    }
-
-    private fun deliver(download: Download): CatalogSnapshot? =
-        deliver(download.fingerprint, download.catalog, BetaSource.REMOTE)
-
-    private fun deliver(
-        fingerprint: CatalogFingerprint,
-        catalog: ParsedCatalog,
-        source: BetaSource,
-    ): CatalogSnapshot? =
-        if (fingerprint == appliedFingerprint) {
-            null
-        } else {
-            CatalogSnapshot(catalog.programs, source, fingerprint, catalog.generatedAt)
-        }
-
-    private class Download(
-        val fingerprint: CatalogFingerprint,
-        val catalog: ParsedCatalog,
-        val fetchedAt: Long,
-    )
-
-    private companion object {
-        /** Matches the catalog Worker's `cache-control: max-age=3600`. */
-        const val DEFAULT_REMOTE_FRESH_FOR_MS = 60 * 60 * 1_000L
+    private suspend fun installBundle() {
+        val bundled = checkNotNull(parse(bundle.first, BetaSource.BUNDLED))
+        files.begin()
+        dao.replaceAll(bundled.programs.map { it.toEntity() })
+        bundledRows = true
+        decoded = bundled
+        files.record(bundleId(bundled.programs.size))
     }
 }

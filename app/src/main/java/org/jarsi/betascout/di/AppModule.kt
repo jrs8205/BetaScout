@@ -10,18 +10,16 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import java.io.File
 import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.suspendCancellableCoroutine
-import org.jarsi.betascout.data.betadb.BetaSeedParser
+import org.jarsi.betascout.data.betadb.CatalogFiles
 import org.jarsi.betascout.data.crowd.DiscoveryReporter
-import org.jarsi.betascout.data.betadb.BetaSeeder
+import org.jarsi.betascout.data.remote.CatalogTransport
 import org.jarsi.betascout.data.betadb.CatalogProvider
-import org.jarsi.betascout.data.betadb.writeTextAtomically
 import org.jarsi.betascout.data.remote.CatalogWorkerClient
 import org.jarsi.betascout.data.scrape.BetaStatusScraper
 import org.jarsi.betascout.data.scrape.HttpTestingPageSource
@@ -49,8 +47,6 @@ object AppModule {
 
     private const val SEED_ASSET = "beta_programs.json"
     private const val CATALOG_URL = "https://betascout-catalog.jarsi.workers.dev"
-    private const val CATALOG_CACHE_FILE = "catalog_cache.json"
-    private const val CATALOG_APPLIED_VERSION_FILE = "catalog_applied_version"
 
     @Provides
     @Singleton
@@ -134,9 +130,24 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideAppRepository(
+    fun provideTransport() = CatalogTransport()
+
+    @Provides
+    @Singleton
+    fun provideCatalog(
         @ApplicationContext context: Context,
-        catalogWorker: CatalogWorkerClient,
+        dao: BetaProgramDao,
+        transport: CatalogTransport,
+    ) = CatalogProvider(
+        dao, CatalogFiles(context.noBackupFilesDir, context.filesDir),
+        { context.assets.open(SEED_ASSET).bufferedReader().use { it.readText() } },
+        transport::fetch, android.os.SystemClock::elapsedRealtime,
+    )
+
+    @Provides
+    @Singleton
+    fun provideAppRepository(
+        catalog: CatalogProvider,
         scanner: PackageScanner,
         installedAppDao: InstalledAppDao,
         betaProgramDao: BetaProgramDao,
@@ -144,51 +155,13 @@ object AppModule {
         userBetaStatusDao: UserBetaStatusDao,
         settings: SettingsRepository,
     ): AppRepository {
-        val catalogProvider = CatalogProvider(
-            fetchRemote = catalogWorker::fetchCatalog,
-            readCache = {
-                File(context.filesDir, CATALOG_CACHE_FILE).takeIf { it.exists() }?.readText()
-            },
-            // Atomic: a process death mid-write must leave the previous cache,
-            // not a truncated file that fails parsing and drags the catalog back
-            // to the bundled seed on the next offline start.
-            writeCache = { File(context.filesDir, CATALOG_CACHE_FILE).writeTextAtomically(it) },
-            deleteCache = { File(context.filesDir, CATALOG_CACHE_FILE).delete() },
-            readBundled = {
-                context.assets.open(SEED_ASSET).bufferedReader().use { it.readText() }
-            },
-            // No-backup storage, like the database it describes (betascout.db is
-            // excluded from backup): a restored version without its database
-            // would refuse the restored catalog cache.
-            readAppliedVersion = {
-                File(context.noBackupFilesDir, CATALOG_APPLIED_VERSION_FILE)
-                    .takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull()
-            },
-            writeAppliedVersion = { version ->
-                val file = File(context.noBackupFilesDir, CATALOG_APPLIED_VERSION_FILE)
-                if (version == null) file.delete() else file.writeTextAtomically(version.toString())
-            },
-            isCatalogEmpty = { betaProgramDao.count() == 0 },
-            // The catalog Worker answers a missing KV key with HTTP 200 and an
-            // empty catalog, and the cache file can be corrupt: only a parseable,
-            // non-empty catalog may be mirrored (or cached).
-            parse = { json, source ->
-                runCatching { BetaSeedParser.parseCatalog(json, source) }.getOrNull()
-                    ?.takeIf { it.programs.isNotEmpty() }
-            },
-            clock = System::currentTimeMillis,
-        )
         return DefaultAppRepository(
             scanner = scanner,
             installedAppDao = installedAppDao,
             betaProgramDao = betaProgramDao,
             betaObservationDao = betaObservationDao,
             userBetaStatusDao = userBetaStatusDao,
-            seeder = BetaSeeder(
-                readCatalog = catalogProvider::catalog,
-                markApplied = catalogProvider::markApplied,
-                dao = betaProgramDao,
-            ),
+            seeder = { catalog.refresh() },
             scraper = BetaStatusScraper(
                 source = HttpTestingPageSource(),
                 clock = System::currentTimeMillis,

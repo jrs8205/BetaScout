@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.jarsi.betascout.data.betadb.BetaSeeder
 import org.jarsi.betascout.data.db.BetaObservationDao
 import org.jarsi.betascout.data.db.BetaObservationEntity
 import org.jarsi.betascout.data.db.BetaProgramDao
@@ -52,7 +51,7 @@ class DefaultAppRepository(
     private val betaProgramDao: BetaProgramDao,
     private val betaObservationDao: BetaObservationDao,
     private val userBetaStatusDao: UserBetaStatusDao,
-    private val seeder: BetaSeeder,
+    private val seeder: suspend () -> Unit,
     private val scraper: BetaStatusScraper,
     private val currentAccountKey: Flow<String?>,
     /** Whether a session is still the signed-in one: that very sign-in, not
@@ -154,7 +153,7 @@ class DefaultAppRepository(
     }
 
     override suspend fun ensureSeeded(): Result<Unit> = runCatchingData(::wrapLocal) {
-        seeder.seed()
+        seeder()
     }
 
     override suspend fun refreshApps(): Result<Unit> = runCatchingData(DataError::Scan) {

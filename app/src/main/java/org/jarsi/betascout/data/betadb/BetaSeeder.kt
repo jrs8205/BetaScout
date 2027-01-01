@@ -6,7 +6,7 @@ import org.jarsi.betascout.domain.BetaSource
 
 class BetaSeeder(
     private val readCatalog: suspend () -> CatalogSnapshot?,
-    /** Told which catalog reached the database, so the provider stops offering it. */
+    /** Told which catalog reached the database, so its matching file can be published. */
     private val markApplied: suspend (CatalogSnapshot) -> Unit,
     private val dao: BetaProgramDao,
 ) {

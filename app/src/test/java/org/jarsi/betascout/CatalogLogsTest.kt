@@ -15,13 +15,12 @@ class CatalogLogsTest {
 
     @Test fun fileErrorsKeepOnlyTheSafeCause() = runTest {
         val lines = mutableListOf<String>()
-        var remote: String? = null
-        val provider = CatalogProvider({ remote }, { null }, { fail() }, { fail() },
-            { "bundle" }, { fail() }, { fail() }, { false },
-            { _, _ -> ParsedCatalog(emptyList(), 42) }, { 1L }, log = { lines.add(it) })
-        provider.catalog()
-        remote = "download"
-        provider.markApplied(provider.catalog()!!)
+        val dir = java.io.File(".")
+        val store = CatalogFiles(dir, dir, write = { _, _ -> fail() }, remove = { fail() },
+            read = { _, _ -> fail() }, log = { lines.add(it) })
+        store.readState()
+        store.record("pending")
+        store.publish("cache")
         assertEquals(4, lines.size)
         lines.forEach { assertTrue(it.endsWith("IOException: disk I/O error") && secret !in it) }
     }
