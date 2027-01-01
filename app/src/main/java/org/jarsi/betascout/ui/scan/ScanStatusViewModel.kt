@@ -381,6 +381,8 @@ class ScanStatusViewModel @Inject constructor(
     private val _state = MutableStateFlow(ScanUiState())
     val state = _state.asStateFlow()
     val admitted = runs.lastManual
+    val taps = runs.taps.pending
+    fun takeTap(): String? = signedInSession?.let { runs.taps.take(runs, it.generation) }
     private val auto = AutoOpen(saved["fullRequest"])
 
     fun automaticOpen(resumed: Boolean): String? {

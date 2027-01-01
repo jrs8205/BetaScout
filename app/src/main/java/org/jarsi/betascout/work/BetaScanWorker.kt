@@ -1,11 +1,6 @@
 package org.jarsi.betascout.work
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.ServiceInfo
-import android.os.Build
-import androidx.core.app.NotificationCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.Data
@@ -20,10 +15,14 @@ import dagger.assisted.AssistedInject
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.suspendCancellableCoroutine
 import androidx.work.ListenableWorker.Result as WorkResult
 import org.jarsi.betascout.BetaScoutApp
-import org.jarsi.betascout.R
 import org.jarsi.betascout.data.crowd.DiscoveryReporter
 import org.jarsi.betascout.data.settings.LastScanInfo
 import org.jarsi.betascout.data.settings.ScanRefusal
@@ -156,6 +155,7 @@ class BetaScanWorker @AssistedInject constructor(
     private val discoveryReporter: DiscoveryReporter,
     private val reloginNotice: ReloginNotice,
     private val runs: ScanRunStore,
+    private val views: ScanViews,
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
@@ -182,13 +182,9 @@ class BetaScanWorker @AssistedInject constructor(
             awaitHistoryOrder(history)
         } ?: return historyFailure(manual, runAttemptCount)
 
-        if (manual) {
-            // Best effort: without foreground promotion the scan still runs, it just
-            // loses the exemption from the ~10-minute background execution limit —
-            // logged so a long scan that later dies quietly stays diagnosable.
-            runCatching { setForeground(createForegroundInfo()) }
-                .onFailure { android.util.Log.w("BetaScout", "manual scan: setForeground failed: " + localFailureText(it)) }
-        }
+        // Promote while the requesting activity is still visible. No plan is
+        // exposed until the repository admits this particular attempt.
+        val promoted = manual && tryForeground { setForeground(getForegroundInfo()) }
 
         // The installed-app mirror is otherwise only refreshed by the list screen;
         // an app installed since then must still join this scan's set. A failure
@@ -205,13 +201,46 @@ class BetaScanWorker @AssistedInject constructor(
         }
 
         val run = ScanAttempt(id, session.generation, manual, manual && force)
-        return try {
-            execute(run, session, priorOrder)
+        return coroutineScope {
+            val finalPost = CompletableDeferred<Unit>()
+            val updates = if (promoted) launch { updateNotification(run, finalPost) } else null
+            try {
+                execute(run, session, priorOrder)
+            } catch (e: CancellationException) {
+                run.finish(ScanEnd.INTERRUPTED)
+                throw e
+            } finally {
+                run.finish(ScanEnd.FAILED)
+                if (updates != null && runs.lastManual.value == run) {
+                    // Give even a one-page run a chance to deliver its last frame.
+                    withTimeoutOrNull(1_500L) { finalPost.await() }
+                }
+                updates?.cancel()
+            }
+        }
+    }
+
+    private suspend fun updateNotification(run: ScanAttempt, finalPost: CompletableDeferred<Unit>) {
+        // A refusal never reaches this collector. Serial updates cannot delay
+        // the crawl, its cooldown write or its cancellation.
+        runs.lastManual.first { it == run }
+        try {
+            views.observe(run).collect { view ->
+                val end = run.frame.value.end
+                val current = runs.lastManual.value
+                if (current != null && current != run) return@collect
+                if (view != null && view.frame != run.frame.value) return@collect
+                val post = if (view == null || current == null) ScanPost(cancel = false)
+                    else requireNotNull(scanPost(run.manual, view))
+                tryForeground { setForeground(applicationContext.scanForeground(id, post, run.token)) }
+                if (end != null) finalPost.complete(Unit)
+            }
         } catch (e: CancellationException) {
-            run.finish(ScanEnd.INTERRUPTED)
             throw e
-        } finally {
-            run.finish(ScanEnd.FAILED)
+        } catch (e: Exception) {
+            android.util.Log.w("BetaScout", "scan display: " + localFailureText(e))
+            tryForeground { setForeground(applicationContext.scanForeground(id, ScanPost(cancel = false))) }
+            finalPost.complete(Unit)
         }
     }
 
@@ -418,46 +447,8 @@ class BetaScanWorker @AssistedInject constructor(
         accountKey = accountKey,
     )
 
-    override suspend fun getForegroundInfo(): ForegroundInfo = createForegroundInfo()
-
-    private fun createForegroundInfo(): ForegroundInfo {
-        val channel = NotificationChannel(
-            SCAN_CHANNEL_ID,
-            applicationContext.getString(R.string.scan_channel_name),
-            NotificationManager.IMPORTANCE_LOW,
-        ).apply {
-            description = applicationContext.getString(R.string.scan_channel_description)
-        }
-        applicationContext.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(channel)
-
-        // Lets the user stop a long scan from the shade; per-app persistence means
-        // cancelling loses nothing already checked.
-        val cancelIntent = WorkManager.getInstance(applicationContext)
-            .createCancelPendingIntent(id)
-
-        val notification = NotificationCompat.Builder(applicationContext, SCAN_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_reminder)
-            .setContentTitle(applicationContext.getString(R.string.scan_notification_title))
-            .setOngoing(true)
-            .setProgress(0, 0, true)
-            .addAction(
-                R.drawable.ic_stat_reminder,
-                applicationContext.getString(R.string.scan_notification_cancel),
-                cancelIntent,
-            )
-            .build()
-
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(
-                SCAN_NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-            )
-        } else {
-            ForegroundInfo(SCAN_NOTIFICATION_ID, notification)
-        }
-    }
+    override suspend fun getForegroundInfo(): ForegroundInfo =
+        applicationContext.scanForeground(id, requireNotNull(scanPost(manual = true, view = null)))
 
     companion object {
         const val KEY_MANUAL = "manual"
@@ -510,8 +501,6 @@ class BetaScanWorker @AssistedInject constructor(
         private const val SESSION_READ_TRIES = 3
         private const val SESSION_READ_PAUSE_MS = 300L
 
-        private const val SCAN_CHANNEL_ID = "beta_scan"
-        private const val SCAN_NOTIFICATION_ID = 42
 
         /** Handoff default for background runs; manual scans stay uncapped. */
         private const val SCAN_CAP = 30

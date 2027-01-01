@@ -108,6 +108,21 @@ class ScanRunStoreTest {
     }
 
     @Test
+    fun `session loss drops rows cancels taps and rejects late pages`() {
+        val run = attempt()
+        store.publish(run, ScanEvent.Admitted, 10)
+        store.publish(run, plan, 11)
+        store.publish(run, page, 12)
+        store.taps.offer(run.token, store)
+        store.discardOtherSessions(5)
+        store.publish(run, ScanEvent.Page("b", PageResult.Failed), 13)
+        assertNull(run.frame.value.targets)
+        assertNull(store.latest.value)
+        assertNull(store.lastManual.value)
+        assertNull(store.taps.pending.value)
+    }
+
+    @Test
     fun `shade cancellation may arrive before or after unwind but not for a different request`() {
         for (early in listOf(false, true)) {
             val run = attempt()

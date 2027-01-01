@@ -150,8 +150,12 @@ fun BetaScoutNavHost(
         val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
         val admitted by scan.admitted.collectAsState()
         val owner by scan.state.collectAsState()
-        LaunchedEffect(admitted, owner.sessionGeneration, lifecycle, signInRequested) {
-            if (!signInRequested) scan.automaticOpen(lifecycle == Lifecycle.State.RESUMED)?.let(::open)
+        val tap by scan.taps.collectAsState()
+        LaunchedEffect(admitted, owner.sessionGeneration, lifecycle, signInRequested, tap) {
+            if (!signInRequested && lifecycle == Lifecycle.State.RESUMED) {
+                val auto = scan.automaticOpen(resumed = true)
+                (scan.takeTap() ?: auto)?.let(::open)
+            }
         }
         LaunchedEffect(signInRequested) {
             if (signInRequested) {

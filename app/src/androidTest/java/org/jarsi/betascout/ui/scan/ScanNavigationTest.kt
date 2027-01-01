@@ -1,6 +1,13 @@
 package org.jarsi.betascout.ui.scan
 
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import org.jarsi.betascout.work.scanForeground
+import org.jarsi.betascout.work.scanPost
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.InputDevice
@@ -224,6 +231,52 @@ class ScanNavigationTest {
         assertEquals(79, run.frame.value.done)
         gesture(c.centerX(), c.centerY())
         locate(context.getString(R.string.tab_watchlist))
+    }
+
+    @Test
+    fun postedTapOpensOverWatchlistOnceAndPublicVersionHidesProgress() = inject(manual = true) { run ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val watch = context.getString(R.string.watchlist_title)
+        tap(context.getString(R.string.tab_watchlist))
+        locate(watch, topHalf = true)
+        val post = requireNotNull(scanPost(true, run.frame.value.project()))
+        val info = context.scanForeground(run.workId, post, run.token)
+        val tag = "fixture.scan"
+        try {
+            manager.notify(tag, info.notificationId, info.notification)
+            val deadline = SystemClock.elapsedRealtime() + 5000
+            while (manager.activeNotifications.none { it.tag == tag } && SystemClock.elapsedRealtime() < deadline) {
+                SystemClock.sleep(50)
+            }
+            val actual = manager.activeNotifications.single { it.tag == tag }.notification
+            assertEquals(checking(0), actual.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+            assertEquals(80, actual.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
+            assertEquals(0, actual.extras.getInt(Notification.EXTRA_PROGRESS))
+            assertTrue(actual.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
+            val public = requireNotNull(actual.publicVersion)
+            assertEquals(context.getString(R.string.scan_notification_title),
+                public.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+            assertNull(public.extras.getCharSequence(Notification.EXTRA_BIG_TEXT))
+            assertNull(public.contentIntent)
+            val tap = requireNotNull(actual.contentIntent)
+            tap.send()
+            locate(context.getString(R.string.scan_title))
+            locate("Sample 0")
+            tap.send()
+            instrumentation.waitForIdleSync()
+            SystemClock.sleep(500)
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            locate(watch, topHalf = true)
+            locate(checking(0))
+            assertEquals(0, calls.get())
+        } finally {
+            manager.cancel(tag, info.notificationId)
+        }
     }
 
     @Test

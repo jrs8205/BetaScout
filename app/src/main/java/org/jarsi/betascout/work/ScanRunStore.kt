@@ -95,6 +95,7 @@ class ScanAttempt(
  * reference so another admission never mutates its rows. */
 @Singleton
 class ScanRunStore @Inject constructor() {
+    internal val taps = ScanTaps()
     private val current = MutableStateFlow<ScanAttempt?>(null)
     val latest = current.asStateFlow()
     private val requested = MutableStateFlow<ScanAttempt?>(null)
@@ -103,6 +104,7 @@ class ScanRunStore @Inject constructor() {
     fun discardOtherSessions(generation: Long?) {
         listOfNotNull(current.value, requested.value).distinct().forEach { run ->
             if (run.generation != generation) {
+                taps.pending.compareAndSet(run.token, null)
                 run.redact()
                 current.compareAndSet(run, null)
                 requested.compareAndSet(run, null)
