@@ -65,7 +65,7 @@ fun WatchlistScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WatchlistContent(
+internal fun WatchlistContent(
     uiState: WatchlistUiState,
     progress: @Composable () -> Unit,
     onAppClick: (String) -> Unit,

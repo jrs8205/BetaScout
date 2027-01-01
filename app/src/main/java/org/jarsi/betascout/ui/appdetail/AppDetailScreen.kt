@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -93,7 +95,7 @@ fun AppDetailScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppDetailContent(
+internal fun AppDetailContent(
     uiState: AppDetailUiState,
     packageName: String,
     onBack: () -> Unit,
@@ -378,7 +380,7 @@ private fun WatchCard(overview: AppBetaOverview, onSetWatching: (Boolean, Int?) 
         }
         if (watching) {
             Text(stringResource(R.string.reminder_interval), style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(7, 14, 30).forEach { days ->
                     FilterChip(
                         selected = interval == days,
@@ -439,13 +441,9 @@ internal fun InfoCard(
             }
         }
         HorizontalDivider()
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        FlowRow(modifier = Modifier.fillMaxWidth()) {
             TextButton(
                 onClick = { listing = openListing(context, overview.app.packageName) },
-                modifier = Modifier.weight(1f, fill = false),
             ) {
                 Text(stringResource(R.string.open_play_page))
             }
@@ -520,10 +518,12 @@ private fun MarkingCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .selectable(selected = selected == state, onClick = { onSetState(state) }),
+                    .selectable(selected = selected == state, role = androidx.compose.ui.semantics.Role.RadioButton,
+                        onClick = { onSetState(state) })
+                    .heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(selected = selected == state, onClick = { onSetState(state) })
+                RadioButton(selected = selected == state, onClick = null, modifier = Modifier.padding(12.dp))
                 Text(stringResource(state.labelRes()))
             }
         }

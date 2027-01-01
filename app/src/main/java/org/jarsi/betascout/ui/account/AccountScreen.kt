@@ -225,7 +225,7 @@ private fun SettingsCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun AccountCard(
+internal fun AccountCard(
     state: AccountUiState,
     needsLogin: Boolean,
     onSignIn: () -> Unit,
@@ -403,7 +403,7 @@ private fun LastScanCard(lastScan: LastScanInfo) {
 }
 
 @Composable
-private fun FullScanCard(enabled: Boolean, onFullScan: () -> Unit) {
+internal fun FullScanCard(enabled: Boolean, onFullScan: () -> Unit) {
     SettingsCard {
         Text(
             text = stringResource(R.string.account_full_scan),
@@ -426,7 +426,7 @@ private fun FullScanCard(enabled: Boolean, onFullScan: () -> Unit) {
 
 /** One-time opt-in ask after the first scan; either answer dismisses it for good. */
 @Composable
-private fun SharePromptCard(recipient: String, onEnable: () -> Unit, onDecline: () -> Unit) {
+internal fun SharePromptCard(recipient: String, onEnable: () -> Unit, onDecline: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -448,7 +448,7 @@ private fun SharePromptCard(recipient: String, onEnable: () -> Unit, onDecline: 
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onEnable) {
                     Text(stringResource(R.string.share_prompt_enable))
                 }
@@ -464,7 +464,7 @@ private fun SharePromptCard(recipient: String, onEnable: () -> Unit, onDecline: 
 }
 
 @Composable
-private fun SharingCard(recipient: String, enabled: Boolean, onToggle: (Boolean) -> Unit) {
+internal fun SharingCard(recipient: String, enabled: Boolean, onToggle: (Boolean) -> Unit) {
     SettingsCard {
         Row(
             verticalAlignment = Alignment.CenterVertically,
