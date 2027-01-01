@@ -94,8 +94,10 @@ internal fun SearchContent(
                 fun section(title: Int, rows: List<SearchRow>, installed: Boolean = false) {
                     if (rows.isEmpty()) return
                     item("section$title") {
-                        Text(stringResource(title) + " (" + String.format(locale, "%d", rows.size) + ")",
-                            style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        org.jarsi.betascout.ui.scan.SectionTitle(
+                            stringResource(title) + " (" + String.format(locale, "%d", rows.size) + ")",
+                            Modifier.padding(top = 6.dp),
+                        )
                     }
                     items(rows, key = { it.pkg }) { row ->
                         SearchItem(row) {

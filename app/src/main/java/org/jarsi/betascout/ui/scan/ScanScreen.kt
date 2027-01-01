@@ -211,7 +211,12 @@ private class SummaryScroll(initial: ScanAnchor = ScanAnchor()) {
 
 @Composable
 internal fun ResultSection(label: Int) {
-    Text(stringResource(label), Modifier.padding(horizontal = 16.dp, vertical = 6.dp).semantics { heading() },
+    SectionTitle(stringResource(label), Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+}
+
+@Composable
+internal fun SectionTitle(text: String, modifier: Modifier) {
+    Text(text, modifier.semantics { heading() },
         style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
 }
 

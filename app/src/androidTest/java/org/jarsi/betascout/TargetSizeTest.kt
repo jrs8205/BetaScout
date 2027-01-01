@@ -416,6 +416,32 @@ class TargetSizeTest {
         }
     }
 
+    @Test fun resultTitlesAreHeadingsAtSummarySize() {
+        CatalogSurface().show({
+            CompositionLocalProvider(LocalDensity provides Density(density, 1f)) {
+                Column {
+                    ResultSection(R.string.search_hint)
+                    val matches = Matches(listOf(results[0]), listOf(results[1]), play = listOf(results[2]))
+                    SearchContent(SearchState("test", matches, false), Locale.US, {}, {})
+                }
+            }
+        }) {
+            awaitValue("Missing headings") {
+                onUi("titles") {
+                    val headings = nodes().filter { SemanticsProperties.Heading in it.config }
+                    if (headings.size != 4) return@onUi null
+                    val heights = headings.map {
+                        val layout = mutableListOf<TextLayoutResult>()
+                        assertTrue(it.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout))
+                        layout.single().size.height
+                    }
+                    assertTrue(heights.drop(1).all { it >= heights.first() })
+                    Unit
+                }
+            }
+        }
+    }
+
     @Test fun shortSearchAtDoubleSize() {
         CatalogSurface().show({
             CompositionLocalProvider(LocalDensity provides Density(density, 2f)) {
