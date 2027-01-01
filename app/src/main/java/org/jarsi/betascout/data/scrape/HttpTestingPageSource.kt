@@ -1,5 +1,6 @@
 package org.jarsi.betascout.data.scrape
 
+import org.jarsi.betascout.localFailureText
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.CancellationException
@@ -40,6 +41,7 @@ class HttpTestingPageSource(
     private val userAgent: String = DEFAULT_USER_AGENT,
     private val urlFor: (String) -> String = BetaLinkBuilder::scrapeUrl,
     private val followRedirect: (from: URL, to: URL) -> Boolean = ::redirectKeepsSession,
+    private val log: (String) -> Unit = { android.util.Log.d("BetaScout", it) },
 ) : TestingPageSource {
 
     override suspend fun fetch(packageName: String, session: PlaySession): Result<FetchedPage> =
@@ -49,7 +51,7 @@ class HttpTestingPageSource(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                android.util.Log.d("BetaScout", "fetch $packageName: failed $e")
+                log("fetch $packageName: failed " + localFailureText(e))
                 Result.failure(e)
             }
         }
@@ -64,11 +66,11 @@ class HttpTestingPageSource(
             val response = open(url, session).useCancellable(::read)
             val location = response.redirectTo
             if (location == null) {
-                android.util.Log.d("BetaScout", "fetch $packageName: http=${response.code} url=$url")
+                log("fetch $packageName: http=${response.code}")
                 return response.toResult(url)
             }
             if (++hops > MAX_REDIRECTS || !followRedirect(url, location)) {
-                android.util.Log.d("BetaScout", "fetch $packageName: redirect to $location refused")
+                log("fetch $packageName: redirect refused")
                 return Result.failure(HttpStatusException(response.code))
             }
             url = location

@@ -1,5 +1,6 @@
 package org.jarsi.betascout.data.betadb
 
+import org.jarsi.betascout.localFailureText
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.jarsi.betascout.domain.BetaProgramInfo
@@ -63,6 +64,7 @@ class CatalogProvider(
     private val parse: (json: String, source: BetaSource) -> ParsedCatalog?,
     private val clock: () -> Long,
     private val remoteFreshFor: Long = DEFAULT_REMOTE_FRESH_FOR_MS,
+    private val log: (String) -> Unit = { android.util.Log.d("BetaScout", it) },
 ) {
     private val lock = Mutex()
 
@@ -108,7 +110,7 @@ class CatalogProvider(
                 if (!catalog.isOlderThan(floor)) {
                     return@withLock deliver(CatalogFingerprint.of(cached), catalog, BetaSource.REMOTE)
                 }
-                android.util.Log.d("BetaScout", "catalog cache older than the database; not applied")
+                log("catalog cache older than the database; not applied")
             }
         }
         val bundled = readBundled()
@@ -137,7 +139,7 @@ class CatalogProvider(
         try {
             writeAppliedVersion(version)
         } catch (e: Exception) {
-            android.util.Log.d("BetaScout", "applied catalog version not saved: $e")
+            log("applied catalog version not saved: " + localFailureText(e))
         }
     }
 
@@ -146,7 +148,7 @@ class CatalogProvider(
             appliedVersion = try {
                 readAppliedVersion()
             } catch (e: Exception) {
-                android.util.Log.d("BetaScout", "applied catalog version unreadable: $e")
+                log("applied catalog version unreadable: " + localFailureText(e))
                 null
             }
             appliedVersionLoaded = true
@@ -164,11 +166,11 @@ class CatalogProvider(
         try {
             writeCache(remote)
         } catch (e: Exception) {
-            android.util.Log.d("BetaScout", "catalog cache write failed: $e")
+            log("catalog cache write failed: " + localFailureText(e))
             try {
                 deleteCache()
             } catch (e: Exception) {
-                android.util.Log.d("BetaScout", "stale catalog cache could not be removed: $e")
+                log("stale catalog cache could not be removed: " + localFailureText(e))
             }
         }
     }
