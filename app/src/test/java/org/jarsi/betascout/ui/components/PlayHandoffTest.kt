@@ -1,0 +1,73 @@
+package org.jarsi.betascout.ui.components
+
+import android.content.ActivityNotFoundException
+import org.jarsi.betascout.domain.BetaLinkBuilder
+import org.junit.Assert.*
+import org.junit.Test
+
+class PlayHandoffTest {
+    private val calls = mutableListOf<String>()
+    private val web = "https://play.google.com/store/apps/details?id=com.sample"
+    private val market = "com.android.vending market://details?id=com.sample"
+
+    private fun open(step: Int, pkg: String = " com.sample ") = handoff(pkg,
+        play = { target, uri ->
+            calls += "$target $uri"
+            if (step > 1) throw ActivityNotFoundException()
+        },
+        browser = {
+            calls += it
+            if (step > 2) throw SecurityException()
+        },
+        copy = {
+            calls += "copy $it"
+            if (step > 3) throw IllegalStateException()
+        },
+    )
+
+    @Test fun listingRequiresAGenericBrowserThatHandlesThisLink() {
+        val a = BrowserCandidate("org.a", "View", 0, 0, true)
+        val b = a.copy(packageName = "org.b")
+        val store = a.copy(packageName = "org.store", authorities = 1)
+        val others = listOf(store, a.copy(paths = 1), a.copy(authorities = null), b.copy(handlesListing = false))
+        assertTrue(chooseBrowsers(others, store.packageName).isEmpty())
+        assertEquals(listOf(a), chooseBrowsers(others + a, store.packageName))
+        assertEquals(listOf(b), chooseBrowsers(listOf(a, store, b), b.packageName))
+        assertEquals(listOf(a, b), chooseBrowsers(listOf(a, b, a, store), null))
+        assertTrue(chooseBrowsers(emptyList(), null).isEmpty())
+    }
+
+    @Test fun onlyPlayFirst() {
+        assertEquals(PlayResult.OPENED, open(1))
+        assertEquals(listOf(market), calls)
+    }
+
+    @Test fun browserNext() {
+        assertEquals(PlayResult.OPENED, open(2))
+        assertEquals(listOf(market, web), calls)
+    }
+
+    @Test fun copyOnlyWhenBothFail() {
+        assertEquals(PlayResult.COPIED, open(3))
+        assertEquals(listOf(market, web, "copy $web"), calls)
+        calls.clear()
+        assertEquals(PlayResult.FAILED, open(4))
+        assertEquals(listOf(market, web, "copy $web"), calls)
+    }
+
+    @Test fun noLaunchOrLinkForInvalidName() {
+        for (invalid in listOf("", "a", "org.a&x", "org.a#b", "org.a?", "org..b", "org/a", "org.9", "com.a\n")) {
+            assertEquals(PlayResult.INVALID, open(1, invalid))
+            assertThrows(IllegalArgumentException::class.java) { BetaLinkBuilder.playStoreWebUrl(invalid) }
+            assertThrows(IllegalArgumentException::class.java) { BetaLinkBuilder.playStoreUri(invalid) }
+        }
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test fun deniedPlayAndVanishedBrowserAlsoCopy() {
+        val result = handoff("com.sample", { _, _ -> throw SecurityException() },
+            { throw ActivityNotFoundException() }, { calls += it })
+        assertEquals(PlayResult.COPIED, result)
+        assertEquals(listOf(web), calls)
+    }
+}

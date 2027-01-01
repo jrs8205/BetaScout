@@ -90,7 +90,10 @@
     <string name="system_app">System app</string>
     <string name="open_beta_page">Open beta page</string>
     <string name="join_beta">Join the beta</string>
-    <string name="open_play_page">Open Play Store page</string>
+    <string name="open_play_page">Open in Play</string>
+    <string name="play_copied">Play link copied to the clipboard.</string>
+    <string name="play_failed">Couldn’t open or copy the Play link.</string>
+    <string name="play_invalid">This app has an invalid package name.</string>
     <string name="my_status">My own marking</string>
     <string name="my_status_hint">Optional manual marking. A signed-in scan fills the detected status above automatically.</string>
     <string name="watch_app">Watch this app</string>

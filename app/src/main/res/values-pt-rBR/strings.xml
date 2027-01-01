@@ -88,6 +88,9 @@
     <string name="open_beta_page">Abrir página do beta</string>
     <string name="join_beta">Participar do beta</string>
     <string name="open_play_page">Abrir na Play Store</string>
+    <string name="play_copied">Link da Play Store copiado para a área de transferência.</string>
+    <string name="play_failed">Não foi possível abrir nem copiar o link da Play Store.</string>
+    <string name="play_invalid">O nome do pacote deste app é inválido.</string>
     <string name="my_status">Minha marcação</string>
     <string name="my_status_hint">Marcação manual opcional. Com login feito, a verificação preenche o status detectado acima automaticamente.</string>
     <string name="watch_app">Acompanhar este app</string>

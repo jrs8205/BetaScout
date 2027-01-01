@@ -21,10 +21,12 @@ object BetaLinkBuilder {
         if (packageName == PLAY_STORE_PACKAGE) GOOGLE_SYSTEM_SERVICES_PACKAGE else packageName
 
     fun playStoreUri(packageName: String): String =
-        "market://details?id=${clean(packageName)}"
+        "market://details?id=${listingPackage(packageName)}"
 
     fun playStoreWebUrl(packageName: String): String =
-        "https://play.google.com/store/apps/details?id=${clean(packageName)}"
+        "https://play.google.com/store/apps/details?id=${listingPackage(packageName)}"
+
+    private fun listingPackage(value: String) = value.trim(' ').also { require(isPackageName(it)) }
 
     private fun clean(packageName: String): String {
         val trimmed = packageName.trim()

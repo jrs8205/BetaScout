@@ -64,6 +64,7 @@ import org.jarsi.betascout.ui.applist.labelRes
 import org.jarsi.betascout.ui.components.AppIcon
 import org.jarsi.betascout.ui.components.openInCustomTab
 import org.jarsi.betascout.ui.components.openPlayPage
+import org.jarsi.betascout.ui.components.PlayResult
 
 @Composable
 fun AppDetailScreen(
@@ -393,14 +394,16 @@ private fun WatchCard(overview: AppBetaOverview, onSetWatching: (Boolean, Int?) 
 
 /** The facts: what the last authenticated scan saw, what the catalog knows, links. */
 @Composable
-private fun InfoCard(
+internal fun InfoCard(
     overview: AppBetaOverview,
     signedIn: Boolean,
     checkingStatus: Boolean,
     checkError: CheckStatusError?,
     onCheckStatusNow: () -> Unit,
+    openListing: (android.content.Context, String) -> PlayResult = ::openPlayPage,
 ) {
     val context = LocalContext.current
+    var listing by remember(overview.app.packageName) { mutableStateOf<PlayResult?>(null) }
     val observation = overview.observation
     val program = overview.betaProgram
     DetailCard {
@@ -441,7 +444,7 @@ private fun InfoCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(
-                onClick = { openPlayPage(context, overview.app.packageName) },
+                onClick = { listing = openListing(context, overview.app.packageName) },
                 modifier = Modifier.weight(1f, fill = false),
             ) {
                 Text(stringResource(R.string.open_play_page))
@@ -451,6 +454,12 @@ private fun InfoCard(
                     Text(stringResource(R.string.detail_check_status_now))
                 }
             }
+        }
+        when (listing) {
+            PlayResult.COPIED -> Text(stringResource(R.string.play_copied))
+            PlayResult.INVALID -> Text(stringResource(R.string.play_invalid), color = MaterialTheme.colorScheme.error)
+            PlayResult.FAILED -> Text(stringResource(R.string.play_failed), color = MaterialTheme.colorScheme.error)
+            else -> Unit
         }
         checkError?.let { error ->
             Text(

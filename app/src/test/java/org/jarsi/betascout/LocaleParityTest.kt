@@ -62,7 +62,8 @@ class LocaleParityTest {
         val fields = "server address help warning save cancel restore loading failed pending incompatible offline length https host user query fragment port path".split(" ").map { "catalog_$it" }
         for (dir in localeDirs.keys + "values") {
             val xml = File(resDir, "$dir/strings.xml").readText()
-            for (key in fields + listOf("share_prompt_body", "share_toggle_hint")) {
+            for (key in fields + listOf("share_prompt_body", "share_toggle_hint",
+                "open_play_page", "play_copied", "play_failed", "play_invalid")) {
                 val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
                 assertTrue("$dir $key", value.isNotBlank())
                 val expected = if (key == "catalog_help" || key.startsWith("share_")) listOf("%1\$s") else emptyList()

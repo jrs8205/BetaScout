@@ -88,6 +88,9 @@
     <string name="open_beta_page">Ouvrir la page de la bêta</string>
     <string name="join_beta">Rejoindre la bêta</string>
     <string name="open_play_page">Ouvrir dans le Play Store</string>
+    <string name="play_copied">Lien Play copié dans le presse-papiers.</string>
+    <string name="play_failed">Impossible d’ouvrir ou de copier le lien Play.</string>
+    <string name="play_invalid">Le nom du paquet de cette application est incorrect.</string>
     <string name="my_status">Mon marquage</string>
     <string name="my_status_hint">Marquage manuel facultatif. Avec un compte connecté, l\'analyse remplit automatiquement le statut détecté ci-dessus.</string>
     <string name="watch_app">Suivre cette appli</string>

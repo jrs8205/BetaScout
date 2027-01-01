@@ -87,7 +87,10 @@
     <string name="system_app">System-App</string>
     <string name="open_beta_page">Beta-Seite öffnen</string>
     <string name="join_beta">Der Beta beitreten</string>
-    <string name="open_play_page">Play-Store-Seite öffnen</string>
+    <string name="open_play_page">Im Play Store öffnen</string>
+    <string name="play_copied">Play-Link in die Zwischenablage kopiert.</string>
+    <string name="play_failed">Play-Link konnte weder geöffnet noch kopiert werden.</string>
+    <string name="play_invalid">Der Paketname dieser App ist ungültig.</string>
     <string name="my_status">Meine eigene Markierung</string>
     <string name="my_status_hint">Optionale manuelle Markierung. Ein angemeldeter Scan füllt den erkannten Status oben automatisch aus.</string>
     <string name="watch_app">Diese App beobachten</string>

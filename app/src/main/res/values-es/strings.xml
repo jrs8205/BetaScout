@@ -87,7 +87,10 @@
     <string name="system_app">App del sistema</string>
     <string name="open_beta_page">Abrir página de la beta</string>
     <string name="join_beta">Unirse a la beta</string>
-    <string name="open_play_page">Abrir en Play Store</string>
+    <string name="open_play_page">Abrir en Play</string>
+    <string name="play_copied">Enlace de Play copiado al portapapeles.</string>
+    <string name="play_failed">No se pudo abrir ni copiar el enlace de Play.</string>
+    <string name="play_invalid">El nombre de paquete de esta aplicación no es válido.</string>
     <string name="my_status">Mi estado manual</string>
     <string name="my_status_hint">Marca manual opcional. Con la sesión iniciada, la verificación completa automáticamente el estado detectado de arriba.</string>
     <string name="watch_app">Seguir esta app</string>
