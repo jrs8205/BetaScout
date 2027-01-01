@@ -23,7 +23,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 /** Keep the socket open after the last byte so the peer decides how it ends. */
-private class Recorder(val bytes: ByteArray, hold: Boolean) : AutoCloseable {
+private class Recorder(val bytes: ByteArray, hold: Boolean, gzip: Boolean = false) : AutoCloseable {
+    private val encoding = if (gzip) "Content-Encoding: gzip\r\n" else ""
     private val listener = ServerSocket(0, 4, InetAddress.getByName("127.0.0.1"))
     val base = "http://127.0.0.1:" + listener.localPort
     val paths = mutableListOf<String>()
@@ -49,7 +50,7 @@ private class Recorder(val bytes: ByteArray, hold: Boolean) : AutoCloseable {
                         val status = if (hit) "304 Not Modified" else "200 OK"
                         paths.add("$line $status $size " + headers.firstOrNull { h -> h.startsWith("Accept-Encoding", true) })
                         val out = it.getOutputStream()
-                        out.write("HTTP/1.1 $status\r\nETag: $tag\r\nContent-Length: $size\r\n\r\n".toByteArray())
+                        out.write("HTTP/1.1 $status\r\nETag: $tag\r\n${encoding}Content-Length: $size\r\n\r\n".toByteArray())
                         if (!hit) {
                             out.write(bytes, 0, 1024)
                             out.flush()
@@ -101,9 +102,10 @@ class CatalogTrafficTest {
             parses++
             SlimCatalog.parse(json, source)
         }
+        val owner = CatalogCoordinator(CoroutineScope(SupervisorJob() + Dispatchers.IO)) { provider.refresh() }
         val repo = DefaultAppRepository(
             FakeScanner { emptyList() }, FakeInstalledAppDao(), dao, FakeBetaObservationDao(), FakeUserBetaStatusDao(),
-            { provider.refresh() },
+            { owner.refresh() },
             BetaStatusScraper(TestingPageSource { _, _ -> error("signed out") }, { now }),
             flowOf(null), { false }, Dispatchers.IO, { now },
         )
@@ -176,16 +178,78 @@ class CatalogTrafficTest {
         vm.viewModelScope.cancel()
     }
 
+    @Test fun compressedBoundAndCancellationControl() = runBlocking {
+        fun compressed(text: String) = java.io.ByteArrayOutputStream().also {
+            java.util.zip.GZIPOutputStream(it).use { out -> out.write(text.toByteArray()) }
+        }.toByteArray()
+        val address = CatalogAddress.parse(DEFAULT_CATALOG)!!
+        fun client(server: Recorder) = CatalogTransport(open = {
+            java.net.URL(server.base + it.path).openConnection() as java.net.HttpURLConnection
+        })
+        for (text in listOf(body, "x".repeat(MAX_BYTES), "x".repeat(MAX_BYTES + 1))) {
+            Recorder(compressed(text), false, true).use { server ->
+                val result = client(server).fetch(address, null)
+                if (text.length > MAX_BYTES) assertEquals(Download.Failed, result)
+                else assertTrue(text == (result as Download.Body).text)
+            }
+        }
+        // A cancelled read can still drain on some hosts. Record the socket outcome separately.
+        Recorder(ByteArray(MAX_BYTES), true).use { server ->
+            val disconnect = CompletableDeferred<Unit>()
+            val observed = CatalogTransport(open = {
+                val real = java.net.URL(server.base + it.path).openConnection() as java.net.HttpURLConnection
+                object : java.net.HttpURLConnection(real.url) {
+                    override fun connect() = real.connect()
+                    override fun usingProxy() = real.usingProxy()
+                    override fun getResponseCode() = real.responseCode
+                    override fun getHeaderFields() = real.headerFields
+                    override fun getInputStream() = real.inputStream
+                    override fun disconnect() {
+                        disconnect.complete(Unit)
+                        real.disconnect()
+                    }
+                }
+            })
+            val owner = async { observed.fetch(address, null) }
+            withTimeout(5000) { server.partial.await() }
+            owner.cancel()
+            // The request must be disconnected while the server is still
+            // holding the body, even on hosts that later drain the socket.
+            try {
+                withTimeout(3000) { disconnect.await() }
+                assertEquals(1L, server.release.count)
+            } finally {
+                server.release.countDown()
+                owner.join()
+            }
+        }
+    }
+
+    @Test fun recorderDetectsAnExplicitMidBodyReset() = runBlocking {
+        val server = Recorder(ByteArray(4 * 1024 * 1024), true)
+        server.use {
+            val url = java.net.URL(server.base)
+            java.net.Socket(url.host, url.port).use { client ->
+                client.getOutputStream().write("GET /control HTTP/1.1\r\nHost: localhost\r\n\r\n".toByteArray())
+                withTimeout(5000) { server.partial.await() }
+                client.setSoLinger(true, 0)
+            }
+            server.release.countDown()
+        }
+        assertEquals(listOf("write failed"), server.ends)
+    }
+
     @Test fun clearedList() = scenario(true) { server ->
         val repo = repository(server)
         val vm = AppListViewModel(repo)
         server.partial.await()
         vm.viewModelScope.cancel()
-        server.release.countDown()
         vm.viewModelScope.coroutineContext.job.join()
         val next = AppListViewModel(repo)
+        server.release.countDown()
         completed.receive()
-        assertEquals(2, server.paths.size)
+        assertEquals(1, server.paths.size)
+        assertEquals(1, writes)
         next.viewModelScope.cancel()
     }
 }

@@ -12,6 +12,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import org.jarsi.betascout.data.betadb.CatalogCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -146,8 +149,13 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideCoordinator(provider: CatalogProvider) =
+        CatalogCoordinator(CoroutineScope(SupervisorJob() + Dispatchers.IO)) { provider.refresh() }
+
+    @Provides
+    @Singleton
     fun provideAppRepository(
-        catalog: CatalogProvider,
+        catalog: CatalogCoordinator,
         scanner: PackageScanner,
         installedAppDao: InstalledAppDao,
         betaProgramDao: BetaProgramDao,

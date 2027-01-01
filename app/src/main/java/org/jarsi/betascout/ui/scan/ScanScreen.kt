@@ -18,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
@@ -53,7 +52,7 @@ internal fun ScanDestination(
 }
 
 // Keep the counts on their own line at every font scale when height permits.
-internal fun compactScanHeader(height: Dp, @Suppress("UNUSED_PARAMETER") fontScale: Float): Boolean =
+internal fun compactScanHeader(height: Dp): Boolean =
     height < 380.dp
 
 @Composable
@@ -71,7 +70,7 @@ internal fun ScanScreen(
         else -> frame.end
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = compactScanHeader(maxHeight, LocalDensity.current.fontScale)
+        val compact = compactScanHeader(maxHeight)
         val resultMaxWidth = maxWidth * 0.4f
         Column(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically) {

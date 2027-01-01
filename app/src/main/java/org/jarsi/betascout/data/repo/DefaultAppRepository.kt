@@ -152,8 +152,15 @@ class DefaultAppRepository(
         }
     }
 
-    override suspend fun ensureSeeded(): Result<Unit> = runCatchingData(::wrapLocal) {
+    // Admit the request before the observing screen can disappear. The
+    // process owns the dispatcher and all I/O, including the confirmation.
+    override suspend fun ensureSeeded(): Result<Unit> = try {
         seeder()
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(wrapLocal(e))
     }
 
     override suspend fun refreshApps(): Result<Unit> = runCatchingData(DataError::Scan) {

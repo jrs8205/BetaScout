@@ -14,13 +14,11 @@ class ScanScreenTest {
     private val run = ScanAttempt(id, 3, manual = true, full = true)
 
     @Test
-    fun `only short windows put counts beside the fraction even at double font size`() {
-        for (scale in listOf(1f, 2f)) {
-            assertTrue(compactScanHeader(320.dp, scale))
-            assertTrue(compactScanHeader(379.dp, scale))
-            assertFalse(compactScanHeader(720.dp, scale))
-            assertFalse(compactScanHeader(380.dp, scale))
-        }
+    fun `only short windows put counts beside the fraction`() {
+        assertTrue(compactScanHeader(320.dp))
+        assertTrue(compactScanHeader(379.dp))
+        assertFalse(compactScanHeader(720.dp))
+        assertFalse(compactScanHeader(380.dp))
     }
 
     @Test

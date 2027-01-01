@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -143,7 +144,7 @@ class AppListViewModel @Inject constructor(
         refreshState.update { it.copy(running = true, packagesFailed = false) }
         if (catalog?.isActive != true) {
             refreshState.update { it.copy(catalogFailed = false) }
-            catalog = viewModelScope.launch {
+            catalog = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 val seeded = repository.ensureSeeded()
                 refreshState.update { it.copy(catalogFailed = seeded.isFailure, firstCatalogDone = true) }
             }
