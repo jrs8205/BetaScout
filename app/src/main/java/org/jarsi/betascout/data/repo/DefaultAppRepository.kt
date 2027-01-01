@@ -242,6 +242,13 @@ class DefaultAppRepository(
     override suspend fun setUserState(packageName: String, state: UserBetaState): Result<Unit> =
         updateStatus(packageName) { it.copy(state = state) }
 
+    override fun history(owner: String, pkg: String) = betaObservationDao.events(owner, pkg).map { events ->
+        events.map { row ->
+            org.jarsi.betascout.domain.BetaEvent(row.observedAt,
+                org.jarsi.betascout.domain.BetaChange.valueOf(row.kind), row.liveStatus, row.observedMembership)
+        }
+    }
+
     override suspend fun clearAllObservations(): Result<Unit> =
         runCatchingData(::wrapLocal) {
             betaObservationDao.clearAccountData()

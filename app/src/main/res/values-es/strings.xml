@@ -293,4 +293,13 @@
     <string name="track_limit">Puedes seguir hasta 50 apps sin instalar. Deja de seguir una para añadir otra.</string>
     <string name="track_bad_link">Introduce un solo enlace de Google Play a la app o a la página de pruebas.</string>
     <string name="track_details">Ver detalles</string>
+    <string name="history_title">Historial</string>
+    <string name="history_all">Ver todo (%1$d)</string>
+    <string name="history_first">Primera observación</string>
+    <string name="history_member">Se detectó tu participación</string>
+    <string name="history_left">Ya no se detecta tu participación</string>
+    <string name="history_opened">Se abrió</string>
+    <string name="history_new">Nueva beta</string>
+    <string name="history_filled">Se llenó</string>
+    <string name="history_closed">Se cerró</string>
 </resources>

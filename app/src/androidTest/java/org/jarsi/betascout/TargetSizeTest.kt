@@ -421,6 +421,43 @@ class TargetSizeTest {
         }
     }
 
+    @Test fun historyExpandsInPlace() {
+        val events = List(6) { BetaEvent(100L - it, if (it == 5) BetaChange.LEFT else BetaChange.OPENED,
+            LiveBetaStatus.OPEN, ObservedMembership.NOT_JOINED) }
+        var shown by mutableStateOf(true)
+        var generation by mutableLongStateOf(1L)
+        for (n in listOf(5, 6)) atBothSizes({
+            val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            if (shown) holder.SaveableStateProvider("detail") {
+                Box(Modifier.width(360.dp)) { History(events.take(n), generation) }
+            }
+        }) { size ->
+            label(R.string.history_title)
+            if (n == 6) {
+                walk("timeline $n at $size")
+                val more = context.getString(R.string.history_all, n)
+                val node = await { it.text?.toString() == more }
+                val button = generateSequence(node) { it.parent }.first { it.refresh() && it.isClickable }
+                assertTrue(button.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+                label(R.string.history_left)
+                onUi("dispose timeline") { shown = false }
+                awaitValue("History still mounted") { Unit.takeIf { visible(R.string.history_title) == null } }
+                onUi("restore timeline") { shown = true }
+                label(R.string.history_left)
+                onUi("change account") { generation++ }
+                await { it.text?.toString() == more }
+                assertNull(visible(R.string.history_left))
+            } else {
+                val labels = onUi("five entries") {
+                    nodes().flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }.map { it.text }
+                }
+                assertEquals(5, labels.count { it.contains(context.getString(R.string.history_opened)) })
+                assertFalse(context.getString(R.string.history_all, n) in labels)
+                assertNull(visible(R.string.history_left))
+            }
+        }
+    }
+
     @Test fun searchAndSheets() {
         for (size in listOf(1f, 2f)) screen("track confirmation", size) {
             Facts(results.first(), Locale.US, Selection(results.first(), busy = false))

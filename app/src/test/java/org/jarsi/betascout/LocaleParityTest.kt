@@ -76,11 +76,19 @@ class LocaleParityTest {
         verify("values-de", "track_limit",
             "Du kannst bis zu 50 nicht installierte Apps beobachten. Wähle bei einer davon „Nicht" +
             " mehr beobachten“, um eine weitere hinzuzufügen.")
+        verify("values-fr", "history_left",
+            "La participation n’est plus détectée")
         verify("values-fr", "track_limit",
             "Vous pouvez suivre 50 applis non installées au maximum. Sur l’une d’elles, touchez « Ne" +
             " plus suivre » avant d’en ajouter une autre.")
         verify("values-it", "tracking_failed",
             "Impossibile aggiornare le app seguite. Riprova.")
+        verify("values-pt-rBR", "history_closed",
+            "Encerrado")
+        verify("values-pt-rBR", "history_opened",
+            "Aberto")
+        verify("values-pt-rBR", "history_filled",
+            "Lotado")
         verify("values-pt-rBR", "tracking_failed",
             "Não foi possível atualizar o acompanhamento. Tente novamente.")
         verify("values-pt-rBR", "history_signout",
@@ -106,7 +114,8 @@ class LocaleParityTest {
                 "search_no_play", "search_no_extra", "search_blocked", "search_offline", "search_layout",
                 "search_service", "search_paused", "search_setting_error", "search_empty", "search_loading",
                 "tracking_info", "track_bad_link", "track_app", "tracked_app", "search_tracked", "track_limit",
-                "stop_tracking", "track_details", "history_signout", "not_checked", "slot_detail",
+                "stop_tracking", "track_details", "history_signout", "not_checked", "history_title", "history_first", "history_opened", "history_new",
+                "history_member", "history_left", "history_filled", "history_closed", "slot_detail",
                 "search_unavailable", "search_more", "search_known", "search_unknown", "search_absent")) {
                 val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
                 assertTrue("$dir $key", value.isNotBlank() && '%' !in value)
@@ -314,6 +323,7 @@ class LocaleParityTest {
     fun cleanupExplainsTheActualScanButtonInEveryLanguage() {
         for (dir in localeDirs.keys + "values") {
             val strings = File(resDir, "$dir/strings.xml").readText()
+            assertTrue(strings.lineSequence().single { "name=\"history_all\"" in it }.contains("%1\$d"))
             val body = strings.lineSequence().single { it.contains("name=\"account_clear_body\"") }
             assertEquals(dir, 1, body.split("%1\$s").size - 1)
             assertTrue(dir, strings.contains("name=\"account_clear_confirm\""))

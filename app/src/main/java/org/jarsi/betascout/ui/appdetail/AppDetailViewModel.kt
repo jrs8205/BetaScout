@@ -83,7 +83,13 @@ class AppDetailViewModel @Inject constructor(
     private var recheckOnResume = false
 
     private data class AccountFacts(val key: String?, val generation: Long?, val events: List<BetaEvent>)
-    private val account = settings.playSession.map { AccountFacts(it?.accountKey, it?.generation, emptyList()) }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val account = settings.playSession.distinctUntilChanged().flatMapLatest { session ->
+        val empty = AccountFacts(session?.accountKey, session?.generation, emptyList())
+        if (session == null) flowOf(empty) else repository.history(session.accountKey, packageName)
+            .map { empty.copy(events = it) }.onStart { emit(empty) }
+    }
 
     // Keep the content mounted across lifecycle stops. Only account facts switch with a sign-in.
     val uiState: StateFlow<AppDetailUiState> = combine(

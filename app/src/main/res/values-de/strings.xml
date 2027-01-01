@@ -291,4 +291,13 @@
     <string name="track_limit">Du kannst bis zu 50 nicht installierte Apps beobachten. Wähle bei einer davon „Nicht mehr beobachten“, um eine weitere hinzuzufügen.</string>
     <string name="track_bad_link">Gib genau einen Google Play-Link zur App oder Testseite ein.</string>
     <string name="track_details">Details ansehen</string>
+    <string name="history_title">Verlauf</string>
+    <string name="history_all">Alle anzeigen (%1$d)</string>
+    <string name="history_first">Erste Beobachtung</string>
+    <string name="history_member">Als Mitglied erkannt</string>
+    <string name="history_left">Nicht mehr als Mitglied erkannt</string>
+    <string name="history_opened">Geöffnet</string>
+    <string name="history_new">Neue Beta</string>
+    <string name="history_filled">Voll belegt</string>
+    <string name="history_closed">Geschlossen</string>
 </resources>

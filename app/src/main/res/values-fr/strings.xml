@@ -293,4 +293,13 @@
     <string name="track_limit">Vous pouvez suivre 50 applis non installées au maximum. Sur l’une d’elles, touchez « Ne plus suivre » avant d’en ajouter une autre.</string>
     <string name="track_bad_link">Saisissez un seul lien Google Play vers une appli ou sa page de test.</string>
     <string name="track_details">Voir les détails</string>
+    <string name="history_title">Historique</string>
+    <string name="history_all">Tout afficher (%1$d)</string>
+    <string name="history_first">Première observation</string>
+    <string name="history_member">Participation détectée</string>
+    <string name="history_left">La participation n’est plus détectée</string>
+    <string name="history_opened">Ouverture</string>
+    <string name="history_new">Nouvelle bêta</string>
+    <string name="history_filled">Places épuisées</string>
+    <string name="history_closed">Fermeture</string>
 </resources>

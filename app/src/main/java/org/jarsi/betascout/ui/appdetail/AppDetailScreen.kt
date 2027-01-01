@@ -147,6 +147,7 @@ internal fun AppDetailContent(
             ) {
                 Header(overview)
                 HeroCard(overview, uiState.checkingStatus, onSetWatching, onBetaPageOpened)
+                History(uiState.history, uiState.ownerGeneration)
                 if (overview.installation != null) WatchCard(overview, onSetWatching)
                 else TextButton(onClick = { onSetWatching(false, null) }) {
                     Text(stringResource(R.string.stop_tracking))

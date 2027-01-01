@@ -294,4 +294,13 @@
     <string name="track_limit">You can track up to 50 apps that aren’t installed. Stop tracking one to add another.</string>
     <string name="track_bad_link">Enter one Google Play app or testing link.</string>
     <string name="track_details">View details</string>
+    <string name="history_title">History</string>
+    <string name="history_all">Show all (%1$d)</string>
+    <string name="history_first">First observation</string>
+    <string name="history_member">Seen as a member</string>
+    <string name="history_left">No longer seen as a member</string>
+    <string name="history_opened">Opened</string>
+    <string name="history_new">New beta</string>
+    <string name="history_filled">Filled</string>
+    <string name="history_closed">Closed</string>
 </resources>

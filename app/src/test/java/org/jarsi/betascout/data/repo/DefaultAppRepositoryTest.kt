@@ -653,6 +653,96 @@ class DefaultAppRepositoryTest {
         assertNull(repo.getApps().single().checkFeedback)
     }
 
+    @Test fun detailClearsEventsOnExpiryAndSignOutBeforeObservationUpdates() = runTest {
+        val main = StandardTestDispatcher(testScheduler)
+        val store = FlakyStore()
+        val settings = SettingsRepository(store, SessionCookieCipher(), main)
+        val pkg = "org.demo"
+        val repo = repository()
+        repo.track(pkg, null)
+        observationDao.record(BetaObservationEntity(ACCOUNT, pkg, LiveBetaStatus.FULL,
+            ObservedMembership.NOT_JOINED, 1, null))
+        Dispatchers.setMain(main)
+        val vm = AppDetailViewModel(SavedStateHandle(mapOf("packageName" to pkg)), repo, settings)
+        try {
+            for (expire in listOf(true, false)) {
+                store.edit { SessionPrefs.signIn(it, ACCOUNT, "SID=fixture") }
+                runCurrent()
+                assertEquals(1, vm.uiState.value.history.size)
+                if (expire) {
+                    val read = settings.readPlaySession() as org.jarsi.betascout.data.settings.SessionRead.Present
+                    settings.expirePlaySession(read.session)
+                } else settings.clearPlaySession()
+                runCurrent()
+                assertTrue(vm.uiState.value.history.isEmpty())
+                assertNull(vm.uiState.value.overview!!.observation)
+            }
+        } finally {
+            vm.viewModelScope.cancel()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun detailKeepsRowAcrossPauseAndClearsAccountFactsOnly() = runTest {
+        val main = StandardTestDispatcher(testScheduler)
+        val store = FlakyStore()
+        val settings = SettingsRepository(store, SessionCookieCipher(), main)
+        fun login(email: String) = launch { store.edit { SessionPrefs.signIn(it, email, "SID=fixture") } }
+        login(ACCOUNT)
+        val pkg = "org.demo"
+        val repo = repository()
+        scanner.result = { listOf(app(pkg)) }
+        repo.refreshApps().getOrThrow()
+        observationDao.record(BetaObservationEntity(ACCOUNT, pkg, LiveBetaStatus.FULL,
+            ObservedMembership.NOT_JOINED, 1, null))
+        Dispatchers.setMain(main)
+        val vm = AppDetailViewModel(SavedStateHandle(mapOf("packageName" to pkg)), repo, settings)
+        val seen = mutableListOf<org.jarsi.betascout.ui.appdetail.AppDetailUiState>()
+        fun observe() = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.uiState.collect { seen += it }
+        }
+        try {
+            val first = observe()
+            runCurrent()
+            assertEquals(1, vm.uiState.value.history.size)
+            first.cancel()
+            runCurrent()
+            seen.clear()
+            observe()
+            runCurrent()
+            assertFalse(seen.any { it.isLoading })
+            login("other@example.org")
+            runCurrent()
+            assertTrue(vm.uiState.value.history.isEmpty())
+            assertNull(vm.uiState.value.overview!!.observation)
+            assertTrue(seen.none { it.isLoading || it.overview == null })
+        } finally {
+            vm.viewModelScope.cancel()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun historyBoundIsPerOwnerAndPackageAndSurvivesStop() = runTest {
+        val repo = repository()
+        val key = "x.y"
+        val first = BetaObservationEntity(ACCOUNT, key, LiveBetaStatus.CLOSED, ObservedMembership.NOT_JOINED, 1, null)
+        observationDao.record(first.copy(accountKey = "another"))
+        observationDao.record(first.copy(packageName = "a.b"))
+        repo.track(key, null)
+        repeat(103) {
+            observationDao.record(first.copy(liveStatus = if (it % 2 == 0) LiveBetaStatus.FULL else LiveBetaStatus.CLOSED))
+        }
+        repo.setWatching(key, false).getOrThrow()
+        assertEquals(100, repo.history(ACCOUNT, key).first().size)
+        assertEquals("FILLED", repo.history(ACCOUNT, key).first().first().kind.name)
+        assertEquals("FIRST", repo.history("another", key).first().single().kind.name)
+        assertEquals(1, repo.history(ACCOUNT, "a.b").first().size)
+        repo.clearAllObservations().getOrThrow()
+        assertTrue(repo.history("another", key).first().isEmpty())
+    }
+
     @Test fun everyStatusAndMembershipPairOnBothPaths() = runTest {
         val pkg = "org.table"
         val repo = repository()

@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 enum class AddResult { ADDED, EXISTS, INSTALLED, LIMIT, FAILED }
 
 interface AppRepository {
+    fun history(owner: String, pkg: String): Flow<List<BetaEvent>> = kotlinx.coroutines.flow.flowOf(emptyList())
+
     suspend fun inspect(pkg: String): BetaProgramInfo? = null
     suspend fun track(pkg: String, hint: String?): AddResult = AddResult.FAILED
 

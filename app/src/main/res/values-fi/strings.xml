@@ -291,4 +291,13 @@
     <string name="track_limit">Voit seurata enintään 50:tä asentamatonta sovellusta. Lopeta yhden seuranta ennen uuden lisäämistä.</string>
     <string name="track_bad_link">Anna yksi Google Playn sovellus- tai testisivun linkki.</string>
     <string name="track_details">Näytä tiedot</string>
+    <string name="history_title">Historia</string>
+    <string name="history_all">Näytä kaikki (%1$d)</string>
+    <string name="history_first">Ensimmäinen havainto</string>
+    <string name="history_member">Nähty jäsenenä</string>
+    <string name="history_left">Ei enää nähty jäsenenä</string>
+    <string name="history_opened">Avautui</string>
+    <string name="history_new">Uusi beta</string>
+    <string name="history_filled">Täyttyi</string>
+    <string name="history_closed">Sulkeutui</string>
 </resources>
