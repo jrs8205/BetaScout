@@ -30,6 +30,7 @@ private data class BetaSeedEntry(
 data class ParsedCatalog(
     val programs: List<BetaProgramInfo>,
     val generatedAt: Long?,
+    val details: Map<String, CatalogDetails> = emptyMap(),
 )
 
 object BetaSeedParser {
