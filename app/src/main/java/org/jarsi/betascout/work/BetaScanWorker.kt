@@ -370,7 +370,7 @@ class BetaScanWorker @AssistedInject constructor(
         // and has said so — into a failed one.
         try {
             // Opt-in crowd hints; the reporter swallows every failure.
-            if (report) discoveryReporter.reportAfterScan(session.accountKey)
+            if (report) discoveryReporter.reportAfterScan(session)
             if (transitions.isEmpty() || !settings.holdsPlaySession(session)) return
 
             val rows = repository.getApps()

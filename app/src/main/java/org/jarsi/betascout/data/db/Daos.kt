@@ -91,6 +91,15 @@ interface BetaProgramDao {
 @Dao
 interface BetaObservationDao {
 
+    @Query("""
+        SELECT o.packageName FROM beta_observations o
+        JOIN installed_apps i ON i.packageName = o.packageName
+        WHERE o.accountKey = :accountKey AND o.liveStatus IN ('OPEN', 'FULL', 'CLOSED')
+        AND EXISTS (SELECT 1 FROM beta_programs WHERE source = 'REMOTE')
+        AND NOT EXISTS (SELECT 1 FROM beta_programs b WHERE b.packageName = o.packageName)
+    """)
+    suspend fun discoveries(accountKey: String): List<String>
+
     @Query("SELECT * FROM beta_observations")
     fun observeAll(): Flow<List<BetaObservationEntity>>
 

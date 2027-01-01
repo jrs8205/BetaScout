@@ -114,6 +114,7 @@ internal class FakeBetaProgramDao : BetaProgramDao {
 }
 
 internal class FakeBetaObservationDao : BetaObservationDao {
+    override suspend fun discoveries(accountKey: String): List<String> = error("unexpected report")
     private data class ObservationKey(val accountKey: String, val packageName: String)
 
     private val state = MutableStateFlow<Map<ObservationKey, BetaObservationEntity>>(emptyMap())

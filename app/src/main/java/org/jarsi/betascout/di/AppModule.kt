@@ -23,7 +23,6 @@ import org.jarsi.betascout.data.betadb.CatalogFiles
 import org.jarsi.betascout.data.crowd.DiscoveryReporter
 import org.jarsi.betascout.data.remote.CatalogTransport
 import org.jarsi.betascout.data.betadb.CatalogProvider
-import org.jarsi.betascout.data.remote.CatalogWorkerClient
 import org.jarsi.betascout.data.scrape.BetaStatusScraper
 import org.jarsi.betascout.data.scrape.HttpTestingPageSource
 import org.jarsi.betascout.data.db.AppDatabase
@@ -49,26 +48,18 @@ import org.jarsi.betascout.work.BetaScanScheduler
 object AppModule {
 
     private const val SEED_ASSET = "beta_programs.json"
-    private const val CATALOG_URL = "https://betascout-catalog.jarsi.workers.dev"
-
-    @Provides
-    @Singleton
-    fun provideCatalogWorkerClient(): CatalogWorkerClient = CatalogWorkerClient(CATALOG_URL)
 
     @Provides
     @Singleton
     fun provideDiscoveryReporter(
         settings: SettingsRepository,
         betaObservationDao: BetaObservationDao,
-        betaProgramDao: BetaProgramDao,
-        catalogWorker: CatalogWorkerClient,
+        transport: CatalogTransport,
     ): DiscoveryReporter = DiscoveryReporter(
-        shareEnabled = settings::readShareDiscoveries,
-        reportedPackages = settings::readReportedPackages,
-        markReported = { settings.addReportedPackages(it) },
-        betaObservationDao = betaObservationDao,
-        betaProgramDao = betaProgramDao,
-        post = catalogWorker::postHints,
+        read = settings::destination,
+        candidates = betaObservationDao::discoveries,
+        mark = settings::acknowledge,
+        post = transport::post,
         io = Dispatchers.IO,
     )
 

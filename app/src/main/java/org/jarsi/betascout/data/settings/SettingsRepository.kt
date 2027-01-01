@@ -39,6 +39,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
+import org.jarsi.betascout.data.crowd.Destination
+import org.jarsi.betascout.data.betadb.CatalogServer
 import org.jarsi.betascout.domain.PlaySession
 import org.jarsi.betascout.localFailureText
 
@@ -549,7 +551,21 @@ class SettingsRepository internal constructor(
 
     private val shareDiscoveriesKey = booleanPreferencesKey("share_discoveries")
     private val sharePromptShownKey = booleanPreferencesKey("share_prompt_shown")
-    private val reportedPackagesKey = stringSetPreferencesKey("reported_packages")
+    private fun reportedKey(server: CatalogServer) =
+        if (server.base == org.jarsi.betascout.data.remote.DEFAULT_CATALOG) stringSetPreferencesKey("reported_packages")
+        else stringSetPreferencesKey("reported_" + org.jarsi.betascout.data.betadb.digest(server.base))
+
+    suspend fun destination(session: PlaySession): Destination? {
+        val prefs = store.data.first()
+        if (!SessionPrefs.holds(prefs, session) || prefs[shareDiscoveriesKey] != true) return null
+        val server = CatalogServer()
+        return Destination(server, prefs[reportedKey(server)].orEmpty())
+    }
+
+    suspend fun acknowledge(server: CatalogServer, packages: Set<String>) {
+        val key = reportedKey(server)
+        store.edit { it[key] = it[key].orEmpty() + packages }
+    }
 
     /** Opt-in crowd sharing: anonymous package-name hints after scans. Default off. */
     val shareDiscoveries: Flow<Boolean> = watched
@@ -570,22 +586,12 @@ class SettingsRepository internal constructor(
         store.edit { it[sharePromptShownKey] = true }
     }
 
-    /** Packages already uploaded as hints — updated only after a 2xx upload so a
-     *  failed upload retries naturally after the next scan. */
-    val reportedPackages: Flow<Set<String>> = watched
-        .map { prefs -> prefs[reportedPackagesKey] ?: emptySet() }
+    /** Legacy project-server receipts advance only on a confirmed 204. */
+    val reportedPackages: Flow<Set<String>> = watched.map { it[reportedKey(CatalogServer())].orEmpty() }
 
-    // A reporter cannot wait for the watch to recover. Propagate read failure to
-    // its batch boundary so an unreadable set never looks like a first upload.
     suspend fun readShareDiscoveries(): Boolean = store.data.first()[shareDiscoveriesKey] ?: false
 
-    suspend fun readReportedPackages(): Set<String> = store.data.first()[reportedPackagesKey] ?: emptySet()
-
-    suspend fun addReportedPackages(packages: Set<String>) {
-        store.edit {
-            it[reportedPackagesKey] = (it[reportedPackagesKey] ?: emptySet()) + packages
-        }
-    }
+    suspend fun addReportedPackages(packages: Set<String>) = acknowledge(CatalogServer(), packages)
 
     private val useDynamicColorKey = booleanPreferencesKey("use_dynamic_color")
 
