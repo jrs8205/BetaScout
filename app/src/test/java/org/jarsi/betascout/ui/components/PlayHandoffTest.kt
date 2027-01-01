@@ -37,6 +37,20 @@ class PlayHandoffTest {
         assertTrue(chooseBrowsers(emptyList(), null).isEmpty())
     }
 
+    @Test fun wordsAreEncodedOnceForAllThreeDestinations() {
+        val params = "q=%C3%A4%20%2B%25%26%23&c=apps"
+        val expected = "https://play.google.com/store/search?$params&hl=pt-BR"
+        val words = " ä +%&# "
+        assertEquals(expected, BetaLinkBuilder.playSearch(words, "pt-BR"))
+        assertThrows(IllegalArgumentException::class.java) { BetaLinkBuilder.playSearch(" ", "en") }
+        val result = handoff(null, { target, link ->
+            calls += "$target $link"
+            throw SecurityException()
+        }, { calls += it; throw ActivityNotFoundException() }, { calls += it }, words, "pt-BR")
+        assertEquals(PlayResult.COPIED, result)
+        assertEquals(listOf("com.android.vending market://search?$params", expected, expected), calls)
+    }
+
     @Test fun onlyPlayFirst() {
         assertEquals(PlayResult.OPENED, open(1))
         assertEquals(listOf(market), calls)

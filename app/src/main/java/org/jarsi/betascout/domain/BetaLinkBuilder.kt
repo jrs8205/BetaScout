@@ -26,6 +26,14 @@ object BetaLinkBuilder {
     fun playStoreWebUrl(packageName: String): String =
         "https://play.google.com/store/apps/details?id=${listingPackage(packageName)}"
 
+    fun playSearch(words: String, language: String, market: Boolean = false): String {
+        require(words.isNotBlank())
+        val encoded = java.net.URLEncoder.encode(words.trim(), "UTF-8").replace("+", "%20")
+        val params = "q=$encoded&c=apps"
+        return if (market) "market://search?$params"
+        else "https://play.google.com/store/search?$params&hl=" + java.net.URLEncoder.encode(language, "UTF-8")
+    }
+
     private fun listingPackage(value: String) = value.trim(' ').also { require(isPackageName(it)) }
 
     private fun clean(packageName: String): String {

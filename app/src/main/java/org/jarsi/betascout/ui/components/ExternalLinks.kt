@@ -37,14 +37,20 @@ fun openInCustomTab(context: Context, url: String) {
 enum class PlayResult { OPENED, COPIED, INVALID, FAILED }
 
 internal fun handoff(
-    packageName: String,
+    packageName: String?,
     play: (String, String) -> Unit,
     browser: (String) -> Unit,
     copy: (String) -> Unit,
+    words: String? = null,
+    language: String = "en",
 ): PlayResult {
-    if (!isPackageName(packageName.trim(' '))) return PlayResult.INVALID
-    val market = BetaLinkBuilder.playStoreUri(packageName)
-    val web = BetaLinkBuilder.playStoreWebUrl(packageName)
+    val (market, web) = when {
+        words != null && words.isNotBlank() && packageName == null ->
+            BetaLinkBuilder.playSearch(words, language, true) to BetaLinkBuilder.playSearch(words, language)
+        words == null && packageName != null && isPackageName(packageName.trim(' ')) ->
+            BetaLinkBuilder.playStoreUri(packageName) to BetaLinkBuilder.playStoreWebUrl(packageName)
+        else -> return PlayResult.INVALID
+    }
     if (launchListing { play(PLAY_STORE_PACKAGE, market) }) return PlayResult.OPENED
     if (launchListing { browser(web) }) return PlayResult.OPENED
     return try {
@@ -64,8 +70,13 @@ private fun launchListing(launch: () -> Unit): Boolean = try {
     false
 }
 
-fun openPlayPage(context: Context, packageName: String): PlayResult = handoff(
-    packageName,
+fun openPlayPage(context: Context, packageName: String) = launchPlay(context, packageName)
+
+internal fun openPlaySearch(context: Context, words: String, language: String) =
+    launchPlay(context, null, words, language)
+
+private fun launchPlay(context: Context, pkg: String?, words: String? = null, language: String = "en") = handoff(
+    pkg, words = words, language = language,
     play = { target, uri ->
         context.startActivity(Intent(Intent.ACTION_VIEW, uri.toUri()).setPackage(target))
     },
