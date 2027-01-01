@@ -65,7 +65,7 @@ import org.junit.Test
 private const val ACCOUNT = "user@example.com"
 private const val OTHER_ACCOUNT = "other@example.com"
 
-private class FakeInstalledAppDao : InstalledAppDao {
+internal class FakeInstalledAppDao : InstalledAppDao {
     val state = MutableStateFlow<Map<String, InstalledAppEntity>>(emptyMap())
 
     override fun observeAll(): Flow<List<InstalledAppEntity>> =
@@ -85,7 +85,7 @@ private class FakeInstalledAppDao : InstalledAppDao {
     }
 }
 
-private class FakeBetaProgramDao : BetaProgramDao {
+internal class FakeBetaProgramDao : BetaProgramDao {
     val state = MutableStateFlow<Map<String, BetaProgramEntity>>(emptyMap())
 
     override fun observeAll(): Flow<List<BetaProgramEntity>> = state.map { it.values.toList() }
@@ -113,7 +113,7 @@ private class FakeBetaProgramDao : BetaProgramDao {
     override suspend fun count(): Int = state.value.size
 }
 
-private class FakeBetaObservationDao : BetaObservationDao {
+internal class FakeBetaObservationDao : BetaObservationDao {
     private data class ObservationKey(val accountKey: String, val packageName: String)
 
     private val state = MutableStateFlow<Map<ObservationKey, BetaObservationEntity>>(emptyMap())
@@ -142,7 +142,7 @@ private class FakeBetaObservationDao : BetaObservationDao {
     }
 }
 
-private class FakeUserBetaStatusDao : UserBetaStatusDao {
+internal class FakeUserBetaStatusDao : UserBetaStatusDao {
     var beforeWrite: suspend () -> Unit = {}
     val state = MutableStateFlow<Map<String, UserBetaStatusEntity>>(emptyMap())
 
@@ -173,7 +173,7 @@ private class FakeUserBetaStatusDao : UserBetaStatusDao {
     }
 }
 
-private class FakeScanner(
+internal class FakeScanner(
     var result: () -> List<InstalledAppInfo>,
 ) : PackageScanner {
     override suspend fun scan(): List<InstalledAppInfo> = result()
