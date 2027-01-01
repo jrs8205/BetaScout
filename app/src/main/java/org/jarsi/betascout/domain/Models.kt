@@ -71,9 +71,19 @@ data class ScanSummary(
 /** The user's self-reported beta status. */
 enum class UserBetaState { UNKNOWN, JOINED, NOT_JOINED, FULL, NO_PROGRAM }
 
+sealed interface AppIdentity {
+    val packageName: String
+    val label: String
+}
+
+data class UninstalledApp(
+    override val packageName: String,
+    override val label: String,
+) : AppIdentity
+
 data class InstalledAppInfo(
-    val packageName: String,
-    val label: String,
+    override val packageName: String,
+    override val label: String,
     val versionName: String?,
     val versionCode: Long,
     val installerPackage: String?,
@@ -83,7 +93,7 @@ data class InstalledAppInfo(
      *  framework packages that have no Play page at all. */
     val hasLauncher: Boolean,
     val lastScanned: Long,
-)
+) : AppIdentity
 
 data class BetaProgramInfo(
     val packageName: String,
@@ -150,16 +160,20 @@ const val PLAY_STORE_PACKAGE = "com.android.vending"
  *  launcher icon). Requiring the Play Store as the installer — not just any
  *  installer — keeps OEM/updater-managed system components out of the scan, where
  *  they would only produce pointless testing-page fetches. */
-val InstalledAppInfo.isRelevantApp: Boolean
-    get() = !isSystem || hasLauncher || installerPackage == PLAY_STORE_PACKAGE
+val AppIdentity.isRelevantApp: Boolean
+    get() = this !is InstalledAppInfo || !isSystem || hasLauncher || installerPackage == PLAY_STORE_PACKAGE
 
-/** Combined row for the UI: installed app + optional beta info + user marking + scrape. */
+/** Combined row for the UI: package + optional beta info + user marking + scrape. */
 data class AppBetaOverview(
-    val app: InstalledAppInfo,
+    val app: AppIdentity,
     val betaProgram: BetaProgramInfo? = null,
     val userStatus: UserBetaStatusInfo? = null,
     val observation: BetaObservation? = null,
-)
+    val trackId: String? = null,
+) {
+    val installation get() = app as? InstalledAppInfo
+    val eligible get() = app.isRelevantApp
+}
 
 private fun String.sha256Hex(): String {
     val bytes = MessageDigest.getInstance("SHA-256").digest(toByteArray())

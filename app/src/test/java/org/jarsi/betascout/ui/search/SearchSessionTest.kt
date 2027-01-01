@@ -278,7 +278,7 @@ class SearchSessionTest {
         runCurrent()
         assertFalse(s.state.value.loading)
         assertEquals("Testing", s.state.value.matches.sheet("org.y")?.name)
-        repo.rows = listOf(app.copy(app = app.app.copy(packageName = "org.y")))
+        repo.rows = listOf(app.copy(app = requireNotNull(app.installation).copy(packageName = "org.y")))
         s.edit("Test")
         runCurrent()
         assertNull(s.state.value.matches.sheet("org.y"))

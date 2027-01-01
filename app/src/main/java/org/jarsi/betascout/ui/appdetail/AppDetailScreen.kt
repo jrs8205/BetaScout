@@ -173,11 +173,13 @@ private fun Header(overview: AppBetaOverview) {
         Text(
             text = buildString {
                 append(overview.app.packageName)
-                append(" · ")
-                append(overview.app.versionName ?: "?")
-                if (overview.app.isSystem) {
+                overview.installation?.let { installed ->
                     append(" · ")
-                    append(stringResource(R.string.system_app))
+                    append(installed.versionName ?: "?")
+                    if (installed.isSystem) {
+                        append(" · ")
+                        append(stringResource(R.string.system_app))
+                    }
                 }
             },
             style = MaterialTheme.typography.bodySmall,
