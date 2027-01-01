@@ -3,6 +3,7 @@ package org.jarsi.betascout
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
@@ -124,15 +125,40 @@ class LocaleParityTest {
         }
     }
 
+    @Test fun advancedNamesTheDefaultWithoutPrintingItsAddress() {
+        for (dir in localeDirs.keys + "values") {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            fun value(key: String) = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+            val recipient = value("catalog_recipient_default")
+            assertTrue(dir, "BetaScout" in recipient && "%" !in recipient && "https:" !in recipient)
+            assertFalse("https:" in value("catalog_default"))
+            for (key in listOf("share_prompt_body", "share_toggle_hint")) {
+                val template = value(key)
+                assertFalse(String.format(template, recipient).contains("https:"))
+                val custom = String.format(value("catalog_recipient_custom"), "https://mirror.example")
+                assertTrue("https://mirror.example" in String.format(template, custom))
+            }
+            if (dir == "values-fi") {
+                assertEquals("Lisäasetukset", value("catalog_advanced"))
+                assertEquals("Lue ohje", value("catalog_guide"))
+                assertEquals("BetaScoutin katalogipalvelimelle", recipient)
+            }
+            if (dir == "values") {
+                assertEquals("Advanced", value("catalog_advanced"))
+                assertEquals("Read the guide", value("catalog_guide"))
+            }
+        }
+    }
+
     @Test fun catalogEditorAndRecipientInEveryLanguage() {
-        val fields = "server address help warning save cancel restore loading failed pending incompatible offline length https host user query fragment port path".split(" ").map { "catalog_$it" }
+        val fields = "advanced expanded collapsed guide guide_failed default recipient_default recipient_custom server address help warning save cancel restore loading failed pending incompatible offline length https host user query fragment port path".split(" ").map { "catalog_$it" }
         for (dir in localeDirs.keys + "values") {
             val xml = File(resDir, "$dir/strings.xml").readText()
             for (key in fields + listOf("share_prompt_body", "share_toggle_hint",
                 "open_play_page", "play_copied", "play_failed", "play_invalid")) {
                 val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
                 assertTrue("$dir $key", value.isNotBlank())
-                val expected = if (key == "catalog_help" || key.startsWith("share_")) listOf("%1\$s") else emptyList()
+                val expected = if (key == "catalog_recipient_custom" || key.startsWith("share_")) listOf("%1\$s") else emptyList()
                 assertEquals("$dir $key", expected, Regex("%[0-9]+[$][a-zA-Z]").findAll(value).map { it.value }.toList())
                 assertEquals(expected.size, value.count { it == '%' })
             }

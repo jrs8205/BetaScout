@@ -61,6 +61,10 @@ internal fun handoff(
     }
 }
 
+internal fun openCatalogGuide(browser: (String) -> Unit): Boolean = launchListing {
+    browser("https://github.com/jrs8205/BetaScout/blob/main/docs/self-hosting.md")
+}
+
 private fun launchListing(launch: () -> Unit): Boolean = try {
     launch()
     true
@@ -104,7 +108,7 @@ internal fun chooseBrowsers(candidates: List<BrowserCandidate>, preferred: Strin
 }
 
 @Suppress("DEPRECATION")
-private fun Context.openInBrowser(web: String) {
+internal fun Context.openInBrowser(web: String) {
     val generic = Intent(Intent.ACTION_VIEW, "https://example.invalid/".toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
     val actual = Intent(Intent.ACTION_VIEW, web.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
     val flags = PackageManager.MATCH_DEFAULT_ONLY

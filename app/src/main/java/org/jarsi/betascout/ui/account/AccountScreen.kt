@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.DateFormat
 import java.util.Date
 import org.jarsi.betascout.R
+import org.jarsi.betascout.data.betadb.CatalogChoice
 import org.jarsi.betascout.data.settings.LastScanInfo
 import org.jarsi.betascout.data.settings.ScanType
 import org.jarsi.betascout.ui.scan.ScanStatusCard
@@ -136,7 +137,6 @@ internal fun AccountScreen(
                 Text(stringResource(R.string.account_signout_failed), color = MaterialTheme.colorScheme.error)
             }
 
-            CatalogSetting(choice, catalogModel)
             org.jarsi.betascout.ui.search.PlaySwitch(search.play)
 
             if (state.signedIn) {
@@ -159,13 +159,7 @@ internal fun AccountScreen(
                     enabled = scanState.canRequestScan(),
                     onFullScan = scanViewModel::fullScan,
                 )
-                if (destination != null) {
-                    SharingCard(
-                        recipient = destination.server.base,
-                        enabled = destination.sharing,
-                        onToggle = { catalogModel.share(destination.server, it) },
-                    )
-                }
+                if (destination != null) SharingSetting(destination, catalogModel)
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -202,6 +196,7 @@ internal fun AccountScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
             )
+            AdvancedSettings(choice, catalogModel)
         }
     }
 }
@@ -424,6 +419,11 @@ internal fun FullScanCard(enabled: Boolean, onFullScan: () -> Unit) {
     }
 }
 
+@Composable
+private fun sharingRecipient(address: String) =
+    if (address == org.jarsi.betascout.data.remote.DEFAULT_CATALOG) stringResource(R.string.catalog_recipient_default)
+    else stringResource(R.string.catalog_recipient_custom, address)
+
 /** One-time opt-in ask after the first scan; either answer dismisses it for good. */
 @Composable
 internal fun SharePromptCard(recipient: String, onEnable: () -> Unit, onDecline: () -> Unit) {
@@ -444,7 +444,7 @@ internal fun SharePromptCard(recipient: String, onEnable: () -> Unit, onDecline:
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text = stringResource(R.string.share_prompt_body, recipient),
+                text = stringResource(R.string.share_prompt_body, sharingRecipient(recipient)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -464,7 +464,17 @@ internal fun SharePromptCard(recipient: String, onEnable: () -> Unit, onDecline:
 }
 
 @Composable
-internal fun SharingCard(recipient: String, enabled: Boolean, onToggle: (Boolean) -> Unit) {
+internal fun SharingSetting(choice: CatalogChoice, model: CatalogSettingsModel) {
+    SharingCard(
+        recipient = choice.server.base,
+        enabled = choice.sharing,
+        failed = model.sharingFailed,
+        onToggle = { model.share(choice.server, it) },
+    )
+}
+
+@Composable
+internal fun SharingCard(recipient: String, enabled: Boolean, onToggle: (Boolean) -> Unit, failed: Boolean = false) {
     SettingsCard {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -476,13 +486,15 @@ internal fun SharingCard(recipient: String, enabled: Boolean, onToggle: (Boolean
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
-                    text = stringResource(R.string.share_toggle_hint, recipient),
+                    text = stringResource(R.string.share_toggle_hint, sharingRecipient(recipient)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Switch(checked = enabled, onCheckedChange = onToggle)
         }
+        if (failed) Text(stringResource(R.string.catalog_failed), color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall)
     }
 }
 

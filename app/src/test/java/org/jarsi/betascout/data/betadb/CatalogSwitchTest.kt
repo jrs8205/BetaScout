@@ -54,6 +54,32 @@ class CatalogSwitchTest {
         return CatalogService(prefs, provider, backgroundScope)
     }
 
+    @Test fun failedSharingWriteBelongsToTheSwitchAndRetryClearsIt() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val model = CatalogSettingsModel(prefs, service())
+        try {
+            store.failingWrites = true
+            model.share(original, true)
+            runCurrent()
+            assertFalse(prefs.readShareDiscoveries())
+            assertTrue(model.sharingFailed)
+            assertFalse(model.failed)
+            store.failingWrites = false
+            model.share(original, true)
+            runCurrent()
+            assertTrue(prefs.readShareDiscoveries())
+            assertFalse(model.sharingFailed)
+            store.failingWrites = true
+            model.save(original, other) { fail("Unexpected close") }
+            runCurrent()
+            assertTrue(model.failed)
+            assertFalse(model.sharingFailed)
+        } finally {
+            model.viewModelScope.cancel()
+            Dispatchers.resetMain()
+        }
+    }
+
     @Test fun pendingResetHidesTheMatchingSeedUntilTheFlagClears() = runTest {
         val owner = service()
         prefs.changeServer(original, CatalogAddress.parse(other)!!)

@@ -1,6 +1,17 @@
 package org.jarsi.betascout.ui.account
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import org.jarsi.betascout.ui.components.openCatalogGuide
+import org.jarsi.betascout.ui.components.openInBrowser
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,12 +50,14 @@ class CatalogSettingsModel @Inject constructor(
 ) : ViewModel() {
     val choice = settings.catalogChoice.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val status = service.status
+    var sharingFailed by mutableStateOf(false)
+        private set
     var failed by mutableStateOf(false)
         private set
     var busy by mutableStateOf(false)
         private set
 
-    fun share(server: CatalogServer, enabled: Boolean) = update {
+    fun share(server: CatalogServer, enabled: Boolean) = update(sharing = true) {
         settings.setShareDiscoveries(enabled, server)
     }
 
@@ -55,10 +68,11 @@ class CatalogSettingsModel @Inject constructor(
         close()
     }
 
-    private fun update(refresh: Boolean = false, action: suspend () -> Unit) {
+    private fun update(refresh: Boolean = false, sharing: Boolean = false, action: suspend () -> Unit) {
         if (busy) return
         busy = true
         failed = false
+        sharingFailed = false
         viewModelScope.launch {
             try {
                 action()
@@ -66,7 +80,8 @@ class CatalogSettingsModel @Inject constructor(
                 throw e
             } catch (_: Exception) {
                 // Refresh failures already have their own status and retry line.
-                failed = !refresh
+                sharingFailed = sharing
+                failed = !sharing && !refresh
             } finally {
                 busy = false
             }
@@ -75,7 +90,27 @@ class CatalogSettingsModel @Inject constructor(
 }
 
 @Composable
-internal fun CatalogSetting(choice: CatalogChoice?, model: CatalogSettingsModel) {
+internal fun AdvancedSettings(choice: CatalogChoice?, model: CatalogSettingsModel) {
+    var expanded by remember { mutableStateOf(false) }
+    val description = stringResource(if (expanded) R.string.catalog_expanded else R.string.catalog_collapsed)
+    val section = remember { BringIntoViewRequester() }
+    Column(Modifier.fillMaxWidth().bringIntoViewRequester(section), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { stateDescription = description },
+        ) {
+            Text(stringResource(R.string.catalog_advanced), Modifier.weight(1f))
+            Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.rotate(if (expanded) 180f else 0f))
+        }
+        if (expanded) {
+            CatalogSetting(choice, model)
+            LaunchedEffect(Unit) { section.bringIntoView() }
+        }
+    }
+}
+
+@Composable
+private fun CatalogSetting(choice: CatalogChoice?, model: CatalogSettingsModel) {
     val status by model.status.collectAsStateWithLifecycle()
     val server = choice?.server
     val message = when {
@@ -96,7 +131,10 @@ internal fun CatalogSetting(choice: CatalogChoice?, model: CatalogSettingsModel)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.catalog_server), style = MaterialTheme.typography.titleSmall)
-            if (server != null) Text(server.base, style = MaterialTheme.typography.bodyMedium)
+            if (server != null) {
+                val name = if (server.base == DEFAULT_CATALOG) stringResource(R.string.catalog_default) else server.base
+                Text(name, style = MaterialTheme.typography.bodyMedium)
+            }
             if (message != null) Text(stringResource(message), style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -165,7 +203,15 @@ internal fun CatalogEditor(
                         TextButton(onClick = { draft = DEFAULT_CATALOG }, enabled = !busy) {
                             Text(stringResource(R.string.catalog_restore))
                         }
-                        Text(stringResource(R.string.catalog_help, DEFAULT_CATALOG))
+                        Text(stringResource(R.string.catalog_help))
+                        val context = LocalContext.current
+                        TextButton(onClick = {
+                            keyboard?.hide()
+                            focus.clearFocus()
+                            if (!openCatalogGuide(context::openInBrowser)) {
+                                Toast.makeText(context, R.string.catalog_guide_failed, Toast.LENGTH_SHORT).show()
+                            }
+                        }) { Text(stringResource(R.string.catalog_guide)) }
                         Text(stringResource(R.string.catalog_warning))
                     }
                     (reason?.resource() ?: message?.takeIf { it == R.string.catalog_failed })?.let {

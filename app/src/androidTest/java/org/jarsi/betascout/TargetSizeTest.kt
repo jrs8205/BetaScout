@@ -315,7 +315,11 @@ class TargetSizeTest {
     }
 
     @Test fun settingsAndDialogs() {
-        screen("settings") { AccountScreen(onBack = null) }
+        CatalogSurface().show({ AccountScreen(onBack = null) }) {
+            walk("settings")
+            expandAdvanced()
+            walk("advanced settings")
+        }
         screen("signed-in settings", 2f) {
             Column(Modifier.width(360.dp).verticalScroll(rememberScrollState())) {
                 AccountCard(AccountUiState(signedIn = true, email = "fixture@example.org"), false, {}, {})

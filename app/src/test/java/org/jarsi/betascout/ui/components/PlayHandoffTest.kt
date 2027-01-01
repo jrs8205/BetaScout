@@ -25,6 +25,13 @@ class PlayHandoffTest {
         },
     )
 
+    @Test fun catalogGuideOnlyUsesTheFixedBrowserPage() {
+        assertTrue(openCatalogGuide { calls += it })
+        assertEquals(listOf("https://github.com/jrs8205/BetaScout/blob/main/docs/self-hosting.md"), calls)
+        assertFalse(openCatalogGuide { throw ActivityNotFoundException() })
+        assertFalse(openCatalogGuide { throw SecurityException() })
+    }
+
     @Test fun listingRequiresAGenericBrowserThatHandlesThisLink() {
         val a = BrowserCandidate("org.a", "View", 0, 0, true)
         val b = a.copy(packageName = "org.b")

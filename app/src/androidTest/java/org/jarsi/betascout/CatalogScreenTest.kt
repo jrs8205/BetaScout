@@ -1,6 +1,17 @@
 package org.jarsi.betascout
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.flowOf
+import org.jarsi.betascout.data.settings.SettingsRepository
+import org.jarsi.betascout.data.settings.SessionCookieCipher
+import org.jarsi.betascout.ui.account.AdvancedSettings
+import org.jarsi.betascout.ui.account.CatalogSettingsModel
+import org.jarsi.betascout.ui.account.SharingSetting
 import android.content.Intent
 import android.graphics.Rect
 import android.view.View
@@ -13,6 +24,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import org.jarsi.betascout.data.betadb.CatalogServer
 import org.jarsi.betascout.ui.account.CatalogEditor
+import org.jarsi.betascout.ui.account.SharePromptCard
+import org.jarsi.betascout.ui.account.SharingCard
+import org.jarsi.betascout.data.remote.DEFAULT_CATALOG
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
@@ -76,6 +90,35 @@ internal class CatalogSurface {
     }
 
     fun label(id: Int) = await { context.getString(id) in it.text?.toString().orEmpty().lines() }
+
+    fun scrollTo(id: Int) {
+        val label = context.getString(id)
+        awaitValue("Could not scroll to $label") {
+            val root = instrumentation.uiAutomation.rootInActiveWindow
+            if (root?.packageName != context.packageName) return@awaitValue null
+            find(root) { label in it.text?.toString().orEmpty().lines() }?.let { return@awaitValue it }
+            val list = find(root) { node ->
+                node.isScrollable && node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }
+            }
+            if (list?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) == true) SystemClock.sleep(400)
+            null
+        }
+    }
+
+    fun expandAdvanced() {
+        scrollTo(R.string.catalog_advanced)
+        fun state(id: Int) {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val expected = context.getString(id)
+                await { it.stateDescription?.toString() == expected }
+            }
+        }
+        state(R.string.catalog_collapsed)
+        assertFalse(instrumentation.windowNodes(context.packageName).any { it.label == context.getString(R.string.catalog_server) })
+        click(R.string.catalog_advanced)
+        state(R.string.catalog_expanded)
+        scrollTo(R.string.catalog_server)
+    }
 
     fun click(id: Int) {
         val button = generateSequence(label(id)) { it.parent }.first { it.refresh() && it.isClickable && it.isEnabled }
@@ -180,6 +223,57 @@ class CatalogScreenTest {
         }
     }
 
+    @Test fun sharingFailureIsVisibleWhileAdvancedIsClosed() {
+        assumeDisposableInstall()
+        val surface = CatalogSurface()
+        val store = object : DataStore<Preferences> {
+            override val data = flowOf(emptyPreferences())
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+                throw java.io.IOException("fixture")
+            }
+        }
+        val prefs = SettingsRepository(store, SessionCookieCipher())
+        val choice = runBlocking { prefs.readCatalog() }
+        val model = CatalogSettingsModel(prefs, (surface.context.applicationContext as BetaScoutApp).catalog)
+        withFixture({ model.viewModelScope.cancel() }) {
+            surface.show({
+                androidx.compose.foundation.layout.Column {
+                    SharingSetting(choice, model)
+                    AdvancedSettings(choice, model)
+                }
+            }) {
+                label(R.string.share_toggle_title)
+                val toggle = await { it.isCheckable && it.isClickable && !it.isChecked }
+                assertTrue(toggle.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                label(R.string.catalog_failed)
+                label(R.string.catalog_advanced)
+                assertFalse(instrumentationNodesShowServer())
+                assertFalse(runBlocking { prefs.readShareDiscoveries() })
+            }
+        }
+    }
+
+    private fun CatalogSurface.instrumentationNodesShowServer() =
+        InstrumentationRegistry.getInstrumentation().windowNodes(context.packageName)
+            .any { it.label == context.getString(R.string.catalog_server) }
+
+    @Test fun bothSharingSurfacesNameOnlyTheChosenRecipient() {
+        for (address in listOf(DEFAULT_CATALOG, "https://mirror.example/catalog")) {
+            for (prompt in listOf(true, false)) {
+                CatalogSurface().show({
+                    if (prompt) SharePromptCard(address, {}, {}) else SharingCard(address, false, {})
+                }) {
+                    val recipient = if (address == DEFAULT_CATALOG) context.getString(R.string.catalog_recipient_default)
+                        else context.getString(R.string.catalog_recipient_custom, address)
+                    val key = if (prompt) R.string.share_prompt_body else R.string.share_toggle_hint
+                    val text = await { context.getString(key, recipient) in it.text?.toString().orEmpty() }.text.toString()
+                    assertFalse(DEFAULT_CATALOG in text)
+                    if (address != DEFAULT_CATALOG) assertTrue(address in text)
+                }
+            }
+        }
+    }
+
     @Test fun signedOutRowRefusesHttpAndRestoreOnlyEditsTheDraft() {
         assumeDisposableInstall()
         val surface = CatalogSurface()
@@ -187,8 +281,17 @@ class CatalogScreenTest {
         assumeTrue(runBlocking { prefs.readSessionStanding() } == SessionStanding.SIGNED_OUT)
         val before = runBlocking { prefs.readCatalog() }
         surface.show({ AccountScreen(onBack = null) }) {
-            await { before.server.base in it.text?.toString().orEmpty().lines() }
+            expandAdvanced()
+            if (before.server.base == DEFAULT_CATALOG) {
+                label(R.string.catalog_default)
+                assertFalse(InstrumentationRegistry.getInstrumentation().windowNodes(context.packageName)
+                    .any { DEFAULT_CATALOG in it.label })
+            } else {
+                await { before.server.base in it.text?.toString().orEmpty().lines() }
+            }
             click(R.string.catalog_server)
+            await { it.isEditable && before.server.base in it.text?.toString().orEmpty() }
+            label(R.string.catalog_guide)
             val args = Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "http://example.org")
             }
