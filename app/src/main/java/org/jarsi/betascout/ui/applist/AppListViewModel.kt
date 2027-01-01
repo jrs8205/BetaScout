@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.domain.AppRepository
-import org.jarsi.betascout.domain.isRelevantApp
 
 data class AppListUiState(
     val isLoading: Boolean = false,

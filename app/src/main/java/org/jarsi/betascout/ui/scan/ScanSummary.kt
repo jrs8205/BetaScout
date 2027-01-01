@@ -5,6 +5,7 @@ import org.jarsi.betascout.domain.ScanProgress
 import org.jarsi.betascout.domain.ScanEnd
 import org.jarsi.betascout.domain.ScanResult
 import org.jarsi.betascout.domain.ScanView
+import org.jarsi.betascout.domain.PageResult
 
 internal enum class ScanChoice(val result: ScanResult?) {
     ALL(null), OPEN(ScanResult.OPEN), JOINED(ScanResult.JOINED), FULL(ScanResult.FULL),
@@ -83,21 +84,38 @@ internal val ScanSummary.tiles: List<ScanTile>
     }
 
 /** Entries are indices into the immutable, package-unique plan for this scan token. */
-internal data class ScanSections(val compact: Boolean, val joinNow: List<Int>, val rows: List<Int>)
+internal data class ScanSections(
+    val compact: Boolean,
+    val joinNow: List<Int>,
+    val rows: List<Int>,
+    val changes: List<Int> = emptyList(),
+) {
+    val allTitle get() = changes.isNotEmpty() || joinNow.isNotEmpty()
+    val headers get() = if (compact) 0 else 2
+    val changeStart get() = headers + 1
+    val joinTitle get() = headers + if (changes.isEmpty()) 0 else changes.size + 1
+    val promotedStart get() = joinTitle + 1
+    val firstResult get() = joinTitle + (if (joinNow.isEmpty()) 0 else joinNow.size + 1) + (if (allTitle) 1 else 0)
+}
 
 internal fun ScanView.sections(choice: ScanChoice, compact: Boolean): ScanSections {
     val selected = summary().resolve(choice)
     val promote = !compact && frame.end != null && selected == ScanChoice.ALL
     val open = if (promote) results.indices.filter { results[it] == ScanResult.OPEN } else emptyList()
-    return ScanSections(compact, open, rowIndices(selected))
+    val changed = if (selected == ScanChoice.ALL && summary() != null) {
+        frame.pages.mapIndexedNotNull { i, page ->
+            (page as? PageResult.Stored)?.change?.takeIf { it.programme }?.let { i to it }
+        }.sortedBy { it.second.ordinal }.map { it.first }
+    } else emptyList()
+    return ScanSections(compact, open, rowIndices(selected), changed)
 }
 
 internal fun countColumns(available: Int, cell: Int, gap: Int) =
     ((available + gap) / (cell + gap)).coerceIn(1, 3)
 
-// The same package can be in two sections. Keep its original plan index, never
+// The same package can be in three sections. Keep its original plan index, never
 // its position in a changing filter. Only the leading items use list indices.
-internal enum class ScanGroup { HEADER, PROMOTED, ALL_TITLE, RESULTS }
+internal enum class ScanGroup { HEADER, PROMOTED, ALL_TITLE, RESULTS, CHANGE_TITLE, CHANGE, JOIN_TITLE }
 
 internal data class ScanAnchor(
     val group: ScanGroup = ScanGroup.HEADER,
@@ -105,20 +123,14 @@ internal data class ScanAnchor(
     val offset: Int = 0,
 )
 
-private const val FIRST_PROMOTED = 3 // headline, counts, join-now title
-
-private val ScanSections.firstResult: Int
-    get() = when {
-        compact -> 0
-        joinNow.isEmpty() -> 2
-        else -> FIRST_PROMOTED + joinNow.size + 1
-    }
-
 internal fun ScanSections.anchor(index: Int, offset: Int): ScanAnchor = when {
+    index < headers -> ScanAnchor(ScanGroup.HEADER, index, offset)
     index >= firstResult -> ScanAnchor(ScanGroup.RESULTS, rows[index - firstResult], offset)
-    joinNow.isNotEmpty() && index == firstResult - 1 -> ScanAnchor(ScanGroup.ALL_TITLE, 0, offset)
-    index >= FIRST_PROMOTED -> ScanAnchor(ScanGroup.PROMOTED, joinNow[index - FIRST_PROMOTED], offset)
-    else -> ScanAnchor(ScanGroup.HEADER, index, offset)
+    index == firstResult - 1 -> ScanAnchor(ScanGroup.ALL_TITLE, 0, offset)
+    index >= promotedStart -> ScanAnchor(ScanGroup.PROMOTED, joinNow[index - promotedStart], offset)
+    index == joinTitle -> ScanAnchor(ScanGroup.JOIN_TITLE, 0, offset)
+    index >= changeStart -> ScanAnchor(ScanGroup.CHANGE, changes[index - changeStart], offset)
+    else -> ScanAnchor(ScanGroup.CHANGE_TITLE, 0, offset)
 }
 
 internal fun ScanSections.indexOf(anchor: ScanAnchor): Int {
@@ -128,9 +140,15 @@ internal fun ScanSections.indexOf(anchor: ScanAnchor): Int {
     }
     return when (anchor.group) {
         ScanGroup.HEADER -> anchor.index
-        ScanGroup.ALL_TITLE -> if (joinNow.isEmpty()) firstResult else firstResult - 1
+        ScanGroup.CHANGE_TITLE -> headers
+        ScanGroup.CHANGE -> {
+            val position = changes.indexOf(anchor.index)
+            if (position >= 0) changeStart + position else firstResult + rows.sameOrNext()
+        }
+        ScanGroup.JOIN_TITLE -> joinTitle
+        ScanGroup.ALL_TITLE -> if (allTitle) firstResult - 1 else firstResult
         ScanGroup.PROMOTED -> if (joinNow.isEmpty()) firstResult + rows.sameOrNext()
-            else FIRST_PROMOTED + joinNow.sameOrNext()
+            else promotedStart + joinNow.sameOrNext()
         ScanGroup.RESULTS -> firstResult + rows.sameOrNext()
     }
 }

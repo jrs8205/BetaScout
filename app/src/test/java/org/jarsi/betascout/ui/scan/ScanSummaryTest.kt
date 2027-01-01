@@ -19,6 +19,44 @@ class ScanSummaryTest {
     private val catalog = mapOf("app.4" to KnownBetaStatus.UNKNOWN)
     private val ended = ScanFrame(targets, pages, end = ScanEnd.CANCELLED, admittedMs = 0, endedMs = 671_900)
 
+    @Test fun changeChipDistinguishesOpeningsFromLossOfPlaces() {
+        for (change in BetaChange.entries.filter { it.programme }) {
+            val badge = change.badge
+            val positive = change == BetaChange.OPENED || change == BetaChange.NEW_BETA
+            assertEquals(change.name, positive, badge == org.jarsi.betascout.ui.applist.StatusBadge.OPEN)
+        }
+    }
+
+    @Test fun committedChangesKeepOrderAndAllCopiesKeepTheirPlace() {
+        val changes = listOf(BetaChange.FILLED, BetaChange.OPENED, BetaChange.CLOSED, BetaChange.NEW_BETA,
+            BetaChange.OPENED, BetaChange.MEMBER, BetaChange.LEFT, BetaChange.FIRST)
+        val frame = ended.copy(pages = changes.map { open.copy(change = it) })
+        for (compact in listOf(false, true)) {
+            val view = frame.project()
+            val section = view.sections(ScanChoice.ALL, compact)
+            assertEquals(listOf(1, 4, 3, 0, 2), section.changes)
+            assertEquals(8, view.summary()!!.checked)
+            assertEquals(10, section.rows.size)
+            val marked = frame.project(mapOf("app.1" to UserBetaState.JOINED)).sections(ScanChoice.ALL, compact)
+            assertEquals(section.changes, marked.changes)
+            for (i in 0 until section.firstResult + section.rows.size) {
+                val anchor = section.anchor(i, 11)
+                assertEquals(i, section.indexOf(anchor))
+                assertEquals(11, anchor.offset)
+                if (anchor.group == ScanGroup.CHANGE || anchor.group == ScanGroup.RESULTS) {
+                    assertEquals(anchor, marked.anchor(marked.indexOf(anchor), anchor.offset))
+                }
+            }
+            assertTrue(view.sections(ScanChoice.OPEN, compact).changes.isEmpty())
+            assertTrue(frame.copy(end = null).project().sections(ScanChoice.ALL, compact).changes.isEmpty())
+            val noOpen = frame.copy(pages = listOf(open.copy(live = LiveBetaStatus.FULL, change = BetaChange.FILLED)))
+                .project().sections(ScanChoice.ALL, compact)
+            assertEquals(listOf(0), noOpen.changes)
+            assertTrue(noOpen.joinNow.isEmpty())
+            assertEquals(0, noOpen.anchor(noOpen.firstResult, 4).index)
+        }
+    }
+
     @Test fun sectionContentsFollowFormFilterAndMembership() {
         val view = ended.project(catalog = catalog)
         val large = view.sections(ScanChoice.ALL, false)

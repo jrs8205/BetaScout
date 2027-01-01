@@ -303,4 +303,5 @@
     <string name="history_new">New beta</string>
     <string name="history_filled">Filled</string>
     <string name="history_closed">Closed</string>
+    <string name="scan_changed">Changed this time</string>
 </resources>

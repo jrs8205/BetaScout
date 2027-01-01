@@ -76,6 +76,8 @@ class LocaleParityTest {
         verify("values-de", "track_limit",
             "Du kannst bis zu 50 nicht installierte Apps beobachten. Wähle bei einer davon „Nicht" +
             " mehr beobachten“, um eine weitere hinzuzufügen.")
+        verify("values-es", "scan_changed",
+            "Cambios en este análisis")
         verify("values-fr", "history_left",
             "La participation n’est plus détectée")
         verify("values-fr", "track_limit",
@@ -114,7 +116,7 @@ class LocaleParityTest {
                 "search_no_play", "search_no_extra", "search_blocked", "search_offline", "search_layout",
                 "search_service", "search_paused", "search_setting_error", "search_empty", "search_loading",
                 "tracking_info", "track_bad_link", "track_app", "tracked_app", "search_tracked", "track_limit",
-                "stop_tracking", "track_details", "history_signout", "not_checked", "history_title", "history_first", "history_opened", "history_new",
+                "stop_tracking", "track_details", "history_signout", "not_checked", "scan_changed", "history_title", "history_first", "history_opened", "history_new",
                 "history_member", "history_left", "history_filled", "history_closed", "slot_detail",
                 "search_unavailable", "search_more", "search_known", "search_unknown", "search_absent")) {
                 val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")

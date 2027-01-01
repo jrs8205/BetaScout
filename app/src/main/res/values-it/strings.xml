@@ -302,4 +302,5 @@
     <string name="history_new">Nuova beta</string>
     <string name="history_filled">Posti esauriti</string>
     <string name="history_closed">Chiusa</string>
+    <string name="scan_changed">Modifiche in questa scansione</string>
 </resources>

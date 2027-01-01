@@ -4,6 +4,8 @@ import org.jarsi.betascout.awaitValue
 import org.jarsi.betascout.awaitScrollRest
 import org.jarsi.betascout.awaitStable
 import org.jarsi.betascout.ui.Routes
+import org.jarsi.betascout.domain.BetaChange
+import org.jarsi.betascout.ui.appdetail.title
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
@@ -61,6 +63,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.navigation.compose.composable
 import android.os.Build
 import org.jarsi.betascout.work.scanForeground
 import org.jarsi.betascout.work.scanPost
@@ -98,7 +101,7 @@ class ScanNavigationTest {
     private data class Node(val depth: Int, val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean,
         val selected: Boolean?, val click: (() -> Boolean)?, val scrollTo: ((Int) -> Boolean)?,
         val state: String?, val heading: Boolean, val disabled: Boolean,
-        val layout: TextLayoutResult?, val horizontal: Boolean)
+        val layout: TextLayoutResult?, val horizontal: Boolean, val clickLabel: String?)
 
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     private fun nodes(measureText: Boolean = false): List<Node> {
@@ -119,7 +122,8 @@ class ScanNavigationTest {
                         val layouts = mutableListOf<TextLayoutResult>()
                         node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                         layouts.firstOrNull()
-                    } else null, SemanticsProperties.HorizontalScrollAxisRange in node.config))
+                    } else null, SemanticsProperties.HorizontalScrollAxisRange in node.config,
+                    node.config.getOrNull(SemanticsActions.OnClick)?.label))
             }
             node.children.forEach { walk(it, depth + 1) }
         }
@@ -972,7 +976,7 @@ class ScanNavigationTest {
         locate("Sample 0")
     }
 
-    private fun detailAndBack(way: Int, index: Int, promoted: Boolean = false) {
+    private fun detailAndBack(way: Int, index: Int, promoted: Boolean = false, changeTag: String? = null) {
         host.awaitScrollRest("open Sample $index, return method $way")
         // The promoted copy and the original can both be visible.
         val sectionEnd = if (promoted) waitForNode("end of promoted section") {
@@ -980,7 +984,8 @@ class ScanNavigationTest {
         }.rect.top else Int.MAX_VALUE
         val label = sampleName(index)
         val sample = waitForNode("$label, promoted=$promoted, return method $way") {
-            it.text == label && !it.clipped && it.rect.bottom <= sectionEnd
+            if (changeTag != null) it.tag == changeTag && !it.clipped
+            else it.text == label && !it.clipped && it.rect.bottom <= sectionEnd
         }
         touch("$label, return method $way", sample.rect)
         destination(Routes.APP_DETAIL)
@@ -1042,6 +1047,96 @@ class ScanNavigationTest {
         count(ScanChoice.UNCHECKED, 79, R.string.scan_untouched, selected = true)
         waitForNode { it.text == longName }
         assertFalse(nodes().any { it.text == "Sample 0" })
+    }
+
+    @Test
+    fun changedCopyRestoresAfterDetail() = inject(installedIndex = 20) { run ->
+        openScan()
+        repeat(80) { i ->
+            publish(run, if (i == 20) openPage.copy(change = org.jarsi.betascout.domain.BetaChange.OPENED)
+                else absentPage)
+        }
+        run.finish(ScanEnd.COMPLETE, 671_000)
+        waitForNode { it.tag == "scan_summary" }
+        jumpToSummaryItem(2)
+        host.awaitScrollRest("changes heading")
+        waitForNode { it.heading && it.text == context.getString(R.string.scan_changed) }
+        val tag = "change_com.android.settings"
+        val top = waitForNode { it.tag == tag && !it.clipped }.rect.top
+        detailAndBack(0, 20, changeTag = tag)
+        waitForNode { it.tag == tag && it.rect.top == top }
+        waitForNode { it.text == context.getString(R.string.history_opened) }
+    }
+
+    @Test
+    fun compactChangeReturnsFromDetail() = inject(installedIndex = 20) { run ->
+        repeat(80) { i ->
+            publish(run, if (i == 20) openPage.copy(change = org.jarsi.betascout.domain.BetaChange.OPENED)
+                else absentPage)
+        }
+        run.finish(ScanEnd.COMPLETE, 671_000)
+        val live = run.asLive()
+        lateinit var controller: androidx.navigation.NavHostController
+        val resources = scaledContent(Locale.US, scale = 1f, fitWidth = 360) {
+            val nav = androidx.navigation.compose.rememberNavController()
+            androidx.compose.runtime.SideEffect { controller = nav }
+            Box(Modifier.safeDrawingPadding().width(360.dp).height(312.dp)) {
+                androidx.navigation.compose.NavHost(nav, "results") {
+                    composable("results") {
+                        ScanScreen(live, false, false, {}, { nav.navigate("app/$it") }, {})
+                    }
+                    composable("app/{packageName}") {
+                        // Hilt needs the activity, not the configuration-only context of the fixture.
+                        CompositionLocalProvider(LocalContext provides host) {
+                            org.jarsi.betascout.ui.appdetail.AppDetailScreen(onBack = { nav.popBackStack() })
+                        }
+                    }
+                }
+            }
+        }
+        val tag = "change_com.android.settings"
+        val first = waitForNode { it.tag == tag && !it.clipped }
+        touch("compact change", first.rect)
+        waitForNode { it.text?.startsWith("com.android.settings · ") == true }
+        fun awaitDestination(route: String) {
+            awaitValue("Destination $route did not resume") {
+                readFixture("compact navigation") {
+                    controller.currentBackStackEntry?.takeIf {
+                        it.destination.route == route && it.lifecycle.currentState == androidx.lifecycle.Lifecycle.State.RESUMED
+                    }
+                }
+            }
+        }
+        awaitDestination("app/{packageName}")
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        awaitDestination("results")
+        waitForNode { it.tag == tag && it.rect.top == first.rect.top }
+        waitForNode { it.heading && it.text == resources.getString(R.string.scan_changed) }
+    }
+
+    @Test
+    fun changesKeepClickLabelAvatarAndWholeBadgeAtCap() = inject {
+        val changes = listOf(BetaChange.OPENED, BetaChange.NEW_BETA, BetaChange.FILLED, BetaChange.CLOSED)
+        for (language in listOf("en", "fi", "de", "fr", "it", "es", "pt-BR")) {
+            val locale = Locale.forLanguageTag(language)
+            for (compact in listOf(false, true)) for (change in changes) {
+                val resources = scaledContent(locale, scale = 2f, fitWidth = 360) {
+                    Box(Modifier.width(360.dp)) {
+                        ScanRow(ScanTarget("sample", longName), null, false, true, compact, change = change, openDetail = {})
+                    }
+                }
+                val tree = nodes(measureText = true)
+                val row = tree.single { it.tag == "change_sample" }
+                assertNotNull(row.click)
+                assertEquals(resources.getString(R.string.scan_open_detail), row.clickLabel)
+                val avatar = tree.single { it.tag == "scan_avatar" }
+                assertTrue(!avatar.clipped && row.rect.contains(avatar.rect))
+                val badge = tree.single { it.tag == "status_badge" }
+                val label = tree.single { it.text == resources.getString(change.title) }
+                assertTrue(row.rect.contains(badge.rect) && badge.rect.contains(label.rect))
+                label.assertWholeWords(locale)
+            }
+        }
     }
 
     @Test

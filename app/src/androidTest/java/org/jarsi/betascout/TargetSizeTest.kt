@@ -358,7 +358,8 @@ class TargetSizeTest {
         val pages = listOf(LiveBetaStatus.OPEN, LiveBetaStatus.FULL, LiveBetaStatus.CLOSED, LiveBetaStatus.NO_PROGRAM)
         pages.forEachIndexed { index, status ->
             run.accept(ScanEvent.Page(targets[index].packageName,
-                PageResult.Stored(status, ObservedMembership.NOT_JOINED)), 2L + index)
+                PageResult.Stored(status, ObservedMembership.NOT_JOINED,
+                    listOf(BetaChange.OPENED, BetaChange.FILLED, BetaChange.CLOSED, null)[index])), 2L + index)
         }
         run.accept(ScanEvent.Page(targets[4].packageName, PageResult.Failed), 7)
         run.accept(ScanEvent.Page(targets[5].packageName,
@@ -406,6 +407,14 @@ class TargetSizeTest {
         val absent = apps.first().copy(app = UninstalledApp("org.fixture.a0", "Tracked app"),
             trackId = "one", betaProgram = null)
         for (size in listOf(1f, 2f)) {
+            for (compact in listOf(false, true)) screen("changes compact=$compact", size) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    for (change in BetaChange.entries.filter { it.programme }) {
+                        ScanRow(ScanTarget("org.fixture." + change.name, "Tracked app"),
+                            null, false, true, compact, change = change, openDetail = {})
+                    }
+                }
+            }
             screen("tracked app", size) {
                 AppListContent(AppListUiState(apps = listOf(absent), hasApps = true),
                     ScanUiState(), {}, {}, {}, {}, {}, {}, {})

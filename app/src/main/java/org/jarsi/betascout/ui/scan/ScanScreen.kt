@@ -20,6 +20,9 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import org.jarsi.betascout.ui.components.StatusBadgeChip
+import org.jarsi.betascout.ui.applist.StatusBadge
+import org.jarsi.betascout.ui.components.style
+import org.jarsi.betascout.ui.appdetail.title
 import org.jarsi.betascout.ui.components.NameAndStatus
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -135,7 +138,16 @@ internal fun ScanScreen(
                             if (!compact) {
                                 item("#result") { ScanResultBlock(summary, blocked) }
                                 item("#counts") { ScanCounts(summary, selected, ::choose) }
-                                // The changes section belongs here, before either set of rows.
+                            }
+                            if (sections.changes.isNotEmpty()) {
+                                item("#changes") { ResultSection(R.string.scan_changed) }
+                                items(sections.changes.size, key = { "#change:" + targets[sections.changes[it]].packageName }) {
+                                    val index = sections.changes[it]
+                                    val target = targets[index]
+                                    val page = live.view.frame.pages[index] as PageResult.Stored
+                                    ScanRow(target, null, false, true, compact,
+                                        change = requireNotNull(page.change), openDetail = openDetail)
+                                }
                             }
                             fun rows(indices: List<Int>, prefix: String) {
                                 items(indices.size, key = { prefix + targets[indices[it]].packageName }) { position ->
@@ -147,6 +159,8 @@ internal fun ScanScreen(
                             if (sections.joinNow.isNotEmpty()) {
                                 item("#join") { ResultSection(R.string.scan_join_now) }
                                 rows(sections.joinNow, "#join:")
+                            }
+                            if (sections.allTitle) {
                                 item("#all") { ResultSection(R.string.scan_all_results) }
                             }
                             rows(sections.rows, "")
@@ -395,12 +409,14 @@ internal fun ScanRow(
     ended: Boolean,
     compact: Boolean = false,
     height: Dp? = null,
+    change: BetaChange? = null,
     openDetail: ((String) -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
     // A null callback is a measurement sample, never a result or a tap target.
-    val semantics = if (openDetail == null) Modifier.clearAndSetSemantics { } else Modifier.testTag("scan_row")
-    val action = if (openDetail == null || result == null) Modifier else Modifier.clickable(
+    val semantics = if (openDetail == null) Modifier.clearAndSetSemantics { } else
+        Modifier.testTag(if (change == null) "scan_row" else "change_" + app.packageName)
+    val action = if (openDetail == null || (result == null && change == null)) Modifier else Modifier.clickable(
         onClickLabel = stringResource(R.string.scan_open_detail),
     ) { openDetail(app.packageName) }
     val checking = if (active) stringResource(R.string.scan_notification_title) else null
@@ -415,11 +431,11 @@ internal fun ScanRow(
     ) {
         Box(Modifier.size(32.dp).background(colors.surfaceContainerHigh, CircleShape)
             .clearAndSetSemantics { testTag = "scan_avatar" }, contentAlignment = Alignment.Center) {
-            Text(app.label.take(1).uppercase(), style = MaterialTheme.typography.labelMedium)
+            Text(org.jarsi.betascout.ui.components.appInitial(app.label), style = MaterialTheme.typography.labelMedium)
         }
         val color = when {
             active -> colors.onSecondaryContainer
-            result == null -> colors.onSurfaceVariant.copy(alpha = 0.78f)
+            result == null && change == null -> colors.onSurfaceVariant.copy(alpha = 0.78f)
             else -> colors.onSurface
         }
         NameAndStatus(
@@ -430,7 +446,9 @@ internal fun ScanRow(
                     style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge)
             },
         ) {
-            when (val item = result.presentation(active, ended, colors)) {
+            if (change != null) {
+                StatusBadgeChip(change.badge.style(colors).copy(label = change.title))
+            } else when (val item = result.presentation(active, ended, colors)) {
                 ScanPresentation.Checking ->
                     CircularProgressIndicator(Modifier.size(18.dp).clearAndSetSemantics { }, strokeWidth = 2.dp)
                 ScanPresentation.Waiting -> Unit
@@ -455,3 +473,11 @@ internal fun ScanRow(
         }
     }
 }
+
+internal val BetaChange.badge: StatusBadge
+    get() = when (this) {
+        BetaChange.OPENED, BetaChange.NEW_BETA -> StatusBadge.OPEN
+        BetaChange.FILLED -> StatusBadge.FULL
+        BetaChange.CLOSED -> StatusBadge.CLOSED
+        else -> error("Only programme changes have summary badges")
+    }
