@@ -2,6 +2,11 @@ package org.jarsi.betascout.data.repo
 
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import org.jarsi.betascout.domain.ScanTarget
+import org.jarsi.betascout.domain.PageResult
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +40,7 @@ import org.jarsi.betascout.domain.ObservedMembership
 import org.jarsi.betascout.domain.PlaySession
 import org.jarsi.betascout.domain.ScanCandidate
 import org.jarsi.betascout.domain.ScanPolicy
+import org.jarsi.betascout.domain.ScanEvent
 import org.jarsi.betascout.domain.ScanProgress
 import org.jarsi.betascout.domain.ScanSummary
 import org.jarsi.betascout.domain.StatusTransition
@@ -169,6 +175,7 @@ class DefaultAppRepository(
         session: PlaySession,
         cap: Int?,
         force: Boolean,
+        onEvent: (ScanEvent) -> Unit,
         onProgress: suspend (ScanProgress) -> Unit,
     ): Result<ScanSummary> = withContext(io) {
         // tryLock, not lock(): a scan queued behind a long manual run would re-hit
@@ -195,6 +202,7 @@ class DefaultAppRepository(
                 // turned away.
                 sessionError(session)?.let { return@withContext Result.failure(it) }
                 _scanRunning.value = true
+                onEvent(ScanEvent.Admitted)
                 android.util.Log.d(TAG, "refreshBetaStatus: start force=$force")
                 // One-shot suspend queries, NOT observeAll().first(): a flow's initial
                 // emission can be lost to an invalidation-tracker race, after which
@@ -217,7 +225,8 @@ class DefaultAppRepository(
                     .selectDue(candidates, clock(), cap = cap ?: candidates.size, ignoreTtl = force)
                     .map { it.packageName }
                 android.util.Log.d(TAG, "refreshBetaStatus: due=${due.size} $due")
-                val labels = installed.associate { it.packageName to it.label }
+                val labels = installed.associate { it.packageName to it.label.ifBlank { it.packageName } }
+                onEvent(ScanEvent.Plan(due.map { ScanTarget(it, labels.getValue(it)) }))
                 // Persisted per page, not per run: a cancelled or dying run keeps
                 // everything checked so far, and the next incremental scan continues
                 // from the remainder. A transition only exists where a previous
@@ -230,17 +239,23 @@ class DefaultAppRepository(
                     onProgress = { index, total, packageName ->
                         onProgress(ScanProgress(index, total, labels[packageName] ?: packageName))
                     },
+                    onFailure = { pkg, stop -> onEvent(ScanEvent.Page(pkg, PageResult.Failed, stop)) },
                 ) { observation ->
-                    val previous = observed[observation.packageName]
-                    if (previous != null && previous.liveStatus != observation.liveStatus) {
-                        transitions += StatusTransition(
-                            packageName = observation.packageName,
-                            from = previous.liveStatus,
-                            to = observation.liveStatus,
-                        )
+                    val pkg = observation.packageName
+                    val transition = observed[pkg]?.liveStatus?.takeIf { it != observation.liveStatus }
+                        ?.let { StatusTransition(pkg, it, observation.liveStatus) }
+                    currentCoroutineContext().ensureActive()
+                    // Cancellation must not separate an accepted write from its row and slot transition.
+                    withContext(NonCancellable) {
+                        betaObservationDao.upsert(observation.toEntity())
+                        if (transition != null) transitions += transition
+                        val page = PageResult.Stored(observation.liveStatus, observation.observedMembership)
+                        onEvent(ScanEvent.Page(pkg, page, transition = transition))
                     }
-                    betaObservationDao.upsert(observation.toEntity())
+                    currentCoroutineContext().ensureActive()
                 }
+                if (outcome.needsLogin) onEvent(ScanEvent.Expired)
+                onEvent(ScanEvent.Sealed)
                 android.util.Log.d(
                     TAG,
                     "refreshBetaStatus: scraped=${outcome.observations.size} needsLogin=${outcome.needsLogin}",
@@ -249,7 +264,7 @@ class DefaultAppRepository(
                     // Google throttled/blocked mid-run: freeze every scan entry point
                     // for the cooldown so a retry cannot slam the account straight
                     // back into the block. The pages already checked are kept.
-                    setScanBlockedUntil(clock() + BLOCK_COOLDOWN_MS)
+                    withContext(NonCancellable) { setScanBlockedUntil(clock() + BLOCK_COOLDOWN_MS) }
                 }
                 // Stamp the failure reason onto the app's existing observation so the
                 // detail view can explain a stale status. Its checkedAt is left untouched,

@@ -5,6 +5,8 @@ import org.jarsi.betascout.domain.BetaObservation
 import org.jarsi.betascout.domain.LiveBetaStatus
 import org.jarsi.betascout.domain.ObservedMembership
 import org.jarsi.betascout.domain.PlaySession
+import org.jarsi.betascout.domain.ScanEnd
+import org.jarsi.betascout.localFailureText
 
 /** Result of scraping a batch of packages. [failures] maps each package whose
  *  page fetch failed to a short reason, so a run that degrades into mass failures
@@ -35,6 +37,7 @@ class BetaStatusScraper(
         packages: List<String>,
         session: PlaySession,
         onProgress: suspend (index: Int, total: Int, packageName: String) -> Unit = { _, _, _ -> },
+        onFailure: (String, ScanEnd?) -> Unit = { _, _ -> },
         onObservation: suspend (BetaObservation) -> Unit = {},
     ): ScrapeOutcome {
         val observations = mutableListOf<BetaObservation>()
@@ -50,7 +53,7 @@ class BetaStatusScraper(
             val fetched = source.fetch(packageName, session)
             android.util.Log.d(
                 "BetaScout",
-                "scrape $packageName: fetched=${fetched.getOrNull()?.html?.length ?: "FAIL ${fetched.exceptionOrNull()}"}",
+                "scrape $packageName: fetched=${fetched.getOrNull()?.html?.length ?: "FAIL ${fetched.exceptionOrNull()?.let(::localFailureText)}"}",
             )
             val page = fetched.getOrNull()
             if (page == null) {
@@ -62,6 +65,7 @@ class BetaStatusScraper(
                     // request only grows the account risk. Unchecked packages stay
                     // due and a later run retries them.
                     android.util.Log.d("BetaScout", "scrape $packageName: HTTP $status, stopping the run")
+                    onFailure(packageName, ScanEnd.BLOCKED)
                     return ScrapeOutcome(
                         observations,
                         needsLogin = false,
@@ -69,7 +73,9 @@ class BetaStatusScraper(
                         blocked = true,
                     )
                 }
-                if (++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+                val stop = ++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES
+                onFailure(packageName, if (stop) ScanEnd.REPEATED else null)
+                if (stop) {
                     // The network or Google is degraded: hammering through the rest
                     // of the list would add timeouts, not observations.
                     android.util.Log.d(
@@ -102,7 +108,9 @@ class BetaStatusScraper(
                 // OPEN/FULL/CLOSED status and later fire a false slot-open
                 // notification when the page parses again.
                 failures[packageName] = "unrecognized page"
-                if (++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+                val stop = ++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES
+                onFailure(packageName, if (stop) ScanEnd.REPEATED else null)
+                if (stop) {
                     android.util.Log.d(
                         "BetaScout",
                         "scrape: $consecutiveFailures consecutive unusable pages, aborting the run",

@@ -52,6 +52,9 @@ import org.jarsi.betascout.domain.KnownBetaStatus
 import org.jarsi.betascout.domain.LiveBetaStatus
 import org.jarsi.betascout.domain.ObservedMembership
 import org.jarsi.betascout.domain.ScanProgress
+import org.jarsi.betascout.domain.ScanEvent
+import org.jarsi.betascout.domain.PageResult
+import org.jarsi.betascout.domain.ScanEnd
 import org.jarsi.betascout.domain.StatusTransition
 import org.jarsi.betascout.domain.UserBetaState
 import org.junit.Assert.assertEquals
@@ -130,9 +133,11 @@ private class FakeBetaObservationDao : BetaObservationDao {
         state.value = emptyMap()
     }
 
+    var beforeUpsert: suspend () -> Unit = {}
     var writeFailure: Exception? = null
 
     override suspend fun upsert(observation: BetaObservationEntity) {
+        beforeUpsert()
         writeFailure?.let { throw it }
         state.value = state.value + (ObservationKey(observation.accountKey, observation.packageName) to observation)
     }
@@ -852,6 +857,67 @@ class DefaultAppRepositoryTest {
             listOf(ScanProgress(1, 2, "Alpha"), ScanProgress(2, 2, "Beta")),
             progress,
         )
+    }
+
+    @Test
+    fun `batch publishes the fixed list then only committed pages and the last failure`() = runTest {
+        val events = mutableListOf<ScanEvent>()
+        val repo = repository(ownsSession = { assertTrue(events.isEmpty()); true })
+        scanner.result = { listOf(app("a", " "), app("b", "Beta"), app("c", "Charlie")) }
+        repo.refreshApps()
+        pageHtml = { if (it == "a") "<form id=leaveForm>" else "<form id=joinForm>" }
+        failingPackages += "c"
+        val writes = mutableListOf<Int>()
+        observationDao.beforeUpsert = { writes += events.size }
+        val summary = repo.refreshBetaStatus(session, onEvent = { events += it }).getOrThrow()
+        assertEquals(ScanEvent.Admitted, events.firstOrNull())
+        assertEquals(listOf("a", "Beta", "Charlie"), (events[1] as ScanEvent.Plan).targets.map { it.label })
+        assertEquals(listOf(2, 3), writes)
+        assertEquals(listOf(
+            PageResult.Stored(LiveBetaStatus.OPEN, ObservedMembership.JOINED),
+            PageResult.Stored(LiveBetaStatus.OPEN, ObservedMembership.NOT_JOINED),
+            PageResult.Failed,
+        ), events.filterIsInstance<ScanEvent.Page>().map { it.result })
+        assertEquals(2, summary.checked)
+        assertNull(observationDao.get(ACCOUNT, "c"))
+        assertEquals(ScanEvent.Sealed, events.last())
+    }
+
+    @Test
+    fun `no events on refusals and no invented success on write failure or login`() = runTest {
+        val events = mutableListOf<ScanEvent>()
+        val sink: (ScanEvent) -> Unit = { events += it }
+        repository(blockedUntil = { 100 }).refreshBetaStatus(session, onEvent = sink)
+        repository(ownsSession = { false }).refreshBetaStatus(session, onEvent = sink)
+        assertTrue(events.isEmpty())
+        val repo = repository()
+        scanner.result = { listOf(app("a")) }
+        repo.refreshApps()
+        onFetch = {
+            val before = events.size
+            repo.refreshBetaStatus(session, onEvent = sink)
+            assertEquals(before, events.size)
+        }
+        observationDao.writeFailure = java.io.IOException()
+        pageHtml = { "<form id=joinForm>" }
+        assertTrue(repo.refreshBetaStatus(session, onEvent = sink).isFailure)
+        assertEquals(ScanEvent.Admitted, events.firstOrNull())
+        pageHtml = { "<input id=identifierId>" }
+        repo.refreshBetaStatus(session, onEvent = sink).getOrThrow()
+        assertTrue(events.none { it is ScanEvent.Page })
+        assertTrue(events.contains(ScanEvent.Expired))
+    }
+
+    @Test
+    fun `blocked final page carries the reason and keeps the cooldown`() = runTest {
+        val repo = repository()
+        scanner.result = { listOf(app("a")) }
+        repo.refreshApps()
+        rateLimitedPackages += "a"
+        val events = mutableListOf<ScanEvent>()
+        repo.refreshBetaStatus(session, onEvent = { events += it }).getOrThrow()
+        assertTrue(events.contains(ScanEvent.Page("a", PageResult.Failed, ScanEnd.BLOCKED)))
+        assertEquals(42L + 3_600_000, savedBlockedUntil)
     }
 
     @Test

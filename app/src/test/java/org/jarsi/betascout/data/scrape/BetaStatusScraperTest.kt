@@ -20,6 +20,30 @@ private val session = PlaySession(accountEmail = "user@example.com", cookieHeade
 
 class BetaStatusScraperTest {
 
+    @Test
+    fun `failure events preserve pacing reset after success and carry the precise stop`() = runTest {
+        val delays = mutableListOf<Long>()
+        val reports = mutableListOf<String>()
+        val source = TestingPageSource { pkg, _ ->
+            when (pkg) {
+                "3" -> Result.success(FetchedPage(OPEN_HTML))
+                "1", "8" -> Result.failure(java.io.IOException())
+                else -> Result.success(FetchedPage(""))
+            }
+        }
+        BetaStatusScraper(source, { 0 }, delayFn = { delays += it }).scrape(
+            (1..9).map { it.toString() }, session, onFailure = { pkg, stop -> reports += "$pkg:$stop" },
+        )
+        assertEquals(listOf("1:null", "2:null", "4:null", "5:null", "6:null", "7:null", "8:REPEATED"), reports)
+        assertEquals(List(7) { 3000L }, delays)
+        for (code in listOf(403, 429)) {
+            reports.clear()
+            scraper(TestingPageSource { _, _ -> Result.failure(HttpStatusException(code)) })
+                .scrape(listOf("1", "2"), session, onFailure = { pkg, stop -> reports += "$pkg:$stop" })
+            assertEquals(listOf("1:BLOCKED"), reports)
+        }
+    }
+
     private fun scraper(source: TestingPageSource, now: Long = 1000L) =
         BetaStatusScraper(source, clock = { now }, delayFn = {})
 

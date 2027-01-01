@@ -51,6 +51,7 @@ interface AppRepository {
         session: PlaySession,
         cap: Int? = null,
         force: Boolean = false,
+        onEvent: (ScanEvent) -> Unit = {},
         onProgress: suspend (ScanProgress) -> Unit = {},
     ): Result<ScanSummary>
 
