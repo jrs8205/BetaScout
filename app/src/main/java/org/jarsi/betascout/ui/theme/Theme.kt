@@ -11,6 +11,9 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +87,11 @@ private val BetaScoutTypography = Typography().let { base ->
     )
 }
 
+internal fun Density.cappedText(tabLabel: Boolean = false): Density {
+    val limit = if (tabLabel) 1.3f else 1.5f
+    return if (fontScale <= limit) this else Density(density, limit)
+}
+
 @Composable
 fun BetaScoutTheme(
     useDynamicColor: Boolean = false,
@@ -96,10 +104,12 @@ fun BetaScoutTheme(
     } else {
         if (darkTheme) DarkColors else LightColors
     }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        shapes = BetaScoutShapes,
-        typography = BetaScoutTypography,
-        content = content,
-    )
+    CompositionLocalProvider(LocalDensity provides LocalDensity.current.cappedText()) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = BetaScoutShapes,
+            typography = BetaScoutTypography,
+            content = content,
+        )
+    }
 }

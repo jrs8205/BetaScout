@@ -8,6 +8,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import org.jarsi.betascout.ui.theme.BetaScoutTheme
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import org.jarsi.betascout.data.betadb.CatalogServer
@@ -131,7 +132,9 @@ class CatalogScreenTest {
             flags(previous or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS)
             CatalogSurface().show({
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
-                    CatalogEditor(CatalogServer(), null, false, {}, {})
+                    BetaScoutTheme {
+                        CatalogEditor(CatalogServer(), null, false, {}, {})
+                    }
                 }
             }) {
                 val field = await { it.isEditable }

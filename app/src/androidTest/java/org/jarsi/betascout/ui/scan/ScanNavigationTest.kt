@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import org.jarsi.betascout.ui.theme.BetaScoutTheme
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsNode
@@ -104,7 +105,9 @@ class ScanNavigationTest {
                     LocalConfiguration provides config,
                     LocalDensity provides Density(context.resources.displayMetrics.density, 2f),
                 ) {
-                    Box(Modifier.onGloballyPositioned { ready.countDown() }) { content() }
+                    BetaScoutTheme {
+                        Box(Modifier.onGloballyPositioned { ready.countDown() }) { content() }
+                    }
                 }
             }
         }
