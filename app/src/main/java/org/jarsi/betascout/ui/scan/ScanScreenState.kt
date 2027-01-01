@@ -1,6 +1,12 @@
 package org.jarsi.betascout.ui.scan
 
 import android.content.Context
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import org.jarsi.betascout.ui.components.BadgeStyle
+import org.jarsi.betascout.ui.components.style
+import org.jarsi.betascout.ui.applist.StatusBadge
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -53,6 +59,34 @@ internal fun Context.estimate(seconds: Long): String {
     val parts = etaParts(seconds)
     return if (parts.size == 1) getString(R.string.scan_eta_short, parts[0])
     else getString(R.string.scan_eta_long, parts[0], parts[1])
+}
+
+internal sealed interface ScanPresentation {
+    data class Chip(val style: BadgeStyle) : ScanPresentation
+    data class Plain(
+        val label: Int,
+        val color: Color,
+        val warning: Boolean = false,
+        val weight: FontWeight = FontWeight.Medium,
+    ) : ScanPresentation
+    data object Checking : ScanPresentation
+    data object Waiting : ScanPresentation
+}
+
+internal fun ScanResult?.presentation(active: Boolean, ended: Boolean, colors: ColorScheme): ScanPresentation {
+    if (active) return ScanPresentation.Checking
+    val badge = when (this) {
+        ScanResult.JOINED -> StatusBadge.JOINED
+        ScanResult.OPEN -> StatusBadge.OPEN
+        ScanResult.FULL -> StatusBadge.FULL
+        ScanResult.CLOSED -> StatusBadge.CLOSED
+        ScanResult.BETA -> StatusBadge.BETA
+        ScanResult.NONE -> return ScanPresentation.Plain(R.string.tab_no_beta, colors.onSurfaceVariant, weight = FontWeight.Normal)
+        ScanResult.FAILED -> return ScanPresentation.Plain(R.string.scan_check_failed, colors.error, warning = true)
+        null -> return if (ended) ScanPresentation.Plain(R.string.scan_untouched, colors.onSurfaceVariant)
+            else ScanPresentation.Waiting
+    }
+    return ScanPresentation.Chip(badge.style(colors))
 }
 
 internal fun ScanResult.label(count: Boolean = false): Int = when (this) {

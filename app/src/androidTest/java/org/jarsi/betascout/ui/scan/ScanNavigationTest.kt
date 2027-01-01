@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import org.jarsi.betascout.ui.applist.AppRow
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -325,6 +327,53 @@ class ScanNavigationTest {
         assertTrue(locate("Sample 64").top < locate("Sample 65").top)
     }
 
+    private fun publish(run: ScanAttempt, result: PageResult) {
+        val pkg = requireNotNull(run.frame.value.current).packageName
+        app.scanRuns.publish(run, ScanEvent.Page(pkg, result), SystemClock.elapsedRealtime())
+    }
+
+    private val openPage = PageResult.Stored(LiveBetaStatus.OPEN, ObservedMembership.NOT_JOINED)
+    private val joinedPage = PageResult.Stored(LiveBetaStatus.OPEN, ObservedMembership.JOINED)
+    private val absentPage = PageResult.Stored(LiveBetaStatus.NO_PROGRAM, ObservedMembership.NOT_JOINED)
+
+    @Test
+    fun scanBadgesAndListBadgeAtDoubleSizeInGerman() = inject { run ->
+        listOf(openPage, joinedPage, absentPage, PageResult.Failed).forEach { publish(run, it) }
+        val view = run.frame.value.project()
+        val sample = AppBetaOverview(
+            InstalledAppInfo("org.example", "Example", null, 1, null, false, true, 1),
+            observation = BetaObservation("fixture", "org.example", LiveBetaStatus.OPEN, ObservedMembership.NOT_JOINED, 1),
+        )
+        val german = scaledContent {
+            Column(Modifier.width(320.dp)) {
+                view.results.forEachIndexed { index, result ->
+                    ScanRow(view.frame.targets!![index], result, false, false, 128.dp)
+                }
+                AppRow(sample, {}, Modifier.testTag("installed"))
+            }
+        }
+        val tree = nodes()
+        val rows = tree.filter { it.tag == "scan_row" }.sortedBy { it.rect.top }
+        assertEquals(4, rows.size)
+        fun inside(row: Node, tag: String) = tree.filter { it.tag == tag && row.rect.contains(it.rect) }
+        fun chip(row: Node, text: Int, lock: Boolean) {
+            val badge = inside(row, "status_badge").single()
+            assertFalse(badge.clipped)
+            val label = tree.single { it.text == german.getString(text) && badge.rect.contains(it.rect) }
+            assertFalse(label.clipped)
+            assertEquals(if (lock) 1 else 0, inside(badge, "open_lock").size)
+            if (row.tag == "scan_row") assertTrue(badge.rect.width() <= 0.4f * row.rect.width() + 1)
+        }
+        chip(rows[0], R.string.badge_open, true)
+        chip(rows[1], R.string.badge_joined, false)
+        assertTrue(inside(rows[2], "status_badge").isEmpty())
+        assertTrue(inside(rows[2], "failure_warning").isEmpty())
+        assertTrue(tree.any { it.text == german.getString(R.string.tab_no_beta) && rows[2].rect.contains(it.rect) })
+        assertEquals(1, inside(rows[3], "failure_warning").size)
+        assertTrue(tree.any { it.text == german.getString(R.string.scan_check_failed) && rows[3].rect.contains(it.rect) })
+        chip(tree.single { it.tag == "installed" }, R.string.badge_open, true)
+    }
+
     @Test
     fun currentRowFollowsAndPeriodicCancelIsAcceptedOnce() = inject { run ->
         val cancel = context.getString(R.string.account_scan_cancel)
@@ -334,9 +383,11 @@ class ScanNavigationTest {
         advance(run, 1)
         val full = PageResult.Stored(LiveBetaStatus.FULL, ObservedMembership.NOT_JOINED)
         app.scanRuns.publish(run, ScanEvent.Page("app1", full), SystemClock.elapsedRealtime())
-        val result = locate(context.getString(R.string.badge_full))
-        val name = locate(longName)
-        val row = locate(longName, parent = true)
+        locate(context.getString(R.string.badge_full))
+        val tree = nodes()
+        val name = tree.single { it.text == longName }.rect
+        val row = tree.single { it.tag == "scan_row" && it.rect.contains(name) }.rect
+        val result = tree.single { it.tag == "status_badge" && row.contains(it.rect) }.rect
         val inset = 16f * context.resources.displayMetrics.density
         assertEquals("End padding of the result", inset, (row.right - result.right).toFloat(), 2f)
         assertTrue("Name should extend past the row midpoint: $name in $row", name.right > row.centerX())

@@ -62,6 +62,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jarsi.betascout.R
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.ui.components.AppIcon
+import org.jarsi.betascout.ui.components.StatusBadgeChip
+import org.jarsi.betascout.ui.components.style
 import org.jarsi.betascout.ui.scan.ScanProgressStrip
 import org.jarsi.betascout.ui.scan.showStrip
 import org.jarsi.betascout.ui.scan.ScanStatusViewModel
@@ -537,7 +539,7 @@ private fun ReloginBanner(onSignIn: () -> Unit) {
 }
 
 @Composable
-private fun AppRow(row: AppBetaOverview, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AppRow(row: AppBetaOverview, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = MaterialTheme.shapes.medium,
@@ -579,27 +581,7 @@ private fun AppRow(row: AppBetaOverview, onClick: () -> Unit, modifier: Modifier
                 )
             }
 
-            row.statusBadge()?.let { badge -> StatusBadgeChip(badge) }
+            row.statusBadge()?.let { badge -> StatusBadgeChip(badge.style(MaterialTheme.colorScheme)) }
         }
-    }
-}
-
-@Composable
-private fun StatusBadgeChip(badge: StatusBadge) {
-    val (container, content) = when (badge) {
-        StatusBadge.OPEN ->
-            MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-        StatusBadge.JOINED ->
-            MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        else ->
-            MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Surface(shape = MaterialTheme.shapes.small, color = container) {
-        Text(
-            text = stringResource(badge.labelRes),
-            style = MaterialTheme.typography.labelMedium,
-            color = content,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-        )
     }
 }

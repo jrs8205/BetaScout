@@ -11,6 +11,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import org.jarsi.betascout.ui.components.StatusBadgeChip
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -215,7 +219,7 @@ private fun ScanList(
 }
 
 @Composable
-private fun ScanRow(
+internal fun ScanRow(
     app: ScanTarget,
     result: ScanResult?,
     active: Boolean,
@@ -224,13 +228,8 @@ private fun ScanRow(
 ) {
     val colors = MaterialTheme.colorScheme
     val checking = if (active) stringResource(R.string.scan_notification_title) else null
-    val label = when {
-        result != null -> stringResource(result.label())
-        ended -> stringResource(R.string.scan_untouched)
-        else -> null
-    }
     Row(
-        Modifier.fillMaxWidth().background(if (active) colors.secondaryContainer else colors.surface)
+        Modifier.fillMaxWidth().testTag("scan_row").background(if (active) colors.secondaryContainer else colors.surface)
             .semantics(mergeDescendants = true) { if (checking != null) stateDescription = checking }
             .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -246,16 +245,28 @@ private fun ScanRow(
             else -> colors.onSurface
         }
         Text(app.label, Modifier.weight(1f), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (active) {
-            CircularProgressIndicator(Modifier.size(18.dp).clearAndSetSemantics { }, strokeWidth = 2.dp)
-        } else if (label != null) {
-            Text(
-                label,
-                Modifier.widthIn(max = resultMaxWidth),
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.End,
-                color = if (result == ScanResult.FAILED) colors.error else color,
-            )
+        val limit = Modifier.widthIn(max = resultMaxWidth)
+        when (val item = result.presentation(active, ended, colors)) {
+            ScanPresentation.Checking ->
+                CircularProgressIndicator(Modifier.size(18.dp).clearAndSetSemantics { }, strokeWidth = 2.dp)
+            ScanPresentation.Waiting -> Unit
+            is ScanPresentation.Chip -> StatusBadgeChip(item.style, limit)
+            is ScanPresentation.Plain -> Row(
+                limit,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                val font = MaterialTheme.typography.labelLarge
+                if (item.warning) {
+                    Icon(
+                        Icons.Default.Warning, contentDescription = null, tint = item.color,
+                        modifier = Modifier.size(with(LocalDensity.current) { font.fontSize.toDp() })
+                            .testTag("failure_warning"),
+                    )
+                }
+                Text(stringResource(item.label), style = font, fontWeight = item.weight,
+                    textAlign = TextAlign.End, color = item.color)
+            }
         }
     }
 }
