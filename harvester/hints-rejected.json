@@ -2,43 +2,35 @@
   "rejected": [
     {
       "packageName": "com.google.android.apps.magazines",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.google.android.apps.youtube.music",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.google.android.deskclock",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "it.mirko.beta",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.google.audio.hearing.visualization.accessibility.scribe",
-      "rejectedAt": 1796165024353
-    },
-    {
-      "packageName": "com.samsung.android.spay",
-      "rejectedAt": 1796165024353
-    },
-    {
-      "packageName": "in.gov.uidai.pehchaan",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.foursquare.robin",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.kiloo.subwaysurf",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.apkmirror.helper.prod",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.bstar.intl",
@@ -229,40 +221,12 @@
       "rejectedAt": 1798631812250
     },
     {
-      "packageName": "com.sameerasw.overcast",
-      "rejectedAt": 1796165024353
-    },
-    {
-      "packageName": "au.com.spriggy.app",
-      "rejectedAt": 1796165024353
-    },
-    {
-      "packageName": "com.clearscore.mobile",
-      "rejectedAt": 1796165024353
-    },
-    {
       "packageName": "com.etsy.android",
-      "rejectedAt": 1796165024353
-    },
-    {
-      "packageName": "com.nothing.gallery",
-      "rejectedAt": 1796165024353
-    },
-    {
-      "packageName": "com.alibaba.intl.android.apps.poseidon",
-      "rejectedAt": 1796165024353
-    },
-    {
-      "packageName": "com.bitpay.wallet",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.carfax.mycarfax",
-      "rejectedAt": 1796165024353
-    },
-    {
-      "packageName": "com.openbubbles.messaging",
-      "rejectedAt": 1796165024353
+      "rejectedAt": 1798807969420
     },
     {
       "packageName": "com.tessera.db",
@@ -1491,6 +1455,58 @@
     {
       "packageName": "org.torproject.torbrowser",
       "rejectedAt": 1798719887422
+    },
+    {
+      "packageName": "app.comaps.google",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "co.beeline",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "com.dekudeals.app",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "com.easilydo.mail",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "com.google.android.apps.labs.language.tailwind",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "com.immediasemi.android.blink",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "com.nvsgames.snap",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "com.sofascore.results",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "io.metamask",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "org.torproject.vpn",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "org.twentyninek.app.cupcake",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "tk.zwander.lockscreenwidgets",
+      "rejectedAt": 1798807969420
+    },
+    {
+      "packageName": "tv.trakt.trakt",
+      "rejectedAt": 1798807969420
     }
   ]
 }

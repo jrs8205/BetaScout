@@ -2,45 +2,45 @@
   "errored": [
     {
       "packageName": "com.android.vending",
-      "attempts": 7,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 8,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.google.android.captiveportallogin",
-      "attempts": 7,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 8,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.google.android.documentsui",
-      "attempts": 7,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 8,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.google.android.modulemetadata",
-      "attempts": 7,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 8,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.google.android.networkstack",
-      "attempts": 7,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 8,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.google.mainline.adservices",
-      "attempts": 7,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 8,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.google.mainline.telemetry",
-      "attempts": 7,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 8,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "veikkaus.app",
@@ -68,9 +68,9 @@
     },
     {
       "packageName": "com.samsung.android.soundassistant",
-      "attempts": 7,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 8,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "de.wetteronline.wetterapppro",
@@ -344,9 +344,9 @@
     },
     {
       "packageName": "com.samruston.luci",
-      "attempts": 5,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1791715946674
+      "attempts": 6,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.google.mainline.go.primary",
@@ -650,9 +650,9 @@
     },
     {
       "packageName": "com.imposter.challenge.party.guess.who.word",
-      "attempts": 6,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 7,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.stario.launcher",
@@ -1076,9 +1076,9 @@
     },
     {
       "packageName": "com.google.android.apps.nbu.society",
-      "attempts": 3,
-      "lastError": "AppNotFound: null",
-      "lastErrorAt": 1796165024354
+      "attempts": 4,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     },
     {
       "packageName": "com.arnoldlabs.gesturesearch",
@@ -1247,6 +1247,42 @@
       "attempts": 3,
       "lastError": "AppNotFound: null",
       "lastErrorAt": 1798631812251
+    },
+    {
+      "packageName": "com.neetlauncher.app",
+      "attempts": 1,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
+    },
+    {
+      "packageName": "com.samsung.android.spay",
+      "attempts": 1,
+      "lastError": "restricted",
+      "lastErrorAt": 1798807969420
+    },
+    {
+      "packageName": "com.thepholar.granny",
+      "attempts": 1,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
+    },
+    {
+      "packageName": "in.gov.uidai.pehchaan",
+      "attempts": 1,
+      "lastError": "restricted",
+      "lastErrorAt": 1798807969420
+    },
+    {
+      "packageName": "com.crowdrech",
+      "attempts": 1,
+      "lastError": "restricted",
+      "lastErrorAt": 1798807969420
+    },
+    {
+      "packageName": "com.teenageengineering.pocketoperatorforpixel",
+      "attempts": 1,
+      "lastError": "HTTP 404",
+      "lastErrorAt": 1798807969420
     }
   ]
 }
