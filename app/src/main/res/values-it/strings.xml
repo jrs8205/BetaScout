@@ -237,4 +237,15 @@
     <string name="catalog_fragment">Rimuovi il segno # e il frammento.</string>
     <string name="catalog_port">Usa una porta da 1 a 65535.</string>
     <string name="catalog_path">Controlla il percorso e rimuovi spazi e caratteri non validi.</string>
+    <string name="tab_search">Cerca</string>
+    <string name="search_phone">Sul telefono</string>
+    <string name="search_catalog">Dal catalogo</string>
+    <string name="search_empty">Nessun risultato</string>
+    <string name="search_loading">Caricamento del catalogo…</string>
+    <string name="search_unavailable">Alcuni risultati non sono disponibili.</string>
+    <string name="search_more">Sono mostrate 50 app. Restringi la ricerca.</string>
+    <string name="search_known">Programma beta · Noto</string>
+    <string name="search_unknown">Programma beta · Sconosciuto</string>
+    <string name="search_verified">Ultima verifica</string>
+    <string name="search_absent">Non installata</string>
 </resources>

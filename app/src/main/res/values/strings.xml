@@ -240,4 +240,15 @@
     <string name="catalog_fragment">Remove the # and fragment.</string>
     <string name="catalog_port">Use a port from 1 to 65535.</string>
     <string name="catalog_path">Check the spelling and path. Remove spaces and unsafe characters.</string>
+    <string name="tab_search">Search</string>
+    <string name="search_phone">On your phone</string>
+    <string name="search_catalog">From the catalog</string>
+    <string name="search_empty">No matches</string>
+    <string name="search_loading">Loading catalog…</string>
+    <string name="search_unavailable">Some results are unavailable.</string>
+    <string name="search_more">Showing 50 apps. Narrow your search.</string>
+    <string name="search_known">Beta program · Known</string>
+    <string name="search_unknown">Beta program · Unknown</string>
+    <string name="search_verified">Last verified</string>
+    <string name="search_absent">Not installed</string>
 </resources>

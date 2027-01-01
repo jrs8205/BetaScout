@@ -237,4 +237,15 @@
     <string name="catalog_fragment">Retirez le signe # et le fragment.</string>
     <string name="catalog_port">Utilisez un port entre 1 et 65535.</string>
     <string name="catalog_path">Vérifiez le chemin et retirez les espaces et les caractères non valides.</string>
+    <string name="tab_search">Recherche</string>
+    <string name="search_phone">Sur votre téléphone</string>
+    <string name="search_catalog">Dans le catalogue</string>
+    <string name="search_empty">Aucun résultat</string>
+    <string name="search_loading">Chargement du catalogue…</string>
+    <string name="search_unavailable">Certains résultats sont indisponibles.</string>
+    <string name="search_more">50 applications affichées. Précisez la recherche.</string>
+    <string name="search_known">Programme bêta · Connu</string>
+    <string name="search_unknown">Programme bêta · Inconnu</string>
+    <string name="search_verified">Dernière confirmation</string>
+    <string name="search_absent">Non installée</string>
 </resources>

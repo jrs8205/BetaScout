@@ -11,6 +11,20 @@ import org.junit.Test
  * so Android 13+ offers it as a per-app language.
  */
 class LocaleParityTest {
+    @Test fun searchLabelsInAllLanguages() {
+        val labels = mapOf("tab_search" to "Haku", "search_phone" to "Puhelimessasi",
+            "search_catalog" to "Katalogista", "search_verified" to "Viimeksi vahvistettu",
+            "open_play_page" to "Avaa Playssa")
+        for (dir in localeDirs.keys + "values") {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            for ((key, finnish) in labels) {
+                val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+                assertTrue("$dir $key", value.isNotBlank() && '%' !in value)
+                if (dir == "values-fi") assertEquals(finnish, value)
+            }
+        }
+    }
+
 
     @Test
     fun `scan placeholders match all positions types and repetitions`() {

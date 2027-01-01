@@ -237,4 +237,15 @@
     <string name="catalog_fragment">Poista #-merkki ja sen jälkeinen osa.</string>
     <string name="catalog_port">Anna porttinumero väliltä 1–65535.</string>
     <string name="catalog_path">Tarkista osoitteen polku. Poista välilyönnit ja virheelliset merkit.</string>
+    <string name="tab_search">Haku</string>
+    <string name="search_phone">Puhelimessasi</string>
+    <string name="search_catalog">Katalogista</string>
+    <string name="search_empty">Ei osumia</string>
+    <string name="search_loading">Ladataan katalogia…</string>
+    <string name="search_unavailable">Kaikkia tuloksia ei voitu ladata.</string>
+    <string name="search_more">Näytetään 50 sovellusta. Tarkenna hakua.</string>
+    <string name="search_known">Betaohjelma · Tunnetaan</string>
+    <string name="search_unknown">Betaohjelma · Ei tietoa</string>
+    <string name="search_verified">Viimeksi vahvistettu</string>
+    <string name="search_absent">Ei asennettu</string>
 </resources>

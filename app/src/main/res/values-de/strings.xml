@@ -237,4 +237,15 @@
     <string name="catalog_fragment">Entferne das # und den Anker.</string>
     <string name="catalog_port">Verwende einen Port von 1 bis 65535.</string>
     <string name="catalog_path">Prüfe den Pfad und entferne Leerzeichen und ungültige Zeichen.</string>
+    <string name="tab_search">Suche</string>
+    <string name="search_phone">Auf deinem Smartphone</string>
+    <string name="search_catalog">Aus dem Katalog</string>
+    <string name="search_empty">Keine Treffer</string>
+    <string name="search_loading">Katalog wird geladen…</string>
+    <string name="search_unavailable">Einige Ergebnisse sind nicht verfügbar.</string>
+    <string name="search_more">50 Apps angezeigt. Grenze die Suche ein.</string>
+    <string name="search_known">Betaprogramm · Bekannt</string>
+    <string name="search_unknown">Betaprogramm · Unbekannt</string>
+    <string name="search_verified">Zuletzt bestätigt</string>
+    <string name="search_absent">Nicht installiert</string>
 </resources>

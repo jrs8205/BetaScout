@@ -34,7 +34,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The package read and the catalog can be held separately. */
-private class FakeAppRepository : AppRepository {
+internal class FakeAppRepository : AppRepository {
     var ensureSeededCalls = 0
     var refreshAppsCalls = 0
     var seedGate: CompletableDeferred<Unit>? = null
