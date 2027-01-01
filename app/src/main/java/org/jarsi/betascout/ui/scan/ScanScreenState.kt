@@ -24,8 +24,11 @@ import org.jarsi.betascout.R
 import org.jarsi.betascout.domain.ScanEnd
 import org.jarsi.betascout.work.ScanAttempt
 
+internal fun animateFollow(positioned: Boolean, distance: Int, viewport: Int) =
+    positioned && distance != 0 && distance in -viewport..viewport
+
 internal fun followTarget(current: Int?, following: Boolean, rows: Int): Int? =
-    current?.takeIf { following }?.let { (it - (rows - 1).coerceIn(0, 2)).coerceAtLeast(0) }
+    current?.takeIf { following }?.let { (it - (rows - 1).coerceAtLeast(0)).coerceAtLeast(0) }
 
 internal fun followAfterScroll(following: Boolean, manual: Boolean, visible: Boolean) =
     if (manual) visible else following

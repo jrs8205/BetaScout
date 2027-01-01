@@ -13,6 +13,15 @@ class ScanScreenTest {
     private val id = UUID.randomUUID()
     private val run = ScanAttempt(id, 3, manual = true, full = true)
 
+    @Test fun onlyNearbyStepsAfterPositioningAnimate() {
+        assertFalse(animateFollow(false, 50, 500))
+        assertTrue(animateFollow(true, 50, 500))
+        assertTrue(animateFollow(true, 77, 500))
+        assertFalse(animateFollow(true, 501, 500))
+        assertFalse(animateFollow(true, -501, 500))
+        assertFalse(animateFollow(true, 0, 500))
+    }
+
     @Test
     fun `only short windows put counts beside the fraction`() {
         assertTrue(compactScanHeader(320.dp))
@@ -23,7 +32,12 @@ class ScanScreenTest {
 
     @Test
     fun `follow only moves for a live row and user return resumes it`() {
-        assertEquals(6, followTarget(8, true, 6))
+        assertEquals(listOf(0, 0, 0), (0..2).map { followTarget(it, true, 6) })
+        assertEquals(0, followTarget(5, true, 6))
+        assertEquals(1, followTarget(6, true, 6))
+        assertEquals(3, followTarget(8, true, 6))
+        assertEquals(990, followTarget(999, true, 10))
+        assertEquals(42, followTarget(42, true, 1))
         assertEquals(7, followTarget(8, true, 2))
         assertEquals(0, followTarget(0, true, 1))
         assertNull(followTarget(null, true, 5))

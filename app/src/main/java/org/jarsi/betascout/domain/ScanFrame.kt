@@ -37,7 +37,10 @@ data class ScanFrame(
     val endedMs: Long? = null,
 ) {
     val total get() = targets.orEmpty().size
+    val showFraction get() = total > 0
     val done get() = pages.size
+    /** Visible position. Counts and progress indicators always use done. */
+    val ordinal get() = if (current != null) done + 1 else done
     val fraction get() = if (total == 0) 0f else done.toFloat() / total
     val current get() = targets?.getOrNull(done)?.takeIf { end == null && stop == null && !finishing }
     val canCancel get() = end == null && !finishing && !cancelling && stop == null &&

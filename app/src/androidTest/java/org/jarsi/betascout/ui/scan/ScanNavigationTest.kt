@@ -84,7 +84,7 @@ class ScanNavigationTest {
     // Inspect unmerged geometry on the UI thread. Decorative icons need
     // no spoken description or extra accessibility focus for these checks.
     private data class Node(val depth: Int, val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean,
-        val selected: Boolean?, val click: (() -> Boolean)?)
+        val selected: Boolean?, val click: (() -> Boolean)?, val state: String?)
 
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     private fun nodes(): List<Node> {
@@ -97,7 +97,8 @@ class ScanNavigationTest {
                 val text = node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
                 val tag = node.config.getOrNull(SemanticsProperties.TestTag)
                 result.add(Node(depth, text, tag, rect, node.size.width > rect.width() + 1 || node.size.height > rect.height() + 1,
-                    node.config.getOrNull(SemanticsProperties.Selected), node.config.getOrNull(SemanticsActions.OnClick)?.action))
+                    node.config.getOrNull(SemanticsProperties.Selected), node.config.getOrNull(SemanticsActions.OnClick)?.action,
+                    node.config.getOrNull(SemanticsProperties.StateDescription)))
             }
             node.children.forEach { walk(it, depth + 1) }
         }
@@ -444,7 +445,7 @@ class ScanNavigationTest {
         locate(context.getString(R.string.scan_title))
         advance(run, 36)
         locate("Sample 36")
-        host.awaitScrollRest("following Sample 36")
+        atBottom(36)
         scrollList(false)
         locate(checking(36))
         val visible = host.labelBounds()
@@ -454,9 +455,12 @@ class ScanNavigationTest {
         locate(checking(37))
         assertEquals(before, locate(anchor))
         scrollList(true)
+        if (bounds("Sample 37") == null) scrollList(true)
         locate("Sample 37")
+        atBottom(37)
         advance(run, 65)
         locate("Sample 65")
+        atBottom(65)
         assertTrue(locate("Sample 64").top < locate("Sample 65").top)
     }
 
@@ -507,12 +511,122 @@ class ScanNavigationTest {
         chip(tree.single { it.tag == "installed" }, R.string.badge_open, true)
     }
 
+    private fun atBottom(index: Int): Rect = awaitValue("Row $index not whole at the bottom") {
+        val tree = nodes()
+        val list = tree.firstOrNull { it.tag == "scan_list" } ?: return@awaitValue null
+        val label = tree.firstOrNull { it.text == sampleName(index) } ?: return@awaitValue null
+        tree.firstOrNull { it.tag == "scan_row" && !it.clipped && it.rect.contains(label.rect) &&
+            kotlin.math.abs(it.rect.bottom - list.rect.bottom) <= 1 }?.rect
+    }
+
+    private fun checkMotion(run: ScanAttempt, start: Int) {
+        val stride = atBottom(start).height()
+        val anchor = sampleName(start)
+        val top = waitForNode { it.text == anchor }.rect.top
+        val offsets = mutableListOf<Int?>()
+        // Track the previous current row on every drawn frame. It should
+        // travel exactly one slot up and remain visible throughout.
+        val listener = android.view.ViewTreeObserver.OnPreDrawListener {
+            offsets.add(nodes().firstOrNull { it.text == anchor }?.let { top - it.rect.top })
+            true
+        }
+        instrumentation.runOnMainSync { host.window.decorView.viewTreeObserver.addOnPreDrawListener(listener) }
+        try {
+            advance(run, start + 1)
+            atBottom(start + 1)
+            host.awaitScrollRest("animation of $anchor")
+        } finally {
+            instrumentation.runOnMainSync { host.window.decorView.viewTreeObserver.removeOnPreDrawListener(listener) }
+        }
+        val pixels = offsets.filterNotNull()
+        assertEquals("Lost $anchor during motion", offsets.size, pixels.size)
+        assertTrue("No intermediate frame: $pixels", pixels.any { it in 2 until stride - 1 })
+        assertTrue("Reverse or overshoot: $pixels", pixels.all { it in -1..stride + 1 } &&
+            pixels.zipWithNext().all { (a, b) -> b >= a - 1 })
+        assertEquals("Travel of $anchor", stride.toFloat(), pixels.last().toFloat(), 1f)
+    }
+
+    @Test
+    fun lateOpenSkipsIntermediateRowsAndLastPageKeepsItsSlot() = inject { run ->
+        advance(run, 60)
+        locate(checking(60))
+        locate(context.getString(R.string.scan_fraction, 61, 80))
+        val crossed = mutableListOf<String>()
+        val middle = (20..40).map(::sampleName).toSet()
+        val listener = android.view.ViewTreeObserver.OnPreDrawListener {
+            for (node in nodes()) node.text?.takeIf { it in middle }?.let { crossed.add(it) }
+            true
+        }
+        instrumentation.runOnMainSync { host.window.decorView.viewTreeObserver.addOnPreDrawListener(listener) }
+        try {
+            enterScan(context.getString(R.string.scan_show))
+            atBottom(60)
+            host.awaitDraw("late opening")
+        } finally {
+            instrumentation.runOnMainSync { host.window.decorView.viewTreeObserver.removeOnPreDrawListener(listener) }
+        }
+        assertTrue("Scrolled through $crossed", crossed.isEmpty())
+        advance(run, 79)
+        val before = atBottom(79)
+        waitForNode { it.text == context.getString(R.string.scan_fraction, 80, 80) }
+        waitForNode { it.state == context.getString(R.string.scan_processed, 79, 80) }
+        advance(run, 80)
+        waitForNode { it.state == context.getString(R.string.scan_processed, 80, 80) }
+        waitForNode { it.text == context.getString(R.string.scan_fraction, 80, 80) }
+        assertEquals("Last row moved before the end was known", before, atBottom(79))
+        assertNull(run.frame.value.end)
+    }
+
+    @Test
+    fun emptyPlanShowsNoFractionOnTheCardOrScanScreen() = inject { run ->
+        val live = run.asLive().copy(view = ScanFrame(targets = emptyList()).project())
+        val german = scaledContent {
+            Column(Modifier.width(360.dp)) {
+                ScanStatusCard(ScanUiState(signedIn = true, sessionGeneration = run.generation, attempt = live),
+                    {}, {}, {})
+                ScanScreen(live, false, false, {}, {}, {})
+            }
+        }
+        val tree = nodes()
+        assertTrue(tree.any { it.tag == "progress_show" })
+        assertTrue(tree.any { it.tag == "scan_action" })
+        assertTrue(tree.any { it.text == german.getString(R.string.scan_finishing) })
+        assertFalse(tree.any { it.text == german.getString(R.string.scan_fraction, 0, 0) })
+        assertFalse(tree.any { it.state == german.getString(R.string.scan_processed, 0, 0) })
+    }
+
+    @Test
+    fun measurementSampleHasNoRowActionOrLabel() = inject {
+        scaledContent {
+            ScanRow(ScanTarget("sample", "Measure only"), ScanResult.OPEN, false, false, 128.dp,
+                openDetail = null)
+        }
+        assertFalse(nodes().any { it.tag == "scan_row" || it.click != null })
+        assertFalse("Measure only" in host.labelBounds())
+    }
+
+    @Test
+    fun currentRowFitsAtDoubleSizeInShortWindow() = inject { run ->
+        advance(run, 36)
+        val live = run.asLive()
+        scaledContent {
+            Box(Modifier.width(360.dp).height(312.dp).testTag("short_window")) {
+                ScanScreen(live, false, false, {}, {}, {})
+            }
+        }
+        val row = atBottom(36)
+        assertTrue(waitForNode { it.tag == "short_window" }.rect.contains(row))
+        assertTrue(row.bottom <= waitForNode { it.tag == "scan_action" }.rect.top)
+    }
+
     @Test
     fun currentRowFollowsAndPeriodicCancelIsAcceptedOnce() = inject { run ->
         val cancel = context.getString(R.string.account_scan_cancel)
         assertNull(bounds(cancel))
         enterScan(checking(0))
         locate(context.getString(R.string.scan_title))
+        waitForNode { it.text == context.getString(R.string.scan_fraction, 1, 80) }
+        val firstTop = waitForNode { it.text == "Sample 0" }.rect.top
         advance(run, 1)
         val full = PageResult.Stored(LiveBetaStatus.FULL, ObservedMembership.NOT_JOINED)
         app.scanRuns.publish(run, ScanEvent.Page("app1", full), SystemClock.elapsedRealtime())
@@ -529,12 +643,16 @@ class ScanNavigationTest {
             name.right < result.left && result.centerY() in name.top..name.bottom,
         )
 
+        assertEquals(firstTop, waitForNode { it.text == "Sample 0" }.rect.top)
         for (next in listOf(14, 30, 55, 79)) {
             advance(run, next)
+            atBottom(next)
+            waitForNode { it.text == context.getString(R.string.scan_fraction, next + 1, 80) }
             val item = locate("Sample $next")
             val previous = locate("Sample ${next - 1}")
             assertTrue(previous.bottom <= item.top)
             assertTrue(item.bottom <= locate(cancel).top)
+            if (next == 30) for (step in 30..32) checkMotion(run, step)
         }
         val c = locate(cancel)
         gesture(c.centerX(), c.centerY())

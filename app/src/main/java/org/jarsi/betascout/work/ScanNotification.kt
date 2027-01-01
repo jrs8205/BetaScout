@@ -25,15 +25,14 @@ import org.jarsi.betascout.domain.ScanResult
 internal data class ScanPost(
     val total: Int? = null,
     val done: Int = 0,
+    val ordinal: Int = 0,
     val label: String? = null,
     val counts: Map<ScanResult, Int> = emptyMap(),
     val seconds: Long? = null,
     val cancel: Boolean = true,
     val tap: Boolean = false,
     val onlyOnce: Boolean = true,
-) {
-    val ordinal get() = done + 1
-}
+)
 
 internal fun scanPost(manual: Boolean, view: ScanView?): ScanPost? {
     if (!manual) return null
@@ -42,6 +41,7 @@ internal fun scanPost(manual: Boolean, view: ScanView?): ScanPost? {
     return ScanPost(
         total = frame.targets?.size,
         done = frame.done,
+        ordinal = frame.ordinal,
         label = frame.current?.label?.take(120),
         counts = if (frame.targets != null) view.counts else emptyMap(),
         seconds = frame.secondsLeft(frame.lastMs),

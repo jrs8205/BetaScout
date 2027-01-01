@@ -1,7 +1,11 @@
 package org.jarsi.betascout.ui.scan
 
 import android.os.SystemClock
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.background
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -170,27 +174,27 @@ private fun ScanHeader(view: ScanView, blocked: Boolean, compact: Boolean, follo
         frame.end != null -> stringResource(frame.end.message(blocked))
         frame.targets == null -> stringResource(R.string.scan_card_starting)
         !following && current != null -> stringResource(R.string.account_scan_progress,
-            frame.done + 1, frame.total, current.label)
+            frame.ordinal, frame.total, current.label)
         else -> null
     }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 0.dp else 8.dp),
         verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 8.dp),
     ) {
-        if (frame.targets != null) ScanBar(frame)
+        if (frame.showFraction) ScanBar(frame)
         val scroll = key(frame.end, following) { rememberScrollState() }
         val line = Modifier.horizontalScroll(scroll)
         Row(line, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (frame.targets != null) {
-                Text(stringResource(R.string.scan_fraction, frame.done, frame.total),
-                    modifier = Modifier.clearAndSetSemantics { },
+            if (frame.showFraction) {
+                Text(stringResource(R.string.scan_fraction, frame.ordinal, frame.total),
+                    modifier = Modifier.semantics { hideFromAccessibility() },
                     style = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge)
             }
             if (message != null) Text(message, style = MaterialTheme.typography.bodyMedium)
             if (eta != null) Text(context.estimate(eta), style = MaterialTheme.typography.bodyMedium)
-            if (compact && frame.targets != null) Counts(view)
+            if (compact && frame.showFraction) Counts(view)
         }
-        if (!compact && frame.targets != null) {
+        if (!compact && frame.showFraction) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Counts(view)
             }
@@ -203,6 +207,46 @@ private fun Counts(view: ScanView) {
     for ((result, count) in view.counts) {
         Text(stringResource(R.string.scan_count, stringResource(result.label(true)), count),
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private data class FollowInput(val row: Int?, val browsing: Boolean, val height: Int, val stride: Int)
+
+@Composable
+private fun FollowScan(list: LazyListState, index: Int?, following: MutableState<Boolean>) {
+    val current by rememberUpdatedState(index)
+    LaunchedEffect(list) {
+        var positioned = false
+        var manual = false
+        var automatic by mutableStateOf(false)
+        snapshotFlow {
+            val info = list.layoutInfo
+            FollowInput(current, !automatic && list.isScrollInProgress, info.viewportSize.height,
+                info.visibleItemsInfo.firstOrNull()?.size ?: 0)
+        }.collectLatest { (row, browsing, height, stride) ->
+            if (browsing) {
+                manual = true
+                return@collectLatest
+            }
+            if (row == null || stride == 0 || height == 0) return@collectLatest
+            val visible = list.layoutInfo.visibleItemsInfo.any { it.index == row }
+            following.value = followAfterScroll(following.value, manual, visible)
+            manual = false
+            val first = followTarget(row, following.value, height / stride) ?: return@collectLatest
+            // A newer page cancels this tween. Measure from the actual
+            // fractional position, including any interrupted animation.
+            val distance = (first - list.firstVisibleItemIndex) * stride - list.firstVisibleItemScrollOffset
+            val animate = animateFollow(positioned, distance, height)
+            positioned = true
+            if (distance == 0) return@collectLatest
+            automatic = true
+            try {
+                if (animate) list.animateScrollBy(distance.toFloat(), tween(260, easing = FastOutSlowInEasing))
+                else list.scrollToItem(first)
+            } finally {
+                automatic = false
+            }
+        }
     }
 }
 
@@ -219,47 +263,48 @@ private fun ScanList(
 ) {
     val frame = view.frame
     val index = frame.current?.let { frame.done }
-    val current by rememberUpdatedState(index)
-    // Immediate position requests below do not start a scroll gesture. Observe
-    // real scroll sessions, including flings and accessibility scroll actions.
-    LaunchedEffect(list) {
-        var manual = false
-        snapshotFlow { Triple(current, list.isScrollInProgress, list.layoutInfo.viewportSize.height) }
-            .collectLatest { (row, scrolling, height) ->
-                if (scrolling) {
-                    manual = true
-                    return@collectLatest
-                }
-                val layout = list.layoutInfo
-                val visible = layout.visibleItemsInfo.any { it.index == row }
-                following.value = followAfterScroll(following.value, manual, visible)
-                manual = false
-                if (row == null || height == 0) return@collectLatest
-                val size = layout.visibleItemsInfo.maxOfOrNull { it.size } ?: 1
-                val target = followTarget(row, following.value, height / size.coerceAtLeast(1))
-                    ?: return@collectLatest
-                list.requestScrollToItem(target)
-                withFrameNanos { }
-                withFrameNanos { }
-                val measured = list.layoutInfo
-                val item = measured.visibleItemsInfo.find { it.index == row }
-                if (!list.isScrollInProgress && (item == null || item.offset + item.size > measured.viewportEndOffset)) {
-                    list.requestScrollToItem(row)
-                }
-            }
-    }
+    val anchor = index ?: (frame.done - 1).takeIf { it >= 0 }
     val targets = frame.targets.orEmpty()
     val indices = remember(view, selected) { view.rowIndices(selected) }
-    LazyColumn(modifier.fillMaxWidth(), state = list) {
-        items(indices.size, key = { targets[indices[it]].packageName }) { position ->
-            val i = indices[position]
-            ScanRow(targets[i], view.results.getOrNull(i), i == index, frame.end != null, resultMaxWidth,
-                compact = compact, openDetail = { pkg ->
-                    // Looking at a result is deliberate browsing. Keep the
-                    // anchor on return even if the run advanced meanwhile.
-                    following.value = false
-                    openDetail(pkg)
-                })
+    val rows: @Composable (LazyListState, Dp?) -> Unit = { state, height ->
+        LazyColumn(Modifier.fillMaxWidth().testTag("scan_list"), state = state) {
+            items(indices.size, key = { targets[indices[it]].packageName }) { position ->
+                val i = indices[position]
+                ScanRow(targets[i], view.results.getOrNull(i), i == index, frame.end != null, resultMaxWidth,
+                    compact = compact, height = height, openDetail = { pkg ->
+                        // Looking at a result is deliberate browsing. Keep the
+                        // anchor on return even if the run advanced meanwhile.
+                        following.value = false
+                        openDetail(pkg)
+                    })
+            }
+        }
+    }
+    if (targets.isEmpty() || frame.end != null) {
+        Box(modifier) { rows(list, null) }
+    } else {
+        // A result replacing a spinner must not resize a visible row. Measure
+        // one of each localized presentation, independent of the list length.
+        SubcomposeLayout(modifier.fillMaxWidth()) { constraints ->
+            val available = constraints.maxHeight
+            val sample = targets.first()
+            val minimum = subcompose("samples") {
+                ScanResult.entries.forEach { result ->
+                    ScanRow(sample, result, false, false, resultMaxWidth, compact, openDetail = null)
+                }
+            }.maxOf { it.measure(constraints.copy(minHeight = 0)).height }.coerceAtLeast(1)
+            val capacity = (available / minimum).coerceAtLeast(1)
+            val stride = available / capacity
+            val height = stride * capacity
+            val column = subcompose("rows") {
+                val first = followTarget(anchor, following.value, capacity) ?: 0
+                val liveList = rememberLazyListState(initialFirstVisibleItemIndex = first)
+                FollowScan(liveList, anchor, following)
+                rows(liveList, stride.toDp())
+            }.single().measure(constraints.copy(minHeight = height, maxHeight = height))
+            layout(constraints.maxWidth, available) {
+                column.placeRelative(0, available - height)
+            }
         }
     }
 }
@@ -272,18 +317,21 @@ internal fun ScanRow(
     ended: Boolean,
     resultMaxWidth: Dp,
     compact: Boolean = false,
-    openDetail: (String) -> Unit,
+    height: Dp? = null,
+    openDetail: ((String) -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
-    val action = if (result == null) Modifier else Modifier.clickable(
+    // A null callback is a measurement sample, never a result or a tap target.
+    val semantics = if (openDetail == null) Modifier.clearAndSetSemantics { } else Modifier.testTag("scan_row")
+    val action = if (openDetail == null || result == null) Modifier else Modifier.clickable(
         onClickLabel = stringResource(R.string.scan_open_detail),
     ) { openDetail(app.packageName) }
     val checking = if (active) stringResource(R.string.scan_notification_title) else null
     Row(
-        Modifier.fillMaxWidth().testTag("scan_row").background(if (active) colors.secondaryContainer else colors.surface)
+        Modifier.fillMaxWidth().then(semantics).background(if (active) colors.secondaryContainer else colors.surface)
             .then(action)
             .semantics(mergeDescendants = true) { if (checking != null) stateDescription = checking }
-            .heightIn(min = 48.dp)
+            .then(if (height == null) Modifier.heightIn(min = 48.dp) else Modifier.height(height))
             .padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,

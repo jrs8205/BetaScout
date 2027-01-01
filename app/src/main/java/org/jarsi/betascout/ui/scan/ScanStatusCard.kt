@@ -77,14 +77,14 @@ private fun ProgressRow(state: ScanUiState, cancel: () -> Unit, open: (String) -
             frame?.cancelling == true || (live == null && state.cancelling) ->
                 stringResource(R.string.account_scan_cancelling)
             frame != null && current != null ->
-                stringResource(R.string.account_scan_progress, frame.done + 1, frame.total, current.label)
+                stringResource(R.string.account_scan_progress, frame.ordinal, frame.total, current.label)
             frame?.targets != null -> stringResource(R.string.scan_finishing)
             live?.manual == false -> stringResource(R.string.account_scan_background_running)
             else -> stringResource(R.string.scan_card_starting)
         }
         Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
-        if (frame?.targets != null) {
-            Text(stringResource(R.string.scan_fraction, frame.done, frame.total),
+        if (frame?.showFraction == true) {
+            Text(stringResource(R.string.scan_fraction, frame.ordinal, frame.total),
                 Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium)
             ScanBar(frame)
         }

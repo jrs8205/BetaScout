@@ -8,6 +8,31 @@ class ScanFrameTest {
     private val plan = ScanFrame(targets = targets)
     private val open = PageResult.Stored(LiveBetaStatus.OPEN, ObservedMembership.NOT_JOINED)
 
+    @Test fun fractionRequiresANonemptyPlan() {
+        assertFalse(ScanFrame().showFraction)
+        assertFalse(ScanFrame(targets = emptyList()).showFraction)
+        assertTrue(plan.showFraction)
+    }
+
+    @Test fun counterShowsTheCurrentAppOnlyWhileOneIsBeingChecked() {
+        val jobs = List(27) { ScanTarget("app.$it", "Sample $it") }
+        val run = ScanFrame(targets = jobs)
+        assertEquals(0, ScanFrame().ordinal)
+        for (done in listOf(0, 13, 26)) {
+            val frame = run.copy(pages = List(done) { open })
+            assertEquals(done + 1, frame.ordinal)
+            assertEquals(done, frame.done)
+            assertEquals(done / 27f, frame.fraction)
+            assertEquals(done, frame.project().counts[ScanResult.OPEN])
+            assertEquals(done, frame.next(ScanEvent.Sealed, 1).ordinal)
+            for (end in ScanEnd.entries) {
+                assertEquals(end.name, done, frame.copy(end = end).ordinal)
+                assertEquals(end.name, done, frame.copy(stop = end).ordinal)
+            }
+        }
+        assertEquals(27, run.copy(pages = List(27) { open }).ordinal)
+    }
+
     @Test
     fun `one immutable page list drives all counters including later manual edits`() {
         var frame = plan

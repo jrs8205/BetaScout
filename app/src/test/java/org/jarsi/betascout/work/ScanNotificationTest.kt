@@ -49,6 +49,7 @@ class ScanNotificationTest {
         val end = plan.copy(pages = listOf(joined), end = ScanEnd.CANCELLED)
         val post = requireNotNull(scanPost(true, end.project()))
         assertEquals(1, post.done)
+        assertEquals(1, post.ordinal)
         assertEquals(28, post.total)
         assertNull(post.label)
         assertFalse(post.tap || post.cancel)
