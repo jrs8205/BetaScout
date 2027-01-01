@@ -1,0 +1,247 @@
+package org.jarsi.betascout.ui.scan
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.platform.app.InstrumentationRegistry
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.runBlocking
+import org.jarsi.betascout.BetaScoutApp
+import org.jarsi.betascout.MainActivity
+import org.jarsi.betascout.R
+import org.jarsi.betascout.assumeDisposableInstall
+import org.jarsi.betascout.data.settings.SessionStanding
+import org.jarsi.betascout.domain.*
+import org.jarsi.betascout.work.ScanAttempt
+import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+
+class ScanNavigationTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val app = context.applicationContext as BetaScoutApp
+    private val width get() = context.resources.displayMetrics.widthPixels
+    private val height get() = context.resources.displayMetrics.heightPixels
+    private val calls = AtomicInteger()
+    private val longName = "Sample 1 with a deliberately long application name"
+
+    private fun bounds(label: String, topHalf: Boolean = false, parent: Boolean = false): Rect? {
+        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
+        if (root.packageName?.toString() != context.packageName) return null
+        fun find(node: AccessibilityNodeInfo): Rect? {
+            // A horizontal drag may leave the cached bounds of even a visible child stale.
+            if (!node.refresh()) return null
+            if (node.isVisibleToUser && (node.text?.toString()?.lines()?.contains(label) == true || node.contentDescription?.toString() == label)) {
+                val target = if (parent) {
+                    node.parent?.takeIf { it.refresh() } ?: return null
+                } else {
+                    node
+                }
+                val rect = Rect().also { target.getBoundsInScreen(it) }
+                if (!rect.isEmpty && (!topHalf || rect.centerY() < height / 2)) return rect
+            }
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                find(child)?.let { return it }
+            }
+            return null
+        }
+        return find(root)
+    }
+
+    private fun locate(label: String, topHalf: Boolean = false, parent: Boolean = false): Rect {
+        repeat(100) {
+            bounds(label, topHalf, parent)?.let { return it }
+            SystemClock.sleep(50)
+        }
+        error("Missing $label")
+    }
+
+    private fun gesture(x: Int, y: Int, dx: Int = 0, dy: Int = 0) {
+        val start = SystemClock.uptimeMillis()
+        val swipe = dx != 0 || dy != 0
+        fun send(action: Int, fraction: Float) {
+            val event = MotionEvent.obtain(
+                start, SystemClock.uptimeMillis(), action, x + dx * fraction, y + dy * fraction, 0,
+            )
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try {
+                // Edge swipes must pass through the system gesture detector.
+                if (swipe) instrumentation.uiAutomation.injectInputEvent(event, true)
+                else instrumentation.sendPointerSync(event)
+            } finally {
+                event.recycle()
+            }
+        }
+        send(MotionEvent.ACTION_DOWN, 0f)
+        if (swipe) {
+            for (i in 1..20) {
+                SystemClock.sleep(14)
+                send(MotionEvent.ACTION_MOVE, i / 20f)
+            }
+        }
+        SystemClock.sleep(40)
+        send(MotionEvent.ACTION_UP, 1f)
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(600)
+    }
+
+    private fun tap(label: String) {
+        val target = locate(label)
+        gesture(target.centerX(), target.centerY())
+    }
+
+    private fun inject(manual: Boolean = false, check: (ScanAttempt) -> Unit) {
+        assumeDisposableInstall()
+        val settings = app.settings
+        assumeTrue(runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT)
+        val before = runBlocking { settings.readScanBlockedUntil() }
+        runBlocking { settings.setScanBlockedUntil(System.currentTimeMillis() + 3_600_000) }
+        try {
+            val owner = runBlocking {
+                settings.setOnboardingDone()
+                require((settings.readScanBlockedUntil() ?: 0) > System.currentTimeMillis())
+                settings.savePlaySession("fixture@example.com", "SID=fixture")
+            }
+            val run = ScanAttempt(UUID.randomUUID(), owner, manual, false)
+            run.installCancel { calls.incrementAndGet() }
+            val activity = instrumentation.startActivitySync(
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            ) as MainActivity
+            try {
+                app.scanRuns.publish(run, ScanEvent.Admitted, 0)
+                val plan = List(80) { ScanTarget("app$it", sampleName(it)) }
+                app.scanRuns.publish(run, ScanEvent.Plan(plan), 1)
+                // Wait for this specific injection in the real host, before any tap.
+                locate(checking(0))
+                check(run)
+            } finally {
+                run.finish(ScanEnd.CANCELLED)
+                instrumentation.runOnMainSync { activity.finish() }
+            }
+        } finally {
+            runBlocking {
+                try { settings.clearPlaySession() } finally { settings.setScanBlockedUntil(before) }
+            }
+        }
+    }
+
+    private fun sampleName(index: Int) = if (index == 1) longName else "Sample $index"
+
+    private fun checking(index: Int) = context.getString(R.string.account_scan_progress, index + 1, 80, sampleName(index))
+
+    private fun advance(run: ScanAttempt, until: Int) {
+        for (i in run.frame.value.done until until) {
+            app.scanRuns.publish(run, ScanEvent.Page("app$i", PageResult.Failed), SystemClock.elapsedRealtime())
+        }
+    }
+
+    private fun scrollList(forward: Boolean) {
+        val root = requireNotNull(instrumentation.uiAutomation.rootInActiveWindow)
+        fun scroll(node: AccessibilityNodeInfo): Boolean {
+            if (!node.refresh()) return false
+            if (node.isVisibleToUser && node.isScrollable &&
+                node.className?.toString() != "android.widget.HorizontalScrollView" &&
+                node.actionList.contains(if (forward) AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN
+                    else AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP)
+            ) {
+                val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                    else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                if (node.performAction(action)) return true
+            }
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                if (scroll(child)) return true
+            }
+            return false
+        }
+        assertTrue("No vertical scroll action", scroll(root))
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(650)
+    }
+
+    @Test
+    fun browsingEarlierResultsPausesFollowingUntilUserReturns() = inject { run ->
+        tap(checking(0))
+        locate(context.getString(R.string.scan_title))
+        advance(run, 36)
+        locate("Sample 36")
+        SystemClock.sleep(400)
+        scrollList(false)
+        locate(checking(36))
+        val anchor = (0..35).map(::sampleName).first { bounds(it) != null }
+        val before = locate(anchor)
+        advance(run, 37)
+        locate(checking(37))
+        assertEquals(before, locate(anchor))
+        scrollList(true)
+        locate("Sample 37")
+        advance(run, 65)
+        locate("Sample 65")
+        assertTrue(locate("Sample 64").top < locate("Sample 65").top)
+    }
+
+    @Test
+    fun currentRowFollowsAndPeriodicCancelIsAcceptedOnce() = inject { run ->
+        val cancel = context.getString(R.string.account_scan_cancel)
+        assertNull(bounds(cancel))
+        tap(checking(0))
+        locate(context.getString(R.string.scan_title))
+        advance(run, 1)
+        val full = PageResult.Stored(LiveBetaStatus.FULL, ObservedMembership.NOT_JOINED)
+        app.scanRuns.publish(run, ScanEvent.Page("app1", full), SystemClock.elapsedRealtime())
+        val result = locate(context.getString(R.string.badge_full))
+        val name = locate(longName)
+        val row = locate(longName, parent = true)
+        val inset = 16f * context.resources.displayMetrics.density
+        assertEquals("End padding of the result", inset, (row.right - result.right).toFloat(), 2f)
+        assertTrue("Name should extend past the row midpoint: $name in $row", name.right > row.centerX())
+        assertTrue(
+            "Expected separate name and result on the same row: $name and $result",
+            name.right < result.left && result.centerY() in name.top..name.bottom,
+        )
+
+        for (next in listOf(14, 30, 55, 79)) {
+            advance(run, next)
+            val item = locate("Sample $next")
+            val previous = locate("Sample ${next - 1}")
+            assertTrue(previous.bottom <= item.top)
+            assertTrue(item.bottom <= locate(cancel).top)
+        }
+        val c = locate(cancel)
+        gesture(c.centerX(), c.centerY())
+        gesture(c.centerX(), c.centerY())
+        assertEquals(1, calls.get())
+        run.finish(ScanEnd.CANCELLED)
+        locate(context.getString(R.string.scan_cancelled))
+        locate(context.getString(R.string.scan_untouched))
+        assertEquals(79, run.frame.value.done)
+        gesture(c.centerX(), c.centerY())
+        locate(context.getString(R.string.tab_watchlist))
+    }
+
+    @Test
+    fun watchlistRetainsItsDestinationForArrowGestureAndButton() = inject {
+        val watch = context.getString(R.string.watchlist_title)
+        tap(context.getString(R.string.tab_watchlist))
+        locate(watch, topHalf = true)
+        for (way in 0..2) {
+            tap(checking(0))
+            locate(context.getString(R.string.scan_title))
+            when (way) {
+                0 -> tap(context.getString(R.string.back))
+                1 -> gesture(1, height / 2, dx = width / 2)
+                else -> instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            }
+            locate(watch, topHalf = true)
+            locate(checking(0))
+        }
+        assertEquals(0, calls.get())
+    }
+}

@@ -24,7 +24,6 @@ import org.jarsi.betascout.domain.DataError
 import org.jarsi.betascout.domain.InstalledAppInfo
 import org.jarsi.betascout.domain.PlaySession
 import org.jarsi.betascout.domain.ScanEvent
-import org.jarsi.betascout.domain.ScanProgress
 import org.jarsi.betascout.domain.ScanSummary
 import org.jarsi.betascout.domain.UserBetaState
 import org.junit.After
@@ -81,7 +80,6 @@ private class FakeAppRepository : AppRepository {
         cap: Int?,
         force: Boolean,
         onEvent: (ScanEvent) -> Unit,
-        onProgress: suspend (ScanProgress) -> Unit,
     ): Result<ScanSummary> = throw UnsupportedOperationException()
 
     override suspend fun refreshSingleBetaStatus(session: PlaySession, packageName: String) =

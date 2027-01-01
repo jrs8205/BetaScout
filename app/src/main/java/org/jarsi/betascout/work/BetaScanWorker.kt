@@ -217,18 +217,15 @@ class BetaScanWorker @AssistedInject constructor(
 
     private suspend fun execute(run: ScanAttempt, session: PlaySession, priorOrder: Long): Result {
         val manual = run.manual
-        val event: (ScanEvent) -> Unit = { runs.publish(run, it, android.os.SystemClock.elapsedRealtime()) }
+        val event: (ScanEvent) -> Unit = {
+            if (it == ScanEvent.Admitted) {
+                run.visibleAtAdmission = (applicationContext as BetaScoutApp).activities.visible
+            }
+            runs.publish(run, it, android.os.SystemClock.elapsedRealtime())
+        }
         val result = if (manual) {
             run.installCancel { WorkManager.getInstance(applicationContext).cancelWorkById(id) }
-            repository.refreshBetaStatus(session, force = run.full, onEvent = event) { progress ->
-                setProgress(
-                    workDataOf(
-                        KEY_PROGRESS_INDEX to progress.index,
-                        KEY_PROGRESS_TOTAL to progress.total,
-                        KEY_PROGRESS_LABEL to progress.currentLabel,
-                    ),
-                )
-            }
+            repository.refreshBetaStatus(session, force = run.full, onEvent = event)
         } else {
             run.periodicPages(onStopped = { changes ->
                 followUp(session, changes, report = false)
@@ -508,9 +505,6 @@ class BetaScanWorker @AssistedInject constructor(
 
         /** Refusal code of a scan rejected during the post-429/403 cooldown. */
         const val ERROR_SCAN_BLOCKED = "scan_blocked"
-        const val KEY_PROGRESS_INDEX = "progress_index"
-        const val KEY_PROGRESS_TOTAL = "progress_total"
-        const val KEY_PROGRESS_LABEL = "progress_label"
 
         /** Reads of the stored session per run, and the pause between them. */
         private const val SESSION_READ_TRIES = 3

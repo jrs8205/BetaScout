@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jarsi.betascout.R
 import org.jarsi.betascout.data.settings.LastScanInfo
@@ -23,15 +24,17 @@ import org.jarsi.betascout.data.settings.ScanRefusal
 import org.jarsi.betascout.data.settings.SettingsRepository
 import org.jarsi.betascout.domain.AppRepository
 import org.jarsi.betascout.domain.PlaySession
-import org.jarsi.betascout.domain.ScanProgress
+import androidx.lifecycle.SavedStateHandle
+import org.jarsi.betascout.work.ScanRunStore
+import org.jarsi.betascout.work.ScanViews
 import org.jarsi.betascout.work.BetaScanScheduler
 import org.jarsi.betascout.work.BetaScanWorker
 
 /**
  * What the screens know about scanning.
  *
- * Only what is happening right now ([busy], [progress], …) comes from watching
- * the work. Everything about how a scan ended — [lastScan], [refusal],
+ * Work reports keep the queue controls current. Only an admitted attempt
+ * supplies [progress]. Everything about how a scan ended — [lastScan], [refusal],
  * [needsLogin] — is read from the settings store, where the run itself wrote
  * it: a run can end with the app closed, with another screen in front, or
  * before anyone was watching, and none of that may decide whether the user is
@@ -48,11 +51,12 @@ data class ScanUiState(
     /** A scan asked for from the app is in flight: waiting to start (for a
      *  connection, say) or running. */
     val requested: Boolean = false,
-    /** A cancelled run is still unwinding: controls stay disabled, no progress row. */
+    /** A cancelled run is still unwinding. Controls stay disabled. */
     val cancelling: Boolean = false,
     /** The periodic background worker is scanning (no manual run in flight). */
     val backgroundScanning: Boolean = false,
-    val progress: ScanProgress? = null,
+    val attempt: LiveScan? = null,
+    val queued: UUID? = null,
     /** The signed-in account's latest recorded scan (see [visibleLastScan]). */
     val lastScan: LastScanInfo? = null,
     /** The signed-in account's latest scan request that did not run (see
@@ -71,7 +75,9 @@ data class ScanUiState(
      *  enqueues its scan if that is still the round when its list refresh is
      *  done (see [mayStartPullScan]). */
     val scanRound: Int = 0,
-)
+) {
+    val progress: LiveScan? get() = attempt?.takeIf { it.generation == sessionGeneration }
+}
 
 /** A run that got through but checked nothing successfully: [failed] pages
  *  failed, most of them for [reason] (when one is known). */
@@ -261,7 +267,7 @@ internal fun ScanUiState.latestRunFailure(): ScanRunFailure? {
  */
 internal fun ScanUiState.mainScreenNotice(): ScanNotice? {
     if (!signedIn) return null
-    if (busy) return null
+    if (busy || progress != null) return null
     return refusalNotice() ?: latestRunFailure()?.let { ScanNotice.RunFailed(it) }
 }
 
@@ -339,7 +345,7 @@ internal fun scanErrorRes(error: String): Int? = when (error) {
  *  cancelling); [backgroundScanning] also covers the periodic worker's first
  *  moments, when it is running but has not taken the lock yet. */
 internal fun ScanUiState.canStartQuickScan(): Boolean =
-    signedIn && !busy && !backgroundScanning
+    signedIn && !busy && !backgroundScanning && progress == null
 
 /**
  * Whether a scan can be asked for by button. Not on top of a scan in flight or
@@ -350,12 +356,15 @@ internal fun ScanUiState.canStartQuickScan(): Boolean =
  * request made in that moment would belong to nobody: it would be run for
  * whoever is signed in when it starts, and its failure shown to no one.
  */
-internal fun ScanUiState.canRequestScan(): Boolean = signedIn && !busy && !cancelling
+internal fun ScanUiState.canRequestScan(): Boolean = signedIn && !busy && !cancelling && progress == null
+
+internal val ScanUiState.showStrip: Boolean
+    get() = signedIn && (progress != null || queued != null || cancelling)
 
 /**
  * Scan state shared by the main screen and the account screen. The scan itself
  * runs as WorkManager work (it outlives any screen and the whole app process);
- * this mirrors that work's progress plus the repository's scan lock —
+ * this observes the admitted run and the repository's scan lock —
  * WorkManager reports CANCELLED before a cancelled run has actually released
  * the lock — and reads the outcomes the runs stored.
  */
@@ -364,10 +373,23 @@ class ScanStatusViewModel @Inject constructor(
     settings: SettingsRepository,
     repository: AppRepository,
     private val workManager: WorkManager,
+    private val runs: ScanRunStore,
+    private val saved: SavedStateHandle,
+    views: ScanViews,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ScanUiState())
     val state = _state.asStateFlow()
+    val admitted = runs.lastManual
+    private val auto = AutoOpen(saved["fullRequest"])
+
+    fun automaticOpen(resumed: Boolean): String? {
+        val token = auto.take(admitted.value, signedInSession?.generation, resumed)
+        saved["fullRequest"] = auto.pending
+        return token
+    }
+
+    fun live(token: String) = runs.active(token, signedInSession?.generation) != null
 
     /** WorkManager reports an active scan job; the actual lock may outlive it. */
     private val workBusy = MutableStateFlow(false)
@@ -402,10 +424,48 @@ class ScanStatusViewModel @Inject constructor(
     /** Bumped by [recheckCooldown] to make the cooldown watcher look again. */
     private val cooldownRecheck = MutableStateFlow(0)
 
+    private fun retireWhenFinished(id: String) {
+        viewModelScope.launch {
+            // KEEP may have ignored this ID. Observe only after enqueue has settled.
+            workManager.getWorkInfoByIdFlow(UUID.fromString(id)).first { it == null || it.state.isFinished }
+            if (runs.lastManual.value?.workId.toString() != id) {
+                auto.retire(id)
+                saved["fullRequest"] = auto.pending
+            }
+        }
+    }
+
     init {
+        auto.pending?.let(::retireWhenFinished)
+        viewModelScope.launch {
+            runs.lastManual.collectLatest { run ->
+                if (run == null) return@collectLatest
+                val info = workManager.getWorkInfoByIdFlow(run.workId).first { it?.state?.isFinished == true }
+                if (info?.state == WorkInfo.State.CANCELLED) run.confirmCancellation(info.id)
+            }
+        }
+        viewModelScope.launch {
+            runs.latest.collectLatest { run ->
+                _state.update { it.copy(attempt = null) }
+                if (run != null) views.observe(run).collect { view ->
+                    _state.update { state ->
+                        val shown = view?.takeIf { it.frame.end == null && runs.latest.value == run }
+                        state.copy(
+                            attempt = shown?.let { LiveScan(run.token, run.generation, run.manual, it) },
+                            queued = state.queued?.takeUnless { it == run.workId },
+                        )
+                    }
+                }
+            }
+        }
         viewModelScope.launch {
             settings.playSession.collect { session ->
                 signedInSession = session
+                val pending = admitted.value
+                if (session != null && pending != null && pending.generation != session.generation) {
+                    auto.retire(pending.workId.toString())
+                    saved["fullRequest"] = auto.pending
+                }
                 failureWatch.update(signedInSession, failedRequests)
                 _state.update {
                     it.copy(signedIn = session != null, sessionGeneration = session?.generation)
@@ -508,20 +568,8 @@ class ScanStatusViewModel @Inject constructor(
     /** [active] is the manual run under way, or null when none is. */
     private fun onManualWork(active: WorkInfo?) {
         workBusy.value = active != null
-        _state.update {
-            val total = active?.progress?.getInt(BetaScanWorker.KEY_PROGRESS_TOTAL, 0) ?: 0
-            val label = active?.progress?.getString(BetaScanWorker.KEY_PROGRESS_LABEL)
-            it.copy(
-                progress = if (active != null && total > 0 && label != null) {
-                    ScanProgress(
-                        index = active.progress.getInt(BetaScanWorker.KEY_PROGRESS_INDEX, 0),
-                        total = total,
-                        currentLabel = label,
-                    )
-                } else {
-                    null
-                },
-            )
+        _state.update { state ->
+            state.copy(queued = active?.id?.takeUnless { it == runs.lastManual.value?.workId })
         }
     }
 
@@ -533,7 +581,16 @@ class ScanStatusViewModel @Inject constructor(
      *  buttons are off until then). */
     private fun requestScan(force: Boolean) {
         val session = signedInSession ?: return
-        BetaScanScheduler.scanNow(workManager, force = force, sessionGeneration = session.generation)
+        if (force) {
+            val request = BetaScanScheduler.manualScanRequest(force = true, sessionGeneration = session.generation)
+            if (!auto.reserve(request.id.toString())) return
+            saved["fullRequest"] = auto.pending
+            workManager.enqueueUniqueWork(
+                BetaScanScheduler.MANUAL_WORK_NAME, androidx.work.ExistingWorkPolicy.KEEP, request,
+            ).result.addListener({ retireWhenFinished(request.id.toString()) }, { it.run() })
+        } else {
+            BetaScanScheduler.scanNow(workManager, sessionGeneration = session.generation)
+        }
     }
 
     /**
@@ -566,11 +623,16 @@ class ScanStatusViewModel @Inject constructor(
     /** Full re-scan: ignores freshness TTLs and re-checks every app. */
     fun fullScan() = requestScan(force = true)
 
-    fun cancel() {
-        // Cancelling ends the round: a pull still waiting for its list refresh
-        // must not bring the cancelled scan back.
+    fun cancel(shown: ScanUiState) {
+        val progress = shown.progress
+        if (progress != null) {
+            if (!progress.manual || runs.active(progress.token, signedInSession?.generation)?.cancel() != true) return
+        } else {
+            val id = shown.queued ?: return
+            if (id != state.value.queued) return
+            workManager.cancelWorkById(id)
+        }
         newScanRound()
-        workManager.cancelUniqueWork(BetaScanScheduler.MANUAL_WORK_NAME)
     }
 
     private fun newScanRound() {

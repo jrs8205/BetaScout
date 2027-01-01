@@ -34,6 +34,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.DateFormat
 import java.util.Date
 import org.jarsi.betascout.R
+import org.jarsi.betascout.ui.scan.ScanProgressStrip
+import org.jarsi.betascout.ui.scan.ScanStatusViewModel
+import org.jarsi.betascout.ui.scan.showStrip
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.domain.BetaLinkBuilder
 import org.jarsi.betascout.ui.components.AppIcon
@@ -42,11 +45,19 @@ import org.jarsi.betascout.ui.components.openUrl
 @Composable
 fun WatchlistScreen(
     onAppClick: (String) -> Unit,
+    scanViewModel: ScanStatusViewModel,
+    onOpenScan: (String) -> Unit,
     viewModel: WatchlistViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val scan by scanViewModel.state.collectAsStateWithLifecycle()
     WatchlistContent(
         uiState = uiState,
+        progress = {
+            if (scan.showStrip) ScanProgressStrip(
+                scan, { scanViewModel.cancel(scan) }, onOpenScan, Modifier.padding(horizontal = 16.dp),
+            )
+        },
         onAppClick = onAppClick,
         onCheckNow = viewModel::markChecked,
     )
@@ -56,11 +67,17 @@ fun WatchlistScreen(
 @Composable
 private fun WatchlistContent(
     uiState: WatchlistUiState,
+    progress: @Composable () -> Unit,
     onAppClick: (String) -> Unit,
     onCheckNow: (String) -> Unit,
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.watchlist_title)) }) },
+        topBar = {
+            Column {
+                TopAppBar(title = { Text(stringResource(R.string.watchlist_title)) })
+                progress()
+            }
+        },
     ) { padding ->
         when {
             uiState.isLoading -> Box(

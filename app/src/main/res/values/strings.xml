@@ -197,4 +197,19 @@
     <string name="account_signout_failed">Couldn’t finish signing out. Please try again.</string>
     <string name="account_clear_body">BetaScout will clear saved beta results for all accounts, the last scan summary, your local session and sign-in cookies. Sign in again and tap “%1$s” to get current results for installed apps.</string>
     <string name="account_clear_confirm">Clear data</string>
+    <string name="scan_title">Scan</string>
+    <string name="scan_complete">Scan complete</string>
+    <string name="scan_cancelled">Scan cancelled</string>
+    <string name="scan_check_failed">Check failed</string>
+    <string name="scan_failed_count">Failed</string>
+    <string name="scan_untouched">Not checked</string>
+    <string name="scan_repeated">Scan stopped after five consecutive failures.</string>
+    <string name="scan_limited">Google limited checks during this scan.</string>
+    <string name="scan_interrupted">Scan interrupted</string>
+    <string name="scan_finishing">Finishing scan…</string>
+    <string name="scan_processed">Processed %1$d of %2$d</string>
+    <string name="scan_eta_short">about %1$d s left</string>
+    <string name="scan_eta_long">about %1$d min %2$d s left</string>
+    <string name="scan_fraction">%1$d / %2$d</string>
+    <string name="scan_count">%1$s %2$d</string>
 </resources>

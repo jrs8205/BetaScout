@@ -12,6 +12,7 @@ class ScanAttempt(
     val generation: Long,
     val manual: Boolean,
     val full: Boolean,
+    var visibleAtAdmission: Boolean = true,
 ) {
     val token = UUID.randomUUID().toString()
     private val state = MutableStateFlow(ScanFrame())

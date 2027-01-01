@@ -63,6 +63,7 @@ import org.jarsi.betascout.R
 import org.jarsi.betascout.domain.AppBetaOverview
 import org.jarsi.betascout.ui.components.AppIcon
 import org.jarsi.betascout.ui.scan.ScanProgressStrip
+import org.jarsi.betascout.ui.scan.showStrip
 import org.jarsi.betascout.ui.scan.ScanStatusViewModel
 import org.jarsi.betascout.ui.scan.ScanUiState
 import org.jarsi.betascout.ui.scan.mainScreenNotice
@@ -72,6 +73,7 @@ import org.jarsi.betascout.ui.scan.scanNoticeText
 fun AppListScreen(
     onAppClick: (String) -> Unit,
     onAccountClick: () -> Unit,
+    onOpenScan: (String) -> Unit = {},
     onSignInClick: () -> Unit,
     viewModel: AppListViewModel = hiltViewModel(),
     scanViewModel: ScanStatusViewModel = hiltViewModel(),
@@ -109,7 +111,8 @@ fun AppListScreen(
             viewModel.refreshByUser(startScan)
         },
         onSettingsClick = onAccountClick,
-        onCancelScan = scanViewModel::cancel,
+        onCancelScan = { scanViewModel.cancel(scanState) },
+        onOpenScan = onOpenScan,
     )
 }
 
@@ -126,6 +129,7 @@ internal fun AppListContent(
     onPullRefresh: () -> Unit,
     onSettingsClick: () -> Unit,
     onCancelScan: () -> Unit,
+    onOpenScan: (String) -> Unit = {},
 ) {
     var searchOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -152,10 +156,11 @@ internal fun AppListContent(
         ) {
             // Scanning surfaces here only while it actually runs; the controls and
             // the idle summary live on the settings screen.
-            if (scanState.busy || scanState.cancelling) {
+            if (scanState.showStrip) {
                 ScanProgressStrip(
                     state = scanState,
                     onCancel = onCancelScan,
+                    onOpen = onOpenScan,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }

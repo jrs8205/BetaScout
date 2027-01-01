@@ -8,9 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import org.jarsi.betascout.R
 fun ScanProgressStrip(
     state: ScanUiState,
     onCancel: () -> Unit,
+    onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -38,57 +38,40 @@ fun ScanProgressStrip(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
     ) {
+        ProgressRow(state, onCancel, onOpen, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+    }
+}
+
+@Composable
+private fun ProgressRow(state: ScanUiState, cancel: () -> Unit, open: (String) -> Unit, modifier: Modifier) {
+    val live = state.progress
+    val frame = live?.view?.frame
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.weight(1f).then(if (live != null) Modifier.clickable { open(live.token) } else Modifier)
+                .padding(vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (state.cancelling) {
-                Text(
-                    text = stringResource(R.string.account_scan_cancelling),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else if (state.backgroundScanning) {
-                // No cancel action: only a manual run can be cancelled from here.
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                Text(
-                    text = stringResource(R.string.account_scan_background_running),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                val progress = state.progress
-                if (progress != null) {
-                    LinearProgressIndicator(
-                        progress = { progress.index / progress.total.toFloat() },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = if (progress != null) {
-                            stringResource(
-                                R.string.account_scan_progress,
-                                progress.index,
-                                progress.total,
-                                progress.currentLabel,
-                            )
-                        } else {
-                            stringResource(R.string.scan_card_starting)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
-                    )
-                    TextButton(onClick = onCancel) {
-                        Text(stringResource(R.string.account_scan_cancel))
-                    }
-                }
+            val current = frame?.current
+            val text = when {
+                frame?.cancelling == true || (live == null && state.cancelling) ->
+                    stringResource(R.string.account_scan_cancelling)
+                frame != null && current != null ->
+                    stringResource(R.string.account_scan_progress, frame.done + 1, frame.total, current.label)
+                frame?.targets != null -> stringResource(R.string.scan_finishing)
+                live?.manual == false -> stringResource(R.string.account_scan_background_running)
+                else -> stringResource(R.string.scan_card_starting)
+            }
+            Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+            if (frame?.targets != null) {
+                Text(stringResource(R.string.scan_fraction, frame.done, frame.total),
+                    style = MaterialTheme.typography.labelMedium)
+                ScanBar(frame)
+            }
+        }
+        if (live?.manual == true && frame?.canCancel == true || live == null && state.queued != null) {
+            TextButton(onClick = cancel, modifier = Modifier.weight(0.7f, fill = false)) {
+                Text(stringResource(R.string.account_scan_cancel))
             }
         }
     }
@@ -105,6 +88,7 @@ fun ScanStatusCard(
     state: ScanUiState,
     onScanNow: () -> Unit,
     onCancel: () -> Unit,
+    onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -119,51 +103,8 @@ fun ScanStatusCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when {
-                state.cancelling -> {
-                    Text(
-                        text = stringResource(R.string.account_scan_cancelling),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                state.backgroundScanning -> {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Text(
-                        text = stringResource(R.string.account_scan_background_running),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                state.busy -> {
-                    val progress = state.progress
-                    if (progress != null) {
-                        LinearProgressIndicator(
-                            progress = { progress.index / progress.total.toFloat() },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.account_scan_progress,
-                                progress.index,
-                                progress.total,
-                                progress.currentLabel,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    } else {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                        Text(
-                            text = stringResource(R.string.scan_card_starting),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.account_scan_cancel))
-                    }
-                }
-
+                state.showStrip -> ProgressRow(state, onCancel, onOpen, Modifier)
+                state.busy -> Text(stringResource(R.string.scan_finishing))
                 else -> {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

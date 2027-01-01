@@ -41,7 +41,6 @@ import org.jarsi.betascout.domain.PlaySession
 import org.jarsi.betascout.domain.ScanCandidate
 import org.jarsi.betascout.domain.ScanPolicy
 import org.jarsi.betascout.domain.ScanEvent
-import org.jarsi.betascout.domain.ScanProgress
 import org.jarsi.betascout.domain.ScanSummary
 import org.jarsi.betascout.domain.StatusTransition
 import org.jarsi.betascout.domain.UserBetaState
@@ -176,7 +175,6 @@ class DefaultAppRepository(
         cap: Int?,
         force: Boolean,
         onEvent: (ScanEvent) -> Unit,
-        onProgress: suspend (ScanProgress) -> Unit,
     ): Result<ScanSummary> = withContext(io) {
         // tryLock, not lock(): a scan queued behind a long manual run would re-hit
         // Google right after it finishes. The loser is rejected instead — the
@@ -236,9 +234,6 @@ class DefaultAppRepository(
                 val outcome = scraper.scrape(
                     due,
                     session,
-                    onProgress = { index, total, packageName ->
-                        onProgress(ScanProgress(index, total, labels[packageName] ?: packageName))
-                    },
                     onFailure = { pkg, stop -> onEvent(ScanEvent.Page(pkg, PageResult.Failed, stop)) },
                 ) { observation ->
                     val pkg = observation.packageName

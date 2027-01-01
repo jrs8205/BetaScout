@@ -69,6 +69,7 @@ fun AccountScreen(
     onSignInRequestConsumed: () -> Unit = {},
     viewModel: AccountViewModel = hiltViewModel(),
     scanViewModel: ScanStatusViewModel = hiltViewModel(),
+    onOpenScan: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Arriving from the "sign in again" notification: skip the settings page
@@ -135,7 +136,8 @@ fun AccountScreen(
                 ScanStatusCard(
                     state = scanState,
                     onScanNow = scanViewModel::scanNow,
-                    onCancel = scanViewModel::cancel,
+                    onCancel = { scanViewModel.cancel(scanState) },
+                    onOpen = onOpenScan,
                 )
                 if (scanState.lastScan != null && !sharePromptShown) {
                     SharePromptCard(

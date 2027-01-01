@@ -51,7 +51,6 @@ import org.jarsi.betascout.domain.InstalledAppInfo
 import org.jarsi.betascout.domain.KnownBetaStatus
 import org.jarsi.betascout.domain.LiveBetaStatus
 import org.jarsi.betascout.domain.ObservedMembership
-import org.jarsi.betascout.domain.ScanProgress
 import org.jarsi.betascout.domain.ScanEvent
 import org.jarsi.betascout.domain.PageResult
 import org.jarsi.betascout.domain.ScanEnd
@@ -817,7 +816,9 @@ class DefaultAppRepositoryTest {
         val fetched = mutableListOf<String>()
         onFetch = { fetched += it }
         val labels = mutableListOf<String>()
-        repo.refreshBetaStatus(session, force = true) { labels += it.currentLabel }.getOrThrow()
+        repo.refreshBetaStatus(session, force = true) { event ->
+            if (event is ScanEvent.Plan) labels += event.targets.map { it.label }
+        }.getOrThrow()
         assertEquals(listOf("a") + new.map { it.packageName } + "z", fetched)
         assertEquals(listOf("Alpha") + new.map { it.label } + "Zulu", labels)
     }
@@ -849,14 +850,11 @@ class DefaultAppRepositoryTest {
         val repo = repository()
         scanner.result = { listOf(app("com.a", "Alpha"), app("com.b", "Beta")) }
         repo.refreshApps()
-        val progress = mutableListOf<ScanProgress>()
-
-        repo.refreshBetaStatus(session) { progress += it }
-
-        assertEquals(
-            listOf(ScanProgress(1, 2, "Alpha"), ScanProgress(2, 2, "Beta")),
-            progress,
-        )
+        val events = mutableListOf<ScanEvent>()
+        repo.refreshBetaStatus(session) { events += it }.getOrThrow()
+        val plan = events.filterIsInstance<ScanEvent.Plan>().single()
+        assertEquals(listOf("Alpha", "Beta"), plan.targets.map { it.label })
+        assertEquals(plan.targets.map { it.packageName }, events.filterIsInstance<ScanEvent.Page>().map { it.packageName })
     }
 
     @Test
@@ -927,7 +925,7 @@ class DefaultAppRepositoryTest {
             assertFalse(repo.scanRunning.value)
             changes = it
         }) {
-            repo.refreshBetaStatus(session, force = true, onEvent = { store.publish(run, it, 1) })
+            repo.refreshBetaStatus(session, force = true) { store.publish(run, it, 1) }
         }
         assertNull(summary)
         assertEquals(LiveBetaStatus.OPEN, observationDao.get(ACCOUNT, "a")?.liveStatus)

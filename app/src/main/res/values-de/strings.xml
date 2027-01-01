@@ -194,4 +194,19 @@
     <string name="account_signout_failed">Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut.</string>
     <string name="account_clear_body">BetaScout löscht die gespeicherten Beta-Ergebnisse aller Konten, die letzte Scanübersicht, deine lokale Sitzung und die Anmeldecookies. Melde dich erneut an und tippe auf „%1$s“, um aktuelle Ergebnisse für installierte Apps zu erhalten.</string>
     <string name="account_clear_confirm">Daten löschen</string>
+    <string name="scan_title">Scan</string>
+    <string name="scan_complete">Scan abgeschlossen</string>
+    <string name="scan_cancelled">Scan abgebrochen</string>
+    <string name="scan_check_failed">Prüfung fehlgeschlagen</string>
+    <string name="scan_failed_count">Fehlgeschlagen</string>
+    <string name="scan_untouched">Nicht geprüft</string>
+    <string name="scan_repeated">Scan nach fünf Fehlern in Folge gestoppt.</string>
+    <string name="scan_limited">Google hat die Prüfungen während dieses Scans eingeschränkt.</string>
+    <string name="scan_interrupted">Scan unterbrochen</string>
+    <string name="scan_finishing">Scan wird abgeschlossen…</string>
+    <string name="scan_processed">%1$d von %2$d verarbeitet</string>
+    <string name="scan_eta_short">noch etwa %1$d s</string>
+    <string name="scan_eta_long">noch etwa %1$d min %2$d s</string>
+    <string name="scan_fraction">%1$d / %2$d</string>
+    <string name="scan_count">%1$s %2$d</string>
 </resources>

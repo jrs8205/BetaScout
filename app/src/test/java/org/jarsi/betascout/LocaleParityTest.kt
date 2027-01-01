@@ -12,6 +12,28 @@ import org.junit.Test
  */
 class LocaleParityTest {
 
+    @Test
+    fun `scan placeholders match all positions types and repetitions`() {
+        val formats = mapOf(
+            "account_scan_progress" to "1d 2d 3s",
+            "scan_fraction" to "1d 2d",
+            "scan_processed" to "1d 2d",
+            "scan_count" to "1s 2d",
+            "scan_eta_short" to "1d",
+            "scan_eta_long" to "1d 2d",
+        )
+        for (dir in localeDirs.keys + "values") {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            for ((key, expected) in formats) {
+                val line = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+                val args = Regex("%([0-9]+)[$]([a-zA-Z])").findAll(line)
+                    .map { it.groupValues[1] + it.groupValues[2] }.sorted().joinToString(" ")
+                assertEquals("$dir $key", expected, args)
+                assertEquals(expected.split(' ').size, line.count { it == '%' })
+            }
+        }
+    }
+
     private val localeDirs = mapOf(
         "values-de" to "de",
         "values-es" to "es",

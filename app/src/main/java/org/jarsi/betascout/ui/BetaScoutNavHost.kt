@@ -21,6 +21,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.hilt.navigation.compose.hiltViewModel
+import org.jarsi.betascout.ui.scan.ScanDestination
+import org.jarsi.betascout.ui.scan.ScanStatusViewModel
 import org.jarsi.betascout.R
 import org.jarsi.betascout.ui.account.AccountScreen
 import org.jarsi.betascout.ui.appdetail.AppDetailScreen
@@ -28,6 +34,7 @@ import org.jarsi.betascout.ui.applist.AppListScreen
 import org.jarsi.betascout.ui.watchlist.WatchlistScreen
 
 object Routes {
+    const val SCAN = "scan/{attemptId}"
     const val APPS = "apps"
     const val WATCHLIST = "watchlist"
     const val ACCOUNT = "account"
@@ -58,7 +65,15 @@ fun BetaScoutNavHost(
     onRequestSignIn: () -> Unit = {},
     onSignInRequestConsumed: () -> Unit = {},
 ) {
+    val scan: ScanStatusViewModel = hiltViewModel()
     val navController = rememberNavController()
+    fun open(token: String) {
+        val top = navController.currentBackStackEntry
+        if (top?.arguments?.getString("attemptId") == token ||
+            top?.savedStateHandle?.get<String>("bound") == token) return
+        navController.navigate("scan/$token")
+    }
+    val fromStrip: (String) -> Unit = { if (scan.live(it)) open(it) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = topLevelDestinations.any { it.route == currentRoute }
@@ -97,6 +112,8 @@ fun BetaScoutNavHost(
         ) {
             composable(Routes.APPS) {
                 AppListScreen(
+                    scanViewModel = scan,
+                    onOpenScan = fromStrip,
                     onAppClick = { navController.navigate(Routes.appDetail(it)) },
                     onAccountClick = { navController.navigate(Routes.ACCOUNT) },
                     onSignInClick = onRequestSignIn,
@@ -104,13 +121,24 @@ fun BetaScoutNavHost(
             }
             composable(Routes.ACCOUNT) {
                 AccountScreen(
+                    scanViewModel = scan,
+                    onOpenScan = fromStrip,
                     onBack = { navController.popBackStack() },
                     signInRequested = signInRequested,
                     onSignInRequestConsumed = onSignInRequestConsumed,
                 )
             }
             composable(Routes.WATCHLIST) {
-                WatchlistScreen(onAppClick = { navController.navigate(Routes.appDetail(it)) })
+                WatchlistScreen(
+                    onAppClick = { navController.navigate(Routes.appDetail(it)) },
+                    scanViewModel = scan,
+                    onOpenScan = fromStrip,
+                )
+            }
+            composable(Routes.SCAN) { entry ->
+                ScanDestination(scan, onBound = { entry.savedStateHandle["bound"] = it }, back = {
+                    if (navController.currentBackStackEntry == entry) navController.popBackStack()
+                })
             }
             composable(Routes.APP_DETAIL) {
                 AppDetailScreen(onBack = { navController.popBackStack() })
@@ -119,6 +147,12 @@ fun BetaScoutNavHost(
         // Declared after NavHost on purpose: NavHost attaches the graph during
         // composition, and navigating before that throws. singleTop keeps a
         // second tap (or a tap while already in settings) from stacking copies.
+        val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+        val admitted by scan.admitted.collectAsState()
+        val owner by scan.state.collectAsState()
+        LaunchedEffect(admitted, owner.sessionGeneration, lifecycle, signInRequested) {
+            if (!signInRequested) scan.automaticOpen(lifecycle == Lifecycle.State.RESUMED)?.let(::open)
+        }
         LaunchedEffect(signInRequested) {
             if (signInRequested) {
                 navController.navigate(Routes.ACCOUNT) { launchSingleTop = true }

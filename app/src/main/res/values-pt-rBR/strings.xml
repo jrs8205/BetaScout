@@ -194,4 +194,19 @@
     <string name="account_signout_failed">Não foi possível sair da conta. Tente novamente.</string>
     <string name="account_clear_body">O BetaScout vai apagar os resultados de betas de todas as contas, o resumo da última verificação, a sessão local e os cookies de login. Faça login novamente e toque em “%1$s” para atualizar os resultados dos apps instalados.</string>
     <string name="account_clear_confirm">Apagar dados</string>
+    <string name="scan_title">Verificação</string>
+    <string name="scan_complete">Verificação concluída</string>
+    <string name="scan_cancelled">Verificação cancelada</string>
+    <string name="scan_check_failed">Falha na verificação</string>
+    <string name="scan_failed_count">Falhas</string>
+    <string name="scan_untouched">Não verificado</string>
+    <string name="scan_repeated">Verificação interrompida após cinco falhas seguidas.</string>
+    <string name="scan_limited">O Google limitou as consultas durante a verificação.</string>
+    <string name="scan_interrupted">Verificação interrompida</string>
+    <string name="scan_finishing">Concluindo a verificação…</string>
+    <string name="scan_processed">%1$d de %2$d processados</string>
+    <string name="scan_eta_short">faltam cerca de %1$d s</string>
+    <string name="scan_eta_long">faltam cerca de %1$d min %2$d s</string>
+    <string name="scan_fraction">%1$d / %2$d</string>
+    <string name="scan_count">%1$s %2$d</string>
 </resources>

@@ -42,7 +42,7 @@ interface AppRepository {
 
     /** Scrapes the authenticated testing page for the installed apps that are due a
      *  check, recording live status and observed membership. Returns a run summary.
-     *  [onProgress] is invoked before each page fetch so the UI can show progress.
+     *  [onEvent] receives admission, plan and each committed result or failure.
      *  [cap] bounds the number of apps per run (for scheduled background scans);
      *  null scans everything due — the crawl delay still paces the requests.
      *  [force] ignores the freshness TTL so a user-initiated scan always re-checks
@@ -52,7 +52,6 @@ interface AppRepository {
         cap: Int? = null,
         force: Boolean = false,
         onEvent: (ScanEvent) -> Unit = {},
-        onProgress: suspend (ScanProgress) -> Unit = {},
     ): Result<ScanSummary>
 
     /** Re-checks a single app's testing page immediately, ignoring the freshness TTL —

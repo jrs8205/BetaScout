@@ -194,4 +194,19 @@
     <string name="account_signout_failed">La déconnexion a échoué. Réessayez.</string>
     <string name="account_clear_body">BetaScout effacera les résultats des bêtas de tous les comptes, le résumé de la dernière analyse, la session locale et les cookies de connexion. Reconnectez-vous et appuyez sur « %1$s » pour actualiser les résultats des applications installées.</string>
     <string name="account_clear_confirm">Effacer les données</string>
+    <string name="scan_title">Analyse</string>
+    <string name="scan_complete">Analyse terminée</string>
+    <string name="scan_cancelled">Analyse annulée</string>
+    <string name="scan_check_failed">Échec de la vérification</string>
+    <string name="scan_failed_count">Échecs</string>
+    <string name="scan_untouched">Non vérifiée</string>
+    <string name="scan_repeated">Analyse arrêtée après cinq échecs consécutifs.</string>
+    <string name="scan_limited">Google a limité les vérifications pendant cette analyse.</string>
+    <string name="scan_interrupted">Analyse interrompue</string>
+    <string name="scan_finishing">Fin de l’analyse…</string>
+    <string name="scan_processed">%1$d sur %2$d traitées</string>
+    <string name="scan_eta_short">encore environ %1$d s</string>
+    <string name="scan_eta_long">encore environ %1$d min %2$d s</string>
+    <string name="scan_fraction">%1$d / %2$d</string>
+    <string name="scan_count">%1$s %2$d</string>
 </resources>
