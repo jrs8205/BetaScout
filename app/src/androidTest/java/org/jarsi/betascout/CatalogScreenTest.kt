@@ -50,7 +50,8 @@ internal class CatalogSurface {
     val context = instrumentation.targetContext
     val settings = (context.applicationContext as BetaScoutApp).settings
 
-    private lateinit var host: MainActivity
+    lateinit var host: MainActivity
+        private set
     val decor: View get() = host.window.decorView
     fun hideKeyboard() = instrumentation.hideKeyboard(host)
 
@@ -80,6 +81,11 @@ internal class CatalogSurface {
             find(child, match)?.let { return it }
         }
         return null
+    }
+
+    fun visible(id: Int): AccessibilityNodeInfo? {
+        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
+        return find(root) { context.getString(id) in it.text?.toString().orEmpty().lines() }
     }
 
     fun await(match: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
@@ -205,16 +211,30 @@ class CatalogScreenTest {
                     return Rect().also { window.getBoundsInScreen(it) }.takeUnless { it.isEmpty }
                 }
                 val limit = SystemClock.uptimeMillis() + 5000
-                while (keyboard() == null && SystemClock.uptimeMillis() < limit) SystemClock.sleep(50)
-                // Wait for the keyboard and dialog animations to settle.
-                SystemClock.sleep(500)
-                val ime = requireNotNull(keyboard()) { "Enable the software keyboard for this run" }
-                for (id in listOf(R.string.catalog_save, R.string.catalog_cancel)) {
-                    val action = generateSequence(label(id)) { it.parent }.first { it.refresh() && it.isClickable }
-                    val bounds = Rect().also { action.getBoundsInScreen(it) }
-                    assertTrue(action.isEnabled && action.isVisibleToUser)
-                    assertTrue("Action $bounds above keyboard $ime",
-                        !bounds.isEmpty && bounds.top >= 0 && bounds.bottom <= ime.top)
+                fun actionBounds(id: Int): Rect? {
+                    val node = generateSequence(visible(id)) { it.parent }
+                        .firstOrNull { it.refresh() && it.isClickable } ?: return null
+                    if (!node.isVisibleToUser || !node.isEnabled) return null
+                    return Rect().also { node.getBoundsInScreen(it) }.takeUnless { it.isEmpty }
+                }
+                var last: List<Rect?>? = null
+                var stable = false
+                while (SystemClock.uptimeMillis() < limit) {
+                    val frame = CountDownLatch(1)
+                    decor.postOnAnimation { frame.countDown() }
+                    if (!frame.await(1, TimeUnit.SECONDS)) break
+                    val sample = listOf(keyboard(), actionBounds(R.string.catalog_save),
+                        actionBounds(R.string.catalog_cancel))
+                    if (null !in sample && sample == last) {
+                        stable = true
+                        break
+                    }
+                    last = sample
+                }
+                assertTrue("IME and actions did not settle. Last bounds $last", stable)
+                val (ime, save, cancel) = requireNotNull(last).requireNoNulls()
+                for (bounds in listOf(save, cancel)) {
+                    assertTrue("Action $bounds above keyboard $ime", bounds.top >= 0 && bounds.bottom <= ime.top)
                 }
                 click(R.string.catalog_cancel)
             }
