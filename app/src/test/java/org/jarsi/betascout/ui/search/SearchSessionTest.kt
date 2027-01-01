@@ -12,6 +12,36 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchSessionTest {
+    @Test fun unusedTabFocusExpiresOnEditOrPause() = runTest {
+        val session = SearchSession(backgroundScope, FakeAppRepository(), flowOf(null), "own",
+            StandardTestDispatcher(testScheduler))
+        session.openedTab()
+        session.edit("a")
+        assertFalse(session.takeTabFocus())
+        session.edit("")
+        session.openedTab()
+        session.pause()
+        assertFalse(session.takeTabFocus())
+    }
+
+    @Test fun onlyOpeningAnEmptySearchTabRequestsFocus() = runTest {
+        val s = SearchSession(backgroundScope, FakeAppRepository(), flowOf(null), "own",
+            StandardTestDispatcher(testScheduler))
+        assertFalse(s.takeTabFocus())
+        s.openedTab()
+        assertTrue(s.takeTabFocus())
+        s.resume(Locale.US)
+        s.pause()
+        s.resume(Locale.US)
+        assertFalse(s.takeTabFocus())
+        s.openedTab()
+        assertTrue(s.takeTabFocus())
+        s.edit("words")
+        s.openedTab()
+        assertFalse(s.takeTabFocus())
+        s.pause()
+    }
+
     @Test fun noMatchesBelongsOnlyToTheRankedQuery() = runTest {
         val catalog = CatalogIndex(CatalogServer(), null,
             mapOf("org.abc" to BetaProgramInfo("org.abc", "Abc")), emptyMap())

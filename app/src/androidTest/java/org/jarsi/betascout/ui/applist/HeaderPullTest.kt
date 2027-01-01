@@ -1,6 +1,5 @@
 package org.jarsi.betascout.ui.applist
 
-import org.jarsi.betascout.hideKeyboard
 import org.jarsi.betascout.awaitValue
 import org.jarsi.betascout.awaitScrollRest
 import org.jarsi.betascout.awaitStable
@@ -8,6 +7,7 @@ import org.jarsi.betascout.readFixture
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import org.jarsi.betascout.finishFixture
 import org.jarsi.betascout.withFixture
+import org.jarsi.betascout.hideKeyboard
 import org.jarsi.betascout.labelBounds
 import org.jarsi.betascout.gestureOn
 import android.content.Intent
@@ -160,15 +160,18 @@ class HeaderPullTest {
                     ObservedHeader {
                         AppListContent(
                             uiState = state.value, scanState = ScanUiState(),
-                            onAppClick = { clicks.incrementAndGet() }, onFiltersChange = {},
-                            onCloseSearch = {}, onSelectTab = { clicks.incrementAndGet() },
+                            onAppClick = { clicks.incrementAndGet() }, onFiltersChange = {
+                                state.value = state.value.copy(filters = it)
+                                clicks.incrementAndGet()
+                            },
+                            onSelectTab = { clicks.incrementAndGet() },
                             onSignInClick = {}, onRetry = {},
                             pullState = pullState,
                             onPullRefresh = {
                                 pulls.incrementAndGet()
                                 state.value = state.value.copy(isUserRefreshing = true)
                             },
-                            onSettingsClick = {}, onCancelScan = {},
+                            onCancelScan = {},
                         )
                     }
                 }
@@ -204,8 +207,30 @@ class HeaderPullTest {
             instrumentation.runOnMainSync { state.value = state.value.copy(isLoading = false) }
             locate(context.getString(emptyStateRes(AppListTab.AVAILABLE, AppFilters())))
             locate(context.getString(R.string.error_scan))
-            tap(context.getString(R.string.search_open))
-            pull(context.getString(R.string.filter_only_system))
+            val system = context.getString(R.string.filter_only_system)
+            val chip = listOf(R.string.tab_all, R.string.tab_not_joined, R.string.tab_joined,
+                R.string.tab_no_beta).firstNotNullOfOrNull {
+                bounds(context.getString(R.string.tab_with_count, context.getString(it), 0))
+            } ?: locate(system)
+            repeat(4) { gesture(width * 3 / 4, chip.centerY(), dx = -width / 2) }
+            pull(system)
+            fun toggle(expected: Boolean) {
+                val before = clicks.get()
+                tap(system)
+                host.awaitStable("System filter expected=$expected after $lastTouch", {
+                    "onlySystem=${state.value.filters.onlySystem}, clicks=${clicks.get()} (was $before), " +
+                        diagnostics()
+                }) {
+                    bounds(system)?.takeIf {
+                        clicks.get() == before + 1 && state.value.filters.onlySystem == expected
+                    }
+                }
+                assertEquals(lastTouch, before + 1, clicks.get())
+                assertEquals(lastTouch, expected, state.value.filters.onlySystem)
+            }
+            toggle(true)
+            toggle(false)
+            assertEquals(4, clicks.get())
         }
     }
 }

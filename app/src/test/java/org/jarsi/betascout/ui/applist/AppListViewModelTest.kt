@@ -339,7 +339,7 @@ class AppListViewModelTest {
     }
 
     @Test
-    fun `closing the search drops every filter the search panel can set`() = runTest {
+    fun systemToggleSurvivesMembershipChangesUntilCleared() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val repository = FakeAppRepository()
         // A user app and a launchable system app, neither with a beta.
@@ -354,15 +354,16 @@ class AppListViewModelTest {
         val viewModel = AppListViewModel(repository)
         backgroundScope.launch { viewModel.uiState.collect { } }
         viewModel.selectTab(AppListTab.ALL)
-        viewModel.updateFilters(AppFilters(query = "chr", onlySystem = true))
+        viewModel.updateFilters(AppFilters(onlySystem = true))
         advanceUntilIdle()
         assertEquals(1, viewModel.uiState.value.apps.size)
 
-        viewModel.closeSearch()
+        viewModel.selectTab(AppListTab.NONE)
         advanceUntilIdle()
-
-        // The "only system apps" chip lives inside the search panel; left on
-        // after closing, it would filter the list with no visible control.
+        assertTrue(viewModel.uiState.value.filters.onlySystem)
+        assertEquals("Chrome", viewModel.uiState.value.apps.single().app.label)
+        viewModel.updateFilters(AppFilters())
+        advanceUntilIdle()
         assertEquals(AppFilters(), viewModel.uiState.value.filters)
         assertEquals(2, viewModel.uiState.value.apps.size)
     }

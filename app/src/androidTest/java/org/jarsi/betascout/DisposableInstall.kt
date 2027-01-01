@@ -29,7 +29,7 @@ fun assumeDisposableInstall() {
 }
 
 /** One node of a window: its text (or content description) and widget class. */
-data class WindowNode(val label: String, val className: String)
+data class WindowNode(val label: String, val className: String, val selected: Boolean = false)
 
 /**
  * Every node of the window in front, if it is [packageName]'s; an empty list
@@ -45,7 +45,9 @@ fun Instrumentation.windowNodes(packageName: String): List<WindowNode> {
     pending.add(root)
     while (pending.isNotEmpty()) {
         val node = pending.removeLast()
+        if (!node.refresh()) continue
         nodes += WindowNode(
+            selected = node.isSelected || node.parent?.let { it.refresh() && it.isSelected } == true,
             label = (node.text ?: node.contentDescription ?: "").toString(),
             className = node.className?.toString().orEmpty(),
         )

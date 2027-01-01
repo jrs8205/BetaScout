@@ -111,9 +111,6 @@
 
     <!-- Account / membership sync -->
     <string name="account_title">Configurações</string>
-    <string name="settings_open">Configurações</string>
-    <string name="search_open">Abrir pesquisa</string>
-    <string name="search_close">Fechar pesquisa</string>
     <string name="search_clear">Limpar pesquisa</string>
     <string name="account_open">Conta</string>
     <string name="account_hint">Faça login com sua conta do Google para que o BetaScout possa ler suas próprias páginas de teste e detectar de quais betas você participa e se cada um está aberto ou lotado. Ele nunca entra em um beta por você.</string>
@@ -130,7 +127,6 @@
     <string name="account_scan_type_background">automática, em segundo plano</string>
     <string name="account_last_scan_label">Última verificação</string>
     <string name="account_connected">Conta do Google conectada</string>
-    <string name="tab_account">Conta</string>
     <string name="account_background_scan_title">Verificação automática em segundo plano</string>
     <string name="account_background_scan_body">Reconfere os status beta desatualizados a cada 6 horas enquanto você estiver conectado — você não precisa iniciar nada. Se nenhum status tiver vencido ainda, a execução não confere nada e a linha da última verificação não é atualizada.</string>
     <string name="account_full_scan_button">Verificar tudo</string>

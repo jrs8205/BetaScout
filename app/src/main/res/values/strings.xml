@@ -114,9 +114,6 @@
 
     <!-- Account / membership sync -->
     <string name="account_title">Settings</string>
-    <string name="settings_open">Settings</string>
-    <string name="search_open">Open search</string>
-    <string name="search_close">Close search</string>
     <string name="search_clear">Clear search</string>
     <string name="account_open">Account</string>
     <string name="account_hint">Sign in with your Google account so BetaScout can read your own testing pages and detect which betas you are in and whether each is open or full. It never joins on your behalf.</string>
@@ -133,7 +130,6 @@
     <string name="account_scan_type_background">automatic background scan</string>
     <string name="account_last_scan_label">Latest scan</string>
     <string name="account_connected">Google account connected</string>
-    <string name="tab_account">Account</string>
     <string name="account_background_scan_title">Automatic background scan</string>
     <string name="account_background_scan_body">Re-checks stale beta statuses about every 6 hours while you\'re signed in — you don\'t need to start it. If nothing has gone stale yet, a run checks nothing and the last-scan line doesn\'t update.</string>
     <string name="account_full_scan_button">Scan everything</string>

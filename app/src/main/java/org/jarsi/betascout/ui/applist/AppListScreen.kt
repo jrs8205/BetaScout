@@ -21,10 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,28 +29,18 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,7 +63,6 @@ import org.jarsi.betascout.ui.scan.scanNoticeText
 @Composable
 fun AppListScreen(
     onAppClick: (String) -> Unit,
-    onAccountClick: () -> Unit,
     onOpenScan: (String) -> Unit = {},
     onSignInClick: () -> Unit,
     viewModel: AppListViewModel = hiltViewModel(),
@@ -85,7 +70,7 @@ fun AppListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scanState by scanViewModel.state.collectAsStateWithLifecycle()
-    // The installed-app mirror only updates when this screen refreshes it. Coming
+    // Refresh the installed-app mirror on resume. Coming
     // back from the launcher after installing an app must pick the new app up
     // without a manual refresh tap.
     LifecycleResumeEffect(Unit) {
@@ -100,7 +85,6 @@ fun AppListScreen(
         scanState = scanState,
         onAppClick = onAppClick,
         onFiltersChange = viewModel::updateFilters,
-        onCloseSearch = viewModel::closeSearch,
         onSelectTab = viewModel::selectTab,
         onSignInClick = onSignInClick,
         onRetry = { viewModel.refreshByUser() },
@@ -115,7 +99,6 @@ fun AppListScreen(
             val startScan = scanViewModel.beginPullScan()
             viewModel.refreshByUser(startScan)
         },
-        onSettingsClick = onAccountClick,
         onCancelScan = { scanViewModel.cancel(scanState) },
         onOpenScan = onOpenScan,
     )
@@ -128,28 +111,19 @@ internal fun AppListContent(
     scanState: ScanUiState,
     onAppClick: (String) -> Unit,
     onFiltersChange: (AppFilters) -> Unit,
-    onCloseSearch: () -> Unit,
     onSelectTab: (AppListTab) -> Unit,
     onSignInClick: () -> Unit,
     onRetry: () -> Unit,
     onPullRefresh: () -> Unit,
-    onSettingsClick: () -> Unit,
     onCancelScan: () -> Unit,
     onOpenScan: (String) -> Unit = {},
     pullState: PullToRefreshState = rememberPullToRefreshState(),
 ) {
-    var searchOpen by rememberSaveable { mutableStateOf(false) }
-
     Column(Modifier.fillMaxSize()) {
-        HeaderRow(
-            searchOpen = searchOpen,
-            onToggleSearch = {
-                // Closing the search also clears it — query and filter chips —
-                // so the list never stays silently narrowed by a hidden control.
-                if (searchOpen) onCloseSearch()
-                searchOpen = !searchOpen
-            },
-            onSettingsClick = onSettingsClick,
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 16.dp, top = 4.dp),
         )
 
         // One indicator for every refresh the user starts by hand — a pull, or
@@ -173,15 +147,15 @@ internal fun AppListContent(
                 )
             }
 
-            if (searchOpen) {
-                SearchAndFilters(uiState.filters, onFiltersChange)
-            } else if (uiState.openBetas.isNotEmpty()) {
+            if (uiState.openBetas.isNotEmpty()) {
                 OpenBetasRail(apps = uiState.openBetas, onAppClick = onAppClick)
             }
 
             BetaTabs(
                 selected = uiState.selectedTab,
                 counts = uiState.counts,
+                filters = uiState.filters,
+                onFiltersChange = onFiltersChange,
                 onSelectTab = onSelectTab,
             )
 
@@ -326,42 +300,6 @@ private fun PullToRefresh(
     }
 }
 
-/** Compact top row: the wordmark plus search and settings — no app bar, so the
- *  content starts right below the status bar. */
-@Composable
-private fun HeaderRow(
-    searchOpen: Boolean,
-    onToggleSearch: () -> Unit,
-    onSettingsClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 4.dp, top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onToggleSearch) {
-            Icon(
-                imageVector = if (searchOpen) Icons.Default.Close else Icons.Default.Search,
-                contentDescription = stringResource(
-                    if (searchOpen) R.string.search_close else R.string.search_open,
-                ),
-            )
-        }
-        IconButton(onClick = onSettingsClick) {
-            Icon(
-                Icons.Default.Settings,
-                contentDescription = stringResource(R.string.settings_open),
-            )
-        }
-    }
-}
-
 /** Horizontal rail of betas that can be joined right now — the app's core promise. */
 @Composable
 private fun OpenBetasRail(apps: List<AppBetaOverview>, onAppClick: (String) -> Unit) {
@@ -402,8 +340,6 @@ private fun OpenBetasRail(apps: List<AppBetaOverview>, onAppClick: (String) -> U
 }
 
 private val betaTabs = listOf(
-    // Everything at once: a search should not depend on guessing which tab the
-    // app sits on.
     AppListTab.ALL to R.string.tab_all,
     AppListTab.AVAILABLE to R.string.tab_not_joined,
     AppListTab.JOINED to R.string.tab_joined,
@@ -416,6 +352,8 @@ private val betaTabs = listOf(
 private fun BetaTabs(
     selected: AppListTab,
     counts: Map<AppListTab, Int>,
+    filters: AppFilters,
+    onFiltersChange: (AppFilters) -> Unit,
     onSelectTab: (AppListTab) -> Unit,
 ) {
     Row(
@@ -446,61 +384,12 @@ private fun BetaTabs(
                 },
             )
         }
-    }
-}
-
-@Composable
-private fun SearchAndFilters(
-    filters: AppFilters,
-    onFiltersChange: (AppFilters) -> Unit,
-) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        TextField(
-            value = filters.query,
-            onValueChange = { onFiltersChange(filters.copy(query = it)) },
-            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-            placeholder = { Text(stringResource(R.string.search_hint)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            // Empties the query but keeps the search open and focused; the
-            // header's close button is the one that leaves the search.
-            trailingIcon = if (filters.query.isNotEmpty()) {
-                {
-                    IconButton(onClick = { onFiltersChange(filters.copy(query = "")) }) {
-                        Icon(
-                            Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.search_clear),
-                        )
-                    }
-                }
-            } else {
-                null
-            },
-            singleLine = true,
+        FilterChip(
+            selected = filters.onlySystem,
+            onClick = { onFiltersChange(filters.copy(onlySystem = !filters.onlySystem)) },
             shape = MaterialTheme.shapes.extraLarge,
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
+            label = { Text(stringResource(R.string.filter_only_system)) },
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                selected = filters.onlySystem,
-                onClick = { onFiltersChange(filters.copy(onlySystem = !filters.onlySystem)) },
-                shape = MaterialTheme.shapes.extraLarge,
-                label = { Text(stringResource(R.string.filter_only_system)) },
-            )
-        }
     }
 }
 

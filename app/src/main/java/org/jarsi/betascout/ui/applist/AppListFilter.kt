@@ -11,14 +11,12 @@ import org.jarsi.betascout.domain.UserBetaState
 import org.jarsi.betascout.domain.isRelevantApp
 
 data class AppFilters(
-    val query: String = "",
     val onlyBeta: Boolean = false,
     val onlyWatched: Boolean = false,
     val onlySystem: Boolean = false,
 )
 
 fun filterApps(rows: List<AppBetaOverview>, filters: AppFilters): List<AppBetaOverview> {
-    val query = filters.query.trim()
     return rows.asSequence()
         // Framework packages (no launcher, never store-updated) are never shown —
         // they are not apps to the user and have no Play page.
@@ -26,11 +24,6 @@ fun filterApps(rows: List<AppBetaOverview>, filters: AppFilters): List<AppBetaOv
         .filter { !filters.onlySystem || it.app.isSystem }
         .filter { !filters.onlyBeta || it.hasKnownBeta() }
         .filter { !filters.onlyWatched || it.userStatus?.watching == true }
-        .filter {
-            query.isEmpty() ||
-                it.app.label.contains(query, ignoreCase = true) ||
-                it.app.packageName.contains(query, ignoreCase = true)
-        }
         .toList()
 }
 
@@ -48,11 +41,11 @@ fun appsForTab(filteredRows: List<AppBetaOverview>, tab: AppListTab): List<AppBe
     return filteredRows.filter { it.betaMembership() == membership }
 }
 
-/** Whether the search panel is narrowing the list right now. */
-fun AppFilters.isActive(): Boolean = query.isNotBlank() || onlyBeta || onlyWatched || onlySystem
+/** Whether a filter is narrowing the list right now. */
+fun AppFilters.isActive(): Boolean = onlyBeta || onlyWatched || onlySystem
 
 /** The text an empty [tab] shows. The per-tab texts are statements about the
- *  user's apps ("you have not joined any yet"); when a search or filter emptied
+ *  user's apps ("you have not joined any yet"); when a filter emptied
  *  the tab they would be false, so the filters take the blame instead — and
  *  only then: an "All" tab that is empty with no filter on (the package read
  *  failed, say) gets a neutral text, not advice about filters nobody set. */

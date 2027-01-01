@@ -1,6 +1,14 @@
 package org.jarsi.betascout
 
 import android.content.Context
+import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.jarsi.betascout.data.settings.SessionStanding
+import org.jarsi.betascout.ui.BetaScoutNavHost
+import org.junit.Assume.assumeTrue
 import android.content.Intent
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -56,6 +64,64 @@ class SignInEntryPointsTest {
         assertFalse(context.packageManager.getActivityInfo(component, 0).exported)
     }
 
+    @Test fun leavingSettingsBeforeResumeDropsOnlyThatRequest() {
+        assumeDisposableInstall()
+        val fixture = CatalogSurface()
+        assumeTrue(runBlocking { fixture.settings.readSessionStanding() } == SessionStanding.SIGNED_OUT)
+        val requested = mutableStateOf(false)
+        val resumed = mutableStateOf(false)
+        try {
+            fixture.show({
+                // Hold the real navigation graph below RESUMED, independent
+                // of animation duration and device speed.
+                val owner = remember {
+                    object : LifecycleOwner {
+                        override val lifecycle = LifecycleRegistry(this)
+                    }
+                }
+                DisposableEffect(owner) {
+                    onDispose { owner.lifecycle.currentState = Lifecycle.State.DESTROYED }
+                }
+                val stage = if (resumed.value) Lifecycle.State.RESUMED else Lifecycle.State.STARTED
+                SideEffect { owner.lifecycle.currentState = stage }
+                CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                    BetaScoutNavHost(signInRequested = requested.value,
+                        onSignInRequestConsumed = { requested.value = false })
+                }
+            }) {
+                fun selected(id: Int) = awaitValue("Tab not selected: " + context.getString(id)) {
+                    instrumentation.windowNodes(context.packageName).firstOrNull {
+                        it.selected && it.label == context.getString(id)
+                    }
+                }
+                selected(R.string.tab_apps)
+                requested.value = true
+                selected(R.string.account_title)
+                label(R.string.account_signin)
+                assertTrue(requested.value)
+                click(R.string.tab_apps)
+                selected(R.string.tab_apps)
+                awaitValue("Request still pending after leaving Settings") { Unit.takeUnless { requested.value } }
+                resumed.value = true
+                awaitValue("Departing Settings still visible") {
+                    val nodes = instrumentation.windowNodes(context.packageName)
+                    Unit.takeIf { nodes.count { it.label == context.getString(R.string.account_title) } == 1 }
+                }
+                click(R.string.account_title)
+                selected(R.string.account_title)
+                label(R.string.account_signin)
+                assertFalse(instrumentation.windowNodes(context.packageName).showSignInPage())
+                requested.value = true
+                awaitValue("Second request did not open sign-in") {
+                    Unit.takeIf { instrumentation.windowNodes(context.packageName).showSignInPage() }
+                }
+                assertFalse(requested.value)
+            }
+        } finally {
+            runBlocking { fixture.settings.clearPlaySession() }
+        }
+    }
+
     @Test
     fun aSignInActionSentToTheLauncherActivityLeavesTheMainListOpen() {
         // The check is on what the user sees, and the main list is only on
@@ -77,22 +143,28 @@ class SignInEntryPointsTest {
                 .setAction("org.jarsi.betascout.action.SIGN_IN")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-        try {
-            val searchButton = context.getString(R.string.search_open)
-            val backButton = context.getString(R.string.back)
+        withFixture({
+            try { watcher.cancel() } finally { instrumentation.finishFixture(activity) }
+        }) {
+            val wordmark = context.getString(R.string.app_name)
+            val apps = context.getString(R.string.tab_apps)
+            val settings = context.getString(R.string.account_title)
+            val catalog = context.getString(R.string.catalog_server)
+            fun List<WindowNode>.showsApps() = any { it.label == wordmark } &&
+                any { it.selected && it.label == apps }
 
             fun look(): List<WindowNode> = instrumentation.windowNodes(context.packageName).also { nodes ->
                 // On every look, from the first: an accepted request can put
                 // these on screen before the main list was ever seen.
                 assertFalse("the sign-in page opened", nodes.showSignInPage())
-                assertFalse("the account screen opened", nodes.any { it.label == backButton })
+                assertFalse("the account screen opened", nodes.any { it.label == catalog || (it.label == settings && it.selected) })
             }
 
             // First the main list has to come up…
             val openBy = SystemClock.elapsedRealtime() + OPEN_TIMEOUT_MS
             var listUp = false
             while (!listUp && SystemClock.elapsedRealtime() < openBy) {
-                listUp = look().any { it.label == searchButton }
+                listUp = look().showsApps()
                 if (!listUp) SystemClock.sleep(100)
             }
             assertTrue("the main list did not open", listUp)
@@ -108,7 +180,7 @@ class SignInEntryPointsTest {
                 if (nodes.isNotEmpty()) {
                     assertTrue(
                         "the main list was replaced by another screen",
-                        nodes.any { it.label == searchButton },
+                        nodes.showsApps(),
                     )
                     looks++
                 }
@@ -116,9 +188,6 @@ class SignInEntryPointsTest {
             }
             assertTrue("the main list could not be watched ($looks looks)", looks >= 10)
             assertFalse("an intent to the launcher activity raised a sign-in request", requestSeen)
-        } finally {
-            activity.finish()
-            watcher.cancel()
         }
     }
 }

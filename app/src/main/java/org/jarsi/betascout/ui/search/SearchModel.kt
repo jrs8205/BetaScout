@@ -45,7 +45,20 @@ internal class SearchSession(
     private val display = MutableStateFlow(SearchState())
     val state = display.asStateFlow()
 
+    private var tabFocus = false
+
+    fun openedTab() {
+        tabFocus = query.value.isEmpty()
+    }
+
+    fun takeTabFocus(): Boolean {
+        val requested = tabFocus
+        tabFocus = false
+        return requested
+    }
+
     fun edit(text: String) {
+        tabFocus = false
         if (text == query.value) return
         query.value = text
         display.update {
@@ -96,6 +109,7 @@ internal class SearchSession(
     }
 
     fun pause() {
+        tabFocus = false
         visible?.cancel()
     }
 }

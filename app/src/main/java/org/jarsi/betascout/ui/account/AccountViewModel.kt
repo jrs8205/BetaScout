@@ -1,5 +1,6 @@
 package org.jarsi.betascout.ui.account
 
+import kotlinx.coroutines.ensureActive
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.ExistingWorkPolicy
@@ -101,17 +102,18 @@ class AccountViewModel @Inject constructor(
      *  until DataStore answers. Read without decrypting anything, and so that
      *  "could not be read" is not taken for "signed out" (see
      *  [opensSignInPage]). */
-    fun startLoginIfSignedOut() {
-        viewModelScope.launch {
-            val standing = settings.readSessionStanding()
-            if (opensSignInPage(standing, busy = _state.value.busy)) startLogin()
-        }
+    suspend fun startLoginIfSignedOut() {
+        if (_state.value.showLogin) return
+        val standing = settings.readSessionStanding()
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (opensSignInPage(standing, busy = _state.value.busy)) startLogin()
     }
 
     fun cancelLogin() = _state.update { it.copy(showLogin = false) }
 
     /** Called by the login WebView once it captures the account email and session cookies. */
     fun onLoginCaptured(email: String, cookieHeader: String) {
+        if (!_state.value.showLogin) return
         viewModelScope.launch {
             _state.update { it.copy(showLogin = false, busy = true, error = null, signOutFailed = false) }
             val saved = runCatching { settings.savePlaySession(email, cookieHeader) }

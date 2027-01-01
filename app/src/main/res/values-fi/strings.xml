@@ -111,9 +111,6 @@
 
     <!-- Account / membership sync -->
     <string name="account_title">Asetukset</string>
-    <string name="settings_open">Asetukset</string>
-    <string name="search_open">Avaa haku</string>
-    <string name="search_close">Sulje haku</string>
     <string name="search_clear">Tyhjennä haku</string>
     <string name="account_open">Tili</string>
     <string name="account_hint">Kirjaudu Google-tililläsi, jotta BetaScout voi lukea omat testisivusi ja tunnistaa mihin betoihin kuulut ja onko kukin auki vai täynnä. Se ei koskaan liity puolestasi.</string>
@@ -130,7 +127,6 @@
     <string name="account_scan_type_background">automaattinen taustaskannaus</string>
     <string name="account_last_scan_label">Viimeisin skannaus</string>
     <string name="account_connected">Google-tili yhdistetty</string>
-    <string name="tab_account">Tili</string>
     <string name="account_background_scan_title">Automaattinen taustaskannaus</string>
     <string name="account_background_scan_body">Tarkistaa vanhentuneet beta-tilat noin 6 tunnin välein, kun olet kirjautuneena — sitä ei tarvitse käynnistää itse. Jos minkään sovelluksen tieto ei ole ehtinyt vanhentua, ajo ei tarkista mitään eikä Viimeisin skannaus -rivi päivity.</string>
     <string name="account_full_scan_button">Skannaa kaikki</string>

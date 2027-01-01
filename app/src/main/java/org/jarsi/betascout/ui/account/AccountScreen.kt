@@ -75,11 +75,11 @@ fun AccountScreen(
     onOpenScan: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Arriving from the "sign in again" notification: skip the settings page
-    // and go straight to the sign-in page. Consumed at once, so coming back to
-    // this screen later (or rotating it) does not reopen the page.
-    LaunchedEffect(signInRequested) {
-        if (signInRequested) {
+    val scroll = rememberScrollState()
+    val lifecycle by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow
+        .collectAsStateWithLifecycle()
+    LaunchedEffect(signInRequested, lifecycle) {
+        if (signInRequested && lifecycle == androidx.lifecycle.Lifecycle.State.RESUMED) {
             viewModel.startLoginIfSignedOut()
             onSignInRequestConsumed()
         }
@@ -121,7 +121,7 @@ fun AccountScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -553,7 +553,7 @@ private fun GoogleLoginWebView(onCaptured: (String, String) -> Unit, onCancel: (
                         // (email)") is the one place the signed-in address reliably
                         // appears; the page source is full of other addresses.
                         view.evaluateJavascript(ACCOUNT_LABEL_SCRIPT) { raw ->
-                            onCaptured(capturedEmailOf(raw).orEmpty(), cookies)
+                            if (webView === view) onCaptured(capturedEmailOf(raw).orEmpty(), cookies)
                         }
                     }
                 }

@@ -219,39 +219,19 @@ class AppListFilterTest {
         assertEquals(R.string.empty_all, emptyStateRes(AppListTab.ALL, none))
 
         // "You have not marked any app as joined yet" would be a false statement
-        // about the user's apps when a search simply found nothing.
+        // about the user's apps when a filter hides the matching apps.
         for (tab in AppListTab.entries) {
-            assertEquals(R.string.empty_list, emptyStateRes(tab, AppFilters(query = "zzz")))
             assertEquals(R.string.empty_list, emptyStateRes(tab, AppFilters(onlySystem = true)))
         }
-        // Whitespace is not a search.
-        assertEquals(R.string.empty_joined, emptyStateRes(AppListTab.JOINED, AppFilters(query = "  ")))
     }
 
     @Test
-    fun `a search finds an app on the All tab whichever membership tab it sits on`() {
+    fun systemToggleChangesEveryTotal() {
         val rows = listOf(
-            row("com.whatsapp", label = "WhatsApp", betaStatus = KnownBetaStatus.OFTEN_FULL),
-            row("com.whatsnew", label = "Whats New"),
-            row("com.spotify", label = "Spotify"),
+            row("com.whatsapp", isSystem = true, hasLauncher = true, betaStatus = KnownBetaStatus.OFTEN_FULL),
+            row("com.spotify"),
         )
-
-        val filtered = filterApps(rows, AppFilters(query = "whats"))
-
-        assertEquals(
-            listOf("com.whatsapp", "com.whatsnew"),
-            appsForTab(filtered, AppListTab.ALL).map { it.app.packageName },
-        )
-    }
-
-    @Test
-    fun `tab counts follow the active search query`() {
-        val rows = listOf(
-            row("com.whatsapp", label = "WhatsApp", betaStatus = KnownBetaStatus.OFTEN_FULL),
-            row("com.spotify", label = "Spotify"),
-        )
-
-        val counts = tabCounts(filterApps(rows, AppFilters(query = "whats")))
+        val counts = tabCounts(filterApps(rows, AppFilters(onlySystem = true)))
 
         // Every tab is present so a chip never falls back to a guessed count.
         assertEquals(
@@ -329,19 +309,6 @@ class AppListFilterTest {
             listOf("com.watched"),
             filterApps(rows, AppFilters(onlyWatched = true)).map { it.app.packageName },
         )
-    }
-
-    @Test
-    fun `query matches label and package name case-insensitively`() {
-        val rows = listOf(
-            row("com.whatsapp", label = "WhatsApp"),
-            row("org.telegram.messenger", label = "Telegram"),
-        )
-
-        assertEquals(1, filterApps(rows, AppFilters(query = "whats")).size)
-        assertEquals(1, filterApps(rows, AppFilters(query = "TELEGRAM")).size)
-        assertEquals(1, filterApps(rows, AppFilters(query = "messenger")).size)
-        assertEquals(0, filterApps(rows, AppFilters(query = "signal")).size)
     }
 
     @Test

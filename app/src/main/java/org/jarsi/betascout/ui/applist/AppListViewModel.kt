@@ -185,11 +185,4 @@ class AppListViewModel @Inject constructor(
     fun updateFilters(newFilters: AppFilters) {
         filters.value = newFilters
     }
-
-    /** Closing the search panel drops everything it can set — the query and the
-     *  filter chips alike — so the list is never narrowed by a control that is
-     *  no longer on screen. */
-    fun closeSearch() {
-        filters.value = AppFilters()
-    }
 }

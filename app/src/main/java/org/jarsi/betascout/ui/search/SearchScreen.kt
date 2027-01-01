@@ -37,7 +37,7 @@ internal fun SearchScreen(session: SearchSession, open: (String) -> Unit) {
         session.resume(locale)
         onPauseOrDispose { session.pause() }
     }
-    SearchContent(state, locale, session::edit, open)
+    SearchContent(state, locale, session::edit, open, takeFocus = session::takeTabFocus)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +47,7 @@ internal fun SearchContent(
     locale: Locale,
     edit: (String) -> Unit,
     open: (String) -> Unit,
+    takeFocus: () -> Boolean = { false },
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
@@ -55,7 +56,7 @@ internal fun SearchContent(
     val matches = state.matches
     val sheet = matches.sheet(selected)
     LaunchedEffect(sheet) { if (sheet == null) selected = null }
-    LaunchedEffect(Unit) { if (state.query.isEmpty()) focus.requestFocus() }
+    LaunchedEffect(Unit) { if (takeFocus()) focus.requestFocus() }
     Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 12.dp)) {
         // Field contents stay in the task's model only.
         CompositionLocalProvider(LocalSaveableStateRegistry provides null) {

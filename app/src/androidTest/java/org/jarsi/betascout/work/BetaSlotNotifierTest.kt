@@ -1,5 +1,7 @@
 package org.jarsi.betascout.work
 
+import org.jarsi.betascout.finishFixture
+import org.jarsi.betascout.withFixture
 import android.Manifest
 import android.app.ActivityOptions
 import android.app.NotificationManager
@@ -215,7 +217,7 @@ class BetaSlotNotifierTest {
 
             val activity = monitor.waitForActivityWithTimeout(10_000)
             assertNotNull("tapping the notification did not open the app", activity)
-            try {
+            withFixture({ instrumentation.finishFixture(activity) }) {
                 assertTrue("tapping the notification raised no sign-in request", requestSeen)
                 // The request alone proves nothing about the rest of the way:
                 // the navigation to the account screen and the opening of the
@@ -228,12 +230,27 @@ class BetaSlotNotifierTest {
                     if (!signInPageShown) SystemClock.sleep(100)
                 }
                 assertTrue("the sign-in page did not open", signInPageShown)
-            } finally {
-                activity.finish()
+                val page = instrumentation.windowNodes(context.packageName)
+                assertFalse(page.any { it.label == context.getString(R.string.tab_search) })
+                assertFalse(SignInRequests.pending.value)
+                fun awaitLabel(id: Int) {
+                    repeat(100) {
+                        if (instrumentation.windowNodes(context.packageName).any {
+                                it.label == context.getString(id)
+                            }) return
+                        SystemClock.sleep(50)
+                    }
+                    error("Missing " + context.resources.getResourceEntryName(id))
+                }
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                awaitLabel(R.string.account_signin)
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                awaitLabel(R.string.app_name)
             }
         } finally {
             instrumentation.removeMonitor(monitor)
             watcher.cancel()
+            runBlocking { settings.clearPlaySession() }
         }
     }
 

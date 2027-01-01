@@ -51,6 +51,14 @@ class SearchIndexTest {
         }
     }
 
+    @Test fun phoneMatchesIgnoreMembershipAndUsePackageOrLabel() = runTest {
+        val apps = listOf(app("org.telegram.messenger"), app("org.second").copy(betaProgram = null))
+        val index = SearchIndex(apps, null, "org.self")
+        assertEquals(2, index.search("PHONE", fi).phone.size)
+        assertEquals("org.telegram.messenger", index.search("MESSENGER", fi).phone.single().pkg)
+        assertTrue(index.search("signal", fi).phone.isEmpty())
+    }
+
     @Test fun dateIsAnEpochDayAndCanBeAbsent() {
         assertEquals("31.12.2026", verifiedDate(20818, fi))
         assertEquals("Jan 1, 1970", verifiedDate(0, Locale.US))

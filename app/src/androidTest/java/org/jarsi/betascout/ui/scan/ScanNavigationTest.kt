@@ -1,8 +1,16 @@
 package org.jarsi.betascout.ui.scan
 
 import org.jarsi.betascout.awaitValue
+import org.jarsi.betascout.awaitScrollRest
+import org.jarsi.betascout.awaitStable
+import org.jarsi.betascout.ui.Routes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import org.jarsi.betascout.finishFixture
 import org.jarsi.betascout.withFixture
+import org.jarsi.betascout.hideKeyboard
+import org.jarsi.betascout.assertKeyboardAbsent
 import org.jarsi.betascout.labelBounds
 import org.jarsi.betascout.gestureOn
 import org.jarsi.betascout.awaitDraw
@@ -28,6 +36,7 @@ import androidx.compose.ui.platform.LocalDensity
 import org.jarsi.betascout.ui.theme.BetaScoutTheme
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -46,6 +55,7 @@ import org.jarsi.betascout.work.scanPost
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
@@ -69,24 +79,27 @@ class ScanNavigationTest {
     private val height get() = context.resources.displayMetrics.heightPixels
     private val calls = AtomicInteger()
     private lateinit var host: MainActivity
+    private var lastTouch = "none"
 
     // Inspect unmerged geometry on the UI thread. Decorative icons need
     // no spoken description or extra accessibility focus for these checks.
-    private data class Node(val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean, val selected: Boolean?)
+    private data class Node(val depth: Int, val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean,
+        val selected: Boolean?, val click: (() -> Boolean)?)
 
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     private fun nodes(): List<Node> {
         val result = mutableListOf<Node>()
-        fun walk(node: SemanticsNode) {
+        fun walk(node: SemanticsNode, depth: Int = 0) {
+            if (!node.layoutInfo.isAttached || !node.layoutInfo.isPlaced) return
             val bounds = node.boundsInWindow
             val rect = Rect(bounds.left.toInt(), bounds.top.toInt(), bounds.right.toInt(), bounds.bottom.toInt())
             if (!rect.isEmpty) {
                 val text = node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
                 val tag = node.config.getOrNull(SemanticsProperties.TestTag)
-                result.add(Node(text, tag, rect, node.size.width > rect.width() + 1 || node.size.height > rect.height() + 1,
-                    node.config.getOrNull(SemanticsProperties.Selected)))
+                result.add(Node(depth, text, tag, rect, node.size.width > rect.width() + 1 || node.size.height > rect.height() + 1,
+                    node.config.getOrNull(SemanticsProperties.Selected), node.config.getOrNull(SemanticsActions.OnClick)?.action))
             }
-            node.children.forEach(::walk)
+            node.children.forEach { walk(it, depth + 1) }
         }
         fun visit(view: View) {
             if (view is ViewRootForTest) walk(view.semanticsOwner.unmergedRootSemanticsNode)
@@ -126,15 +139,40 @@ class ScanNavigationTest {
 
     private fun bounds(label: String, topHalf: Boolean = false) = host.labelBounds(topHalf)[label]
 
-    private fun locate(label: String, topHalf: Boolean = false): Rect =
-        awaitValue("Missing $label") { bounds(label, topHalf) }
+    private fun screen(): String {
+        val tags = nodes().mapNotNull { it.tag }.distinct()
+        return "tags=$tags, last touch=$lastTouch, candidates=${host.labelBounds()}"
+    }
 
-    private fun gesture(x: Int, y: Int, dx: Int = 0, dy: Int = 0) =
+    private fun destination(route: String) {
+        host.awaitStable("Only $route visible", ::screen) {
+            readFixture("destination $route") {
+                val shown = nodes().mapNotNull { it.tag }.filter { it.startsWith("destinations:") }
+                Unit.takeIf { host.hasWindowFocus() && shown == listOf("destinations:$route") }
+            }
+        }
+    }
+
+    private fun locate(label: String, topHalf: Boolean = false): Rect =
+        host.awaitStable("Locate '$label'", ::screen) { bounds(label, topHalf) }
+
+    private fun gesture(x: Int, y: Int, dx: Int = 0, dy: Int = 0) {
+        lastTouch = "($x,$y) delta=($dx,$dy)"
         instrumentation.gestureOn(host, x, y, dx, dy)
+    }
+
+    private fun touch(name: String, target: Rect) {
+        lastTouch = "$name $target"
+        instrumentation.gestureOn(host, target.centerX(), target.centerY())
+    }
 
     private fun tap(label: String) {
-        val target = locate(label)
-        gesture(target.centerX(), target.centerY())
+        touch(label, locate(label))
+    }
+
+    private fun enterScan(label: String) {
+        tap(label)
+        destination(Routes.SCAN)
     }
 
     private fun inject(manual: Boolean = false, installedIndex: Int? = null, check: (ScanAttempt) -> Unit) {
@@ -164,6 +202,7 @@ class ScanNavigationTest {
                 }
                 app.scanRuns.publish(run, ScanEvent.Plan(plan), 1)
                 // Wait for this specific injection in the real host, before any tap.
+                destination(Routes.APPS)
                 locate(checking(0))
                 check(run)
             }
@@ -191,27 +230,184 @@ class ScanNavigationTest {
         val show = context.getString(R.string.scan_show)
         for (watch in listOf(false, true)) {
             if (watch) {
-                tap(context.getString(R.string.tab_watchlist))
+                tapTab("watchlist")
                 locate(context.getString(R.string.watchlist_title), topHalf = true)
             }
             locate(checking(0))
             locate(context.getString(R.string.account_scan_cancel))
-            tap(show)
+            enterScan(show)
             locate(context.getString(R.string.scan_title))
             locate("Sample 0")
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            destination(if (watch) Routes.WATCHLIST else Routes.APPS)
             locate(checking(0))
             locate(show)
             if (watch) locate(context.getString(R.string.watchlist_title), topHalf = true)
-            else locate(context.getString(R.string.tab_apps))
+            else locate(context.getString(R.string.app_name))
         }
         assertEquals(0, calls.get())
+    }
+
+    private fun tapTab(route: String) {
+        waitForNode { it.tag == "tab:$route" }
+        instrumentation.hideKeyboard(host)
+        tapNode { it.tag == "tab:$route" }
+        destination(route)
+    }
+
+    private fun selected(route: String, dismiss: Boolean = true) {
+        destination(route)
+        waitForNode("selected tab $route") { it.tag == "tab:$route" && it.selected == true }
+        if (route == "search") {
+            waitForNode { it.tag == "query" }
+            if (dismiss) instrumentation.hideKeyboard(host)
+        }
+    }
+
+    @Test fun settingsScanReturnsAndTabBackGoesToApps() = inject(manual = true) {
+        tapTab("account")
+        selected("account")
+        val show = context.getString(R.string.scan_show)
+        host.awaitScrollRest("Settings progress card")
+        repeat(5) { if (bounds(show) == null) scrollList(true) }
+        val button = waitForNode("Settings Show scan") { it.tag == "progress_show" && !it.clipped }
+        val target = locate(show)
+        assertTrue("Show scan $target outside ${button.rect}", button.rect.contains(target.centerX(), target.centerY()))
+        touch(show, target)
+        destination(Routes.SCAN)
+        locate("Sample 0")
+        tap(context.getString(R.string.back))
+        selected("account")
+        locate(show)
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        selected("apps")
+        locate(context.getString(R.string.app_name))
+    }
+
+    @Test fun doubleRowClickOpensOneDetailFromAppsAndWatchlist() {
+        assumeDisposableInstall()
+        assumeTrue(runBlocking { app.settings.readSessionStanding() } == SessionStanding.SIGNED_OUT)
+        val pkg = "com.android.settings"
+        val pm = context.packageManager
+        val name = pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString()
+        // Seed both lists before the host starts observing them. Restore the
+        // exact previous mark (including absence) after the host has closed.
+        val db = org.jarsi.betascout.di.AppModule.provideDatabase(context)
+        withFixture({ db.close() }) {
+            val dao = db.userBetaStatusDao()
+            val before = runBlocking { dao.get(pkg) }
+            withFixture({
+                if (before == null) db.openHelper.writableDatabase.execSQL(
+                    "DELETE FROM user_beta_status WHERE packageName = ?", arrayOf(pkg),
+                ) else runBlocking { dao.upsert(before) }
+                assertEquals(before, runBlocking { dao.get(pkg) })
+            }) {
+                runBlocking { dao.edit(pkg) { it.copy(state = UserBetaState.JOINED, watching = true) } }
+                inject {
+                    val joined = context.getString(R.string.tab_joined)
+                    waitForNode("Joined tab") { it.text?.startsWith("$joined (") == true }
+                    readFixture("select Joined") {
+                        val tree = nodes()
+                        val tab = tree.single { it.text?.startsWith("$joined (") == true }
+                        val chip = tree.single { it.click != null && it.rect.contains(tab.rect) }
+                        assertTrue(requireNotNull(chip.click)())
+                    }
+                    doubleRowAndBack(Routes.APPS, name, R.string.status_line_joined, pkg)
+                    tapTab(Routes.WATCHLIST)
+                    doubleRowAndBack(Routes.WATCHLIST, name, R.string.check_now, pkg)
+                }
+            }
+        }
+    }
+
+    private fun doubleRowAndBack(route: String, name: String, marker: Int, pkg: String) {
+        selected(route)
+        val label = context.getString(marker)
+        fun row(): Node? {
+            val tree = nodes()
+            val matches = tree.filter { node ->
+                node.click != null && !node.clipped &&
+                    tree.any { it.text == name && node.rect.contains(it.rect) } &&
+                    tree.any { it.text == label && node.rect.contains(it.rect) }
+            }
+            check(matches.size <= 1) { "Ambiguous $route row for $name: ${matches.map { it.rect }}" }
+            return matches.singleOrNull()
+        }
+        val placed = host.awaitStable("$name in $route", ::screen) { row()?.rect }
+        readFixture("double row click from $route") {
+            val click = requireNotNull(row()?.takeIf { it.rect == placed }?.click) { screen() }
+            lastTouch = "double $route row $placed"
+            assertTrue(lastTouch, click())
+            assertTrue(lastTouch, click())
+        }
+        destination(Routes.APP_DETAIL)
+        waitForNode("detail for $pkg") { it.text?.startsWith("$pkg · ") == true }
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        selected(route)
+        host.awaitStable("return to $name in $route", ::screen) { row()?.rect }
+    }
+
+    @Test fun doubleDetailArrowReturnsOnlyToSearch() = inject {
+        tapTab("search")
+        selected("search")
+        val fixture = org.jarsi.betascout.CatalogSurface()
+        val pkg = "com.android.settings"
+        val args = android.os.Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, pkg)
+        }
+        assertTrue(fixture.await { it.isEditable }.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args))
+        instrumentation.hideKeyboard(host)
+        waitForNode { it.tag == "result:$pkg" }
+        tapNode { it.tag == "result:$pkg" }
+        destination(Routes.APP_DETAIL)
+        waitForNode { it.text?.startsWith("$pkg · ") == true }
+        val arrow = locate(context.getString(R.string.back))
+        // The departing screen can also cover this point. Resolve the
+        // innermost action on the settled detail and invoke it twice atomically.
+        readFixture("double detail arrow") {
+            val tree = nodes()
+            val actions = tree.filter { it.click != null && it.rect.contains(arrow.centerX(), arrow.centerY()) }
+            val depth = actions.maxOfOrNull { it.depth }
+            lastTouch = "Back $arrow, actions=${actions.map { it.depth to it.rect }}"
+            val click = actions.singleOrNull { it.depth == depth }?.click
+            check(click != null && tree.any { it.tag == "destinations:${Routes.APP_DETAIL}" }) { screen() }
+            assertTrue(lastTouch, click())
+            assertTrue(lastTouch, click())
+        }
+        selected("search")
+        fixture.await { it.isEditable && pkg in it.text?.toString().orEmpty() }
+    }
+
+    @Test fun searchSurvivesTabsAndBackWithoutReopeningChildren() = inject {
+        tapTab("search")
+        selected("search")
+        val fixture = org.jarsi.betascout.CatalogSurface()
+        val args = android.os.Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "org.fixture")
+        }
+        assertTrue(fixture.await { it.isEditable }.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args))
+        fun checkQuery() {
+            fixture.await { it.isEditable && "org.fixture" in it.text?.toString().orEmpty() }
+            instrumentation.hideKeyboard(host)
+        }
+        checkQuery()
+        tapTab("watchlist")
+        selected("watchlist")
+        tapTab("search")
+        checkQuery()
+        gesture(1, height / 2, dx = width / 2)
+        selected("apps")
+        tapTab("search")
+        checkQuery()
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        selected("apps")
+        locate(context.getString(R.string.app_name))
     }
 
     @Test
     fun periodicProgressOffersOnlyShowScan() = inject {
         assertNull(bounds(context.getString(R.string.account_scan_cancel)))
-        tap(context.getString(R.string.scan_show))
+        enterScan(context.getString(R.string.scan_show))
         locate(context.getString(R.string.scan_title))
         locate("Sample 0")
     }
@@ -244,11 +440,11 @@ class ScanNavigationTest {
 
     @Test
     fun browsingEarlierResultsPausesFollowingUntilUserReturns() = inject { run ->
-        tap(checking(0))
+        enterScan(checking(0))
         locate(context.getString(R.string.scan_title))
         advance(run, 36)
         locate("Sample 36")
-        SystemClock.sleep(400)
+        host.awaitScrollRest("following Sample 36")
         scrollList(false)
         locate(checking(36))
         val visible = host.labelBounds()
@@ -315,7 +511,7 @@ class ScanNavigationTest {
     fun currentRowFollowsAndPeriodicCancelIsAcceptedOnce() = inject { run ->
         val cancel = context.getString(R.string.account_scan_cancel)
         assertNull(bounds(cancel))
-        tap(checking(0))
+        enterScan(checking(0))
         locate(context.getString(R.string.scan_title))
         advance(run, 1)
         val full = PageResult.Stored(LiveBetaStatus.FULL, ObservedMembership.NOT_JOINED)
@@ -349,32 +545,48 @@ class ScanNavigationTest {
         locate(context.getString(R.string.scan_untouched))
         assertEquals(79, run.frame.value.done)
         gesture(c.centerX(), c.centerY())
+        destination(Routes.APPS)
         locate(context.getString(R.string.tab_watchlist))
     }
 
-    private fun waitForNode(match: (Node) -> Boolean): Node {
-        return awaitValue("Expected node missing from the current layout") { nodes().firstOrNull(match) }
+    private fun waitForNode(reason: String = "node", match: (Node) -> Boolean): Node {
+        val until = SystemClock.uptimeMillis() + 15_000
+        do {
+            val candidates = nodes().filter(match)
+            check(candidates.size <= 1) {
+                "Ambiguous $reason: ${candidates.map { it.text to it.rect }}. ${screen()}"
+            }
+            candidates.singleOrNull()?.let { return it }
+            host.awaitDraw(reason)
+        } while (SystemClock.uptimeMillis() < until)
+        error("Missing $reason after 15000 ms. ${screen()}")
     }
 
     private fun tapNode(match: (Node) -> Boolean) {
-        val rect = waitForNode(match).rect
-        gesture(rect.centerX(), rect.centerY())
+        val node = waitForNode("tap target", match)
+        touch(node.tag ?: node.text.orEmpty(), node.rect)
     }
 
     private fun openScan() {
-        tap(context.getString(R.string.scan_show))
+        enterScan(context.getString(R.string.scan_show))
         locate(context.getString(R.string.scan_title))
         locate("Sample 0")
     }
 
     private fun detailAndBack(way: Int, index: Int) {
-        tapNode { it.text == sampleName(index) }
-        waitForNode { it.text?.startsWith("com.android.settings · ") == true }
+        host.awaitScrollRest("open Sample $index, return method $way")
+        tapNode { it.text == sampleName(index) && !it.clipped }
+        destination(Routes.APP_DETAIL)
+        waitForNode("detail for Sample $index, return method $way") {
+            it.text?.startsWith("com.android.settings · ") == true
+        }
         when (way) {
             0 -> tap(context.getString(R.string.back))
             1 -> gesture(1, height / 2, dx = width / 2)
             else -> instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         }
+        destination(Routes.SCAN)
+        host.awaitScrollRest("scan after detail, return method $way")
         locate(context.getString(R.string.scan_title))
         awaitValue("Detail still covers the scan") {
             Unit.takeIf { nodes().none { it.text?.startsWith("com.android.settings · ") == true } }
@@ -459,7 +671,7 @@ class ScanNavigationTest {
     }
 
     @Test
-    fun postedTapOpensOverWatchlistOnceAndPublicVersionHidesProgress() = inject(manual = true) { run ->
+    fun postedTapOpensOverWatchlistOnceAndPublicVersionHidesProgress() = inject(manual = true, installedIndex = 0) { run ->
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -467,18 +679,16 @@ class ScanNavigationTest {
         }
         val manager = context.getSystemService(NotificationManager::class.java)
         val watch = context.getString(R.string.watchlist_title)
-        tap(context.getString(R.string.tab_watchlist))
+        tapTab("watchlist")
         locate(watch, topHalf = true)
         val post = requireNotNull(scanPost(true, run.frame.value.project()))
         val info = context.scanForeground(run.workId, post, run.token)
         val tag = "fixture.scan"
         try {
             manager.notify(tag, info.notificationId, info.notification)
-            val deadline = SystemClock.elapsedRealtime() + 5000
-            while (manager.activeNotifications.none { it.tag == tag } && SystemClock.elapsedRealtime() < deadline) {
-                SystemClock.sleep(50)
+            val actual = awaitValue("Missing scan notification $tag", 5_000) {
+                manager.activeNotifications.singleOrNull { it.tag == tag }?.notification
             }
-            val actual = manager.activeNotifications.single { it.tag == tag }.notification
             assertEquals(checking(0), actual.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
             assertEquals(80, actual.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
             assertEquals(0, actual.extras.getInt(Notification.EXTRA_PROGRESS))
@@ -490,14 +700,69 @@ class ScanNavigationTest {
             assertNull(public.contentIntent)
             val tap = requireNotNull(actual.contentIntent)
             tap.send()
+            destination(Routes.SCAN)
             locate(context.getString(R.string.scan_title))
             locate("Sample 0")
-            tap.send()
-            host.awaitDraw("second notification tap")
-            SystemClock.sleep(500)
+            // The destination is already Scan. Observe the second request
+            // being offered and consumed before testing the back stack.
+            runBlocking {
+                val pending = app.scanRuns.taps.pending
+                val offered = async(Dispatchers.Unconfined) { pending.first { it == run.token } }
+                tap.send()
+                host.awaitStable("second notification consumed", ::screen) {
+                    Unit.takeIf { offered.isCompleted && pending.value == null }
+                }
+            }
+            destination(Routes.SCAN)
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            destination(Routes.WATCHLIST)
             locate(watch, topHalf = true)
             locate(checking(0))
+            for ((label, route) in listOf(R.string.tab_search to "search", R.string.account_title to "account")) {
+                tapTab(route)
+                selected(route, dismiss = false)
+                val fixture = org.jarsi.betascout.CatalogSurface()
+                if (route == "search") fixture.await { it.isEditable && it.isFocused }
+                tap.send()
+                destination(Routes.SCAN)
+                locate(context.getString(R.string.scan_title))
+                locate("Sample 0")
+                if (route == "search") {
+                    awaitValue("Search still present behind the scan") {
+                        Unit.takeIf { nodes().none { it.tag == "query" } }
+                    }
+                    instrumentation.hideKeyboard(host)
+                }
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                selected(route, dismiss = false)
+                val tab = waitForNode { it.tag == "tab:$route" }
+                waitForNode("label in $route tab") {
+                    it.text == context.getString(label) && tab.rect.contains(it.rect)
+                }
+                if (route == "search") {
+                    awaitValue("Scan still present after Back to Search") {
+                        Unit.takeIf { nodes().none { it.tag == "scan_list" } }
+                    }
+                    host.awaitDraw("Search return")
+                    assertFalse("Search refocused on Back", fixture.await { it.isEditable }.isFocused)
+                    instrumentation.assertKeyboardAbsent()
+                }
+            }
+            // A notification can also be opened above a detail opened from Scan.
+            tap.send()
+            destination(Routes.SCAN)
+            locate(context.getString(R.string.scan_title))
+            publish(run, openPage)
+            locate(context.getString(R.string.badge_open))
+            tapNode { it.text == sampleName(0) }
+            destination(Routes.APP_DETAIL)
+            waitForNode("settings detail") { it.text?.startsWith("com.android.settings · ") == true }
+            tap.send()
+            destination(Routes.SCAN)
+            locate(context.getString(R.string.scan_title))
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            destination(Routes.APP_DETAIL)
+            waitForNode("settings detail") { it.text?.startsWith("com.android.settings · ") == true }
             assertEquals(0, calls.get())
         } finally {
             manager.cancel(tag, info.notificationId)
@@ -507,16 +772,17 @@ class ScanNavigationTest {
     @Test
     fun watchlistRetainsItsDestinationForArrowGestureAndButton() = inject {
         val watch = context.getString(R.string.watchlist_title)
-        tap(context.getString(R.string.tab_watchlist))
+        tapTab("watchlist")
         locate(watch, topHalf = true)
         for (way in 0..2) {
-            tap(checking(0))
+            enterScan(checking(0))
             locate(context.getString(R.string.scan_title))
             when (way) {
                 0 -> tap(context.getString(R.string.back))
                 1 -> gesture(1, height / 2, dx = width / 2)
                 else -> instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             }
+            destination(Routes.WATCHLIST)
             locate(watch, topHalf = true)
             locate(checking(0))
         }

@@ -111,9 +111,6 @@
 
     <!-- Account / membership sync -->
     <string name="account_title">Paramètres</string>
-    <string name="settings_open">Paramètres</string>
-    <string name="search_open">Ouvrir la recherche</string>
-    <string name="search_close">Fermer la recherche</string>
     <string name="search_clear">Effacer la recherche</string>
     <string name="account_open">Compte</string>
     <string name="account_hint">Connectez-vous avec votre compte Google pour que BetaScout puisse lire vos propres pages de test et détecter dans quelles bêtas vous êtes et si chacune est ouverte ou complète. Il ne rejoint jamais une bêta à votre place.</string>
@@ -130,7 +127,6 @@
     <string name="account_scan_type_background">automatique, en arrière-plan</string>
     <string name="account_last_scan_label">Dernière analyse</string>
     <string name="account_connected">Compte Google connecté</string>
-    <string name="tab_account">Compte</string>
     <string name="account_background_scan_title">Analyse automatique en arrière-plan</string>
     <string name="account_background_scan_body">Revérifie les statuts bêta périmés environ toutes les 6 heures tant que votre compte est connecté — rien à lancer de votre côté. Si aucun statut n\'est encore périmé, l\'exécution ne vérifie rien et la ligne de la dernière analyse ne change pas.</string>
     <string name="account_full_scan_button">Tout analyser</string>
