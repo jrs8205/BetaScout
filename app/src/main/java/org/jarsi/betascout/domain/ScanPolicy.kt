@@ -31,10 +31,8 @@ object ScanPolicy {
     }
 
     /**
-     * The due packages to scan this run, never-checked first (discover new installs),
-     * then the most stale, capped so a single run stays gentle. [ignoreTtl] bypasses
-     * the freshness check for user-initiated scans — the user may have joined or left
-     * a beta outside the app, so "Scan now" must always re-check everything.
+     * Full runs keep list order. Incremental runs put never-checked packages
+     * first, then the stalest observations, preserving list order for ties.
      */
     fun selectDue(
         candidates: List<ScanCandidate>,
@@ -42,8 +40,8 @@ object ScanPolicy {
         cap: Int,
         ignoreTtl: Boolean = false,
     ): List<ScanCandidate> =
-        candidates
-            .filter { ignoreTtl || isDue(it.lastStatus, it.checkedAt, now) }
+        if (ignoreTtl) candidates.take(cap) else candidates
+            .filter { isDue(it.lastStatus, it.checkedAt, now) }
             .sortedWith(compareBy(nullsFirst()) { it.checkedAt })
             .take(cap)
 }

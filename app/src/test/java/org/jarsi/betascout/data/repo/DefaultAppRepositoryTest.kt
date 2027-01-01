@@ -67,10 +67,10 @@ private class FakeInstalledAppDao : InstalledAppDao {
     val state = MutableStateFlow<Map<String, InstalledAppEntity>>(emptyMap())
 
     override fun observeAll(): Flow<List<InstalledAppEntity>> =
-        state.map { it.values.sortedBy { e -> e.label.lowercase() } }
+        state.map { it.values.sortedWith(compareBy({ e -> e.label.lowercase() }, { e -> e.packageName })) }
 
     override suspend fun getAll(): List<InstalledAppEntity> =
-        state.value.values.sortedBy { e -> e.label.lowercase() }
+        state.value.values.sortedWith(compareBy({ e -> e.label.lowercase() }, { e -> e.packageName }))
 
     override suspend fun upsertAll(apps: List<InstalledAppEntity>) {
         state.value = state.value + apps.associateBy { it.packageName }
@@ -793,6 +793,50 @@ class DefaultAppRepositoryTest {
         val summary = repo.refreshBetaStatus(session, cap = 10).getOrThrow()
 
         assertEquals(10, summary.checked)
+    }
+
+    @Test
+    fun `second full fetch and labels stay in list order including equal labels`() = runTest {
+        val first = listOf(app("z", "Zulu"), app("a", "Alpha"), app("sys", isSystem = true, installerPackage = null))
+        scanner.result = { first }
+        pageHtml = { """<form id="leaveForm"></form>""" }
+        repository(now = 1).apply {
+            refreshApps()
+            assertEquals(2, refreshBetaStatus(session, force = true).getOrThrow().checked)
+        }
+        val repo = repository(now = 100_000_000)
+        repo.refreshSingleBetaStatus(session, "a").getOrThrow()
+        val new = (10..41).map { app("m$it", "Middle") }
+        scanner.result = { first + new.reversed() }
+        repo.refreshApps()
+        val fetched = mutableListOf<String>()
+        onFetch = { fetched += it }
+        val labels = mutableListOf<String>()
+        repo.refreshBetaStatus(session, force = true) { labels += it.currentLabel }.getOrThrow()
+        assertEquals(listOf("a") + new.map { it.packageName } + "z", fetched)
+        assertEquals(listOf("Alpha") + new.map { it.label } + "Zulu", labels)
+    }
+
+    @Test
+    fun `incremental selection leaves fresh out and caps only periodic work`() = runTest {
+        val repo = repository(now = 100_000_000)
+        val new = (10..41).map { "m$it" }
+        scanner.result = { (new + listOf("a", "z")).reversed().map { app(it) } }
+        repo.refreshApps()
+        pageHtml = { """<form id="leaveForm"></form>""" }
+        repository(now = 1).refreshSingleBetaStatus(session, "z").getOrThrow()
+        repo.refreshSingleBetaStatus(session, "a").getOrThrow()
+        val fetched = mutableListOf<String>()
+        onFetch = { fetched += it }
+        val expected = new + "z"
+        repo.refreshBetaStatus(session).getOrThrow()
+        assertEquals(expected, fetched)
+        observationDao.deleteAll()
+        repository(now = 1).refreshSingleBetaStatus(session, "z").getOrThrow()
+        repo.refreshSingleBetaStatus(session, "a").getOrThrow()
+        fetched.clear()
+        repo.refreshBetaStatus(session, cap = 30).getOrThrow()
+        assertEquals(expected.take(30), fetched)
     }
 
     @Test

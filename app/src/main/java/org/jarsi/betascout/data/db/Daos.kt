@@ -13,14 +13,16 @@ import org.jarsi.betascout.domain.UserBetaStatusInfo
  *  parameters, so list-bound deletes are chunked well under that limit. */
 internal const val SQL_VARIABLE_CHUNK = 500
 
+private const val INSTALLED_IN_ORDER = "SELECT * FROM installed_apps ORDER BY label COLLATE NOCASE, packageName"
+
 @Dao
 interface InstalledAppDao {
 
-    @Query("SELECT * FROM installed_apps ORDER BY label COLLATE NOCASE")
+    @Query(INSTALLED_IN_ORDER)
     fun observeAll(): Flow<List<InstalledAppEntity>>
 
     /** One-shot read for scan runs; a direct query, not an observable flow. */
-    @Query("SELECT * FROM installed_apps ORDER BY label COLLATE NOCASE")
+    @Query(INSTALLED_IN_ORDER)
     suspend fun getAll(): List<InstalledAppEntity>
 
     @Query("SELECT packageName FROM installed_apps")

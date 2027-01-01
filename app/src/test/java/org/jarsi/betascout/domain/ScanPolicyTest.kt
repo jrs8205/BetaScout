@@ -73,7 +73,7 @@ class ScanPolicyTest {
 
         val selected = ScanPolicy.selectDue(listOf(fresh, stale), now, cap = 10, ignoreTtl = true)
 
-        assertEquals(listOf("com.stale", "com.fresh"), selected.map { it.packageName })
+        assertEquals(listOf("com.fresh", "com.stale"), selected.map { it.packageName })
     }
 
     @Test
