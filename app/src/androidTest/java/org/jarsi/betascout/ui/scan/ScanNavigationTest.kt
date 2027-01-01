@@ -1,6 +1,29 @@
 package org.jarsi.betascout.ui.scan
 
 import android.Manifest
+import android.content.res.Configuration
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
@@ -36,6 +59,57 @@ class ScanNavigationTest {
     private val width get() = context.resources.displayMetrics.widthPixels
     private val height get() = context.resources.displayMetrics.heightPixels
     private val calls = AtomicInteger()
+    private lateinit var host: MainActivity
+
+    // Inspect unmerged geometry on the UI thread. Decorative icons need
+    // no spoken description or extra accessibility focus for these checks.
+    private data class Node(val text: String?, val tag: String?, val rect: Rect, val clipped: Boolean)
+
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+    private fun nodes(): List<Node> {
+        val result = mutableListOf<Node>()
+        fun walk(node: SemanticsNode) {
+            val bounds = node.boundsInWindow
+            val rect = Rect(bounds.left.toInt(), bounds.top.toInt(), bounds.right.toInt(), bounds.bottom.toInt())
+            if (!rect.isEmpty) {
+                val text = node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
+                val tag = node.config.getOrNull(SemanticsProperties.TestTag)
+                result.add(Node(text, tag, rect, node.size.width > rect.width() + 1 || node.size.height > rect.height() + 1))
+            }
+            node.children.forEach(::walk)
+        }
+        fun visit(view: View) {
+            if (view is ViewRootForTest) walk(view.semanticsOwner.unmergedRootSemanticsNode)
+            else if (view is ViewGroup) for (i in 0 until view.childCount) visit(view.getChildAt(i))
+        }
+        instrumentation.runOnMainSync { visit(host.window.decorView) }
+        return result
+    }
+
+    private fun scaledContent(content: @Composable () -> Unit): android.content.Context {
+        val config = Configuration(context.resources.configuration).apply {
+            setLocale(Locale.GERMAN)
+            fontScale = 2f
+        }
+        val german = context.createConfigurationContext(config)
+        val ready = CountDownLatch(1)
+        instrumentation.runOnMainSync {
+            host.setContent {
+                CompositionLocalProvider(
+                    LocalContext provides german,
+                    LocalConfiguration provides config,
+                    LocalDensity provides Density(context.resources.displayMetrics.density, 2f),
+                ) {
+                    Box(Modifier.onGloballyPositioned { ready.countDown() }) { content() }
+                }
+            }
+        }
+        assertTrue(ready.await(8, TimeUnit.SECONDS))
+        instrumentation.waitForIdleSync()
+        return german
+    }
+
+    private fun ScanAttempt.asLive() = LiveScan(token, generation, manual, frame.value.project())
     private val longName = "Sample 1 with a deliberately long application name"
 
     private fun bounds(label: String, topHalf: Boolean = false, parent: Boolean = false): Rect? {
@@ -122,6 +196,7 @@ class ScanNavigationTest {
                 Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             ) as MainActivity
             try {
+                host = activity
                 app.scanRuns.publish(run, ScanEvent.Admitted, 0)
                 val plan = List(80) { ScanTarget("app$it", sampleName(it)) }
                 app.scanRuns.publish(run, ScanEvent.Plan(plan), 1)
@@ -171,6 +246,62 @@ class ScanNavigationTest {
         assertTrue("No vertical scroll action", scroll(root))
         instrumentation.waitForIdleSync()
         SystemClock.sleep(650)
+    }
+
+    @Test
+    fun showScanOpensTheSameAttemptFromAppsAndWatchlist() = inject(manual = true) {
+        val show = context.getString(R.string.scan_show)
+        for (watch in listOf(false, true)) {
+            if (watch) {
+                tap(context.getString(R.string.tab_watchlist))
+                locate(context.getString(R.string.watchlist_title), topHalf = true)
+            }
+            locate(checking(0))
+            locate(context.getString(R.string.account_scan_cancel))
+            tap(show)
+            locate(context.getString(R.string.scan_title))
+            locate("Sample 0")
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            locate(checking(0))
+            locate(show)
+            if (watch) locate(context.getString(R.string.watchlist_title), topHalf = true)
+            else locate(context.getString(R.string.tab_apps))
+        }
+        assertEquals(0, calls.get())
+    }
+
+    @Test
+    fun periodicProgressOffersOnlyShowScan() = inject {
+        assertNull(bounds(context.getString(R.string.account_scan_cancel)))
+        tap(context.getString(R.string.scan_show))
+        locate(context.getString(R.string.scan_title))
+        locate("Sample 0")
+    }
+
+    @Test
+    fun longProgressButtonsWrapInsideTheStripAtDoubleSize() = inject(manual = true) { run ->
+        val state = ScanUiState(signedIn = true, sessionGeneration = run.generation, attempt = run.asLive())
+        val german = scaledContent {
+            Box(Modifier.width(280.dp).testTag("strip")) { ScanProgressStrip(state, {}, {}) }
+        }
+        val tree = nodes()
+        val strip = tree.single { it.tag == "strip" }.rect
+        fun button(tag: String, id: Int): Rect {
+            val control = tree.single { it.tag == tag }
+            val label = tree.single { it.text == german.getString(id) }
+            assertFalse(control.clipped || label.clipped)
+            assertTrue(strip.contains(control.rect))
+            assertTrue(control.rect.contains(label.rect))
+            return control.rect
+        }
+        val show = button("progress_show", R.string.scan_show)
+        val cancel = button("progress_cancel", R.string.account_scan_cancel)
+        assertTrue(show.bottom <= cancel.top)
+        assertTrue(show.left <= cancel.left && show.right <= cancel.right)
+        val firstText = tree.filter { it.text != null && strip.contains(it.rect) }.minOf { it.rect.top }
+        val lastText = tree.single { it.text == german.getString(R.string.account_scan_cancel) }.rect.bottom
+        assertEquals("Visible progress insets", (firstText - strip.top).toFloat(),
+            (strip.bottom - lastText).toFloat(), 3f * context.resources.displayMetrics.density)
     }
 
     @Test

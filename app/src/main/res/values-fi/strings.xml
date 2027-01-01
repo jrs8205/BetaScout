@@ -197,6 +197,7 @@
     <string name="account_signout_failed">Uloskirjautuminen epäonnistui. Yritä uudelleen.</string>
     <string name="account_clear_body">Kaikkien tilien betatiedot, viimeisimmän skannauksen yhteenveto sekä kirjautumisistunto ja evästeet poistetaan tästä sovelluksesta. Saat asennettujen sovellusten betatiedot takaisin, kun kirjaudut uudelleen ja valitset ”%1$s”.</string>
     <string name="account_clear_confirm">Poista tiedot</string>
+    <string name="scan_show">Näytä skannaus</string>
     <string name="scan_title">Skannaus</string>
     <string name="scan_complete">Skannaus valmis</string>
     <string name="scan_cancelled">Skannaus peruttu</string>

@@ -197,6 +197,7 @@
     <string name="account_signout_failed">La déconnexion a échoué. Réessayez.</string>
     <string name="account_clear_body">BetaScout effacera les résultats des bêtas de tous les comptes, le résumé de la dernière analyse, la session locale et les cookies de connexion. Reconnectez-vous et appuyez sur « %1$s » pour actualiser les résultats des applications installées.</string>
     <string name="account_clear_confirm">Effacer les données</string>
+    <string name="scan_show">Afficher l’analyse</string>
     <string name="scan_title">Analyse</string>
     <string name="scan_complete">Analyse terminée</string>
     <string name="scan_cancelled">Analyse annulée</string>

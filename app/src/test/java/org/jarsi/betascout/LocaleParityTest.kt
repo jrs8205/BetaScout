@@ -34,6 +34,16 @@ class LocaleParityTest {
         }
     }
 
+    @Test fun showScanIsNamedInEveryLanguage() {
+        for (dir in localeDirs.keys + "values") {
+            val text = File(resDir, "$dir/strings.xml").readText()
+                .substringAfter("name=\"scan_show\">", "").substringBefore("</string>")
+            assertTrue(dir, text.isNotBlank() && '%' !in text)
+            if (dir == "values") assertEquals("Show scan", text)
+            if (dir == "values-fi") assertEquals("Näytä skannaus", text)
+        }
+    }
+
     @Test fun sharingPromptNamesTheThreeThingsKeptPrivateInEveryLanguage() {
         val words = mapOf(
             "values" to listOf("account", "membership", "device"),

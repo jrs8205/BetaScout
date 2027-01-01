@@ -197,6 +197,7 @@
     <string name="account_signout_failed">Não foi possível sair da conta. Tente novamente.</string>
     <string name="account_clear_body">O BetaScout vai apagar os resultados de betas de todas as contas, o resumo da última verificação, a sessão local e os cookies de login. Faça login novamente e toque em “%1$s” para atualizar os resultados dos apps instalados.</string>
     <string name="account_clear_confirm">Apagar dados</string>
+    <string name="scan_show">Mostrar verificação</string>
     <string name="scan_title">Verificação</string>
     <string name="scan_complete">Verificação concluída</string>
     <string name="scan_cancelled">Verificação cancelada</string>

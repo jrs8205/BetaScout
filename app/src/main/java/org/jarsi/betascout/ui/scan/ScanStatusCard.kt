@@ -14,6 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,6 +25,15 @@ import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
 import org.jarsi.betascout.R
+
+internal data class ProgressActions(val token: String?, val cancel: Boolean)
+
+internal fun ScanUiState.progressActions(): ProgressActions {
+    if (!signedIn || needsLogin) return ProgressActions(null, false)
+    val live = progress ?: return ProgressActions(null, queued != null && !cancelling)
+    val frame = live.view.frame
+    return ProgressActions(live.token.takeIf { frame.end == null }, live.manual && frame.canCancel)
+}
 
 /** Thin progress row for the main screen: visible only while a scan runs, so an
  *  idle front page spends no space on scanning — the controls live in settings. */
@@ -46,32 +59,64 @@ fun ScanProgressStrip(
 private fun ProgressRow(state: ScanUiState, cancel: () -> Unit, open: (String) -> Unit, modifier: Modifier) {
     val live = state.progress
     val frame = live?.view?.frame
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(
-            Modifier.weight(1f).then(if (live != null) Modifier.clickable { open(live.token) } else Modifier)
-                .padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            val current = frame?.current
-            val text = when {
-                frame?.cancelling == true || (live == null && state.cancelling) ->
-                    stringResource(R.string.account_scan_cancelling)
-                frame != null && current != null ->
-                    stringResource(R.string.account_scan_progress, frame.done + 1, frame.total, current.label)
-                frame?.targets != null -> stringResource(R.string.scan_finishing)
-                live?.manual == false -> stringResource(R.string.account_scan_background_running)
-                else -> stringResource(R.string.scan_card_starting)
-            }
-            Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
-            if (frame?.targets != null) {
-                Text(stringResource(R.string.scan_fraction, frame.done, frame.total),
-                    style = MaterialTheme.typography.labelMedium)
-                ScanBar(frame)
-            }
+    val actions = state.progressActions()
+    val sent = remember(actions.token, state.queued) { mutableStateOf(false) }
+    val show = actions.token?.let { token -> { open(token) } }
+    // Match the visible gap below the last button label, including the
+    // extra height of a one-line minimum touch target.
+    val hasActions = show != null || actions.cancel
+    val line = with(LocalDensity.current) { MaterialTheme.typography.labelLarge.lineHeight.toDp() }
+    val topInset = maxOf(8.dp, (48.dp - line) / 2)
+    Column(
+        modifier.fillMaxWidth().then(if (show != null) Modifier.clickable(onClick = show) else Modifier)
+            .padding(top = if (hasActions) topInset else 4.dp, bottom = if (hasActions) 0.dp else 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        val current = frame?.current
+        val text = when {
+            frame?.cancelling == true || (live == null && state.cancelling) ->
+                stringResource(R.string.account_scan_cancelling)
+            frame != null && current != null ->
+                stringResource(R.string.account_scan_progress, frame.done + 1, frame.total, current.label)
+            frame?.targets != null -> stringResource(R.string.scan_finishing)
+            live?.manual == false -> stringResource(R.string.account_scan_background_running)
+            else -> stringResource(R.string.scan_card_starting)
         }
-        if (live?.manual == true && frame?.canCancel == true || live == null && state.queued != null) {
-            TextButton(onClick = cancel, modifier = Modifier.weight(0.7f, fill = false)) {
-                Text(stringResource(R.string.account_scan_cancel))
+        Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+        if (frame?.targets != null) {
+            Text(stringResource(R.string.scan_fraction, frame.done, frame.total),
+                Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium)
+            ScanBar(frame)
+        }
+        if (hasActions) {
+            // Measure each button with the whole width available. A long
+            // translation gets its own line instead of squeezing its sibling.
+            Layout(modifier = Modifier.fillMaxWidth(), content = {
+                if (show != null) {
+                    TextButton(onClick = show, modifier = Modifier.testTag("progress_show")) {
+                        Text(stringResource(R.string.scan_show))
+                    }
+                }
+                if (actions.cancel) {
+                    TextButton(modifier = Modifier.testTag("progress_cancel"), enabled = !sent.value, onClick = {
+                        if (!sent.value) {
+                            sent.value = true
+                            cancel()
+                        }
+                    }) { Text(stringResource(R.string.account_scan_cancel)) }
+                }
+            }) { children, constraints ->
+                val buttons = children.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+                val start = buttons.firstOrNull().takeIf { show != null }
+                val end = buttons.lastOrNull().takeIf { actions.cancel }
+                val width = constraints.maxWidth
+                val wrap = (start?.width ?: 0) + (end?.width ?: 0) > width
+                val top = if (wrap) start?.height ?: 0 else 0
+                val height = maxOf(start?.height ?: 0, top + (end?.height ?: 0))
+                layout(width, height) {
+                    start?.placeRelative(0, 0)
+                    end?.placeRelative(width - end.width, top)
+                }
             }
         }
     }
