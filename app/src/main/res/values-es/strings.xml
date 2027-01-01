@@ -287,4 +287,10 @@
     <string name="stop_tracking">Dejar de seguir</string>
     <string name="search_tracked">En seguimiento</string>
     <string name="tracking_failed">No se pudo actualizar el seguimiento. Inténtalo de nuevo.</string>
+    <string name="track_app">Seguir</string>
+    <string name="tracked_app">App en seguimiento</string>
+    <string name="tracking_info">La lista se comparte en este dispositivo. Con sesión iniciada se comprueban todas las apps que sigues, incluso las añadidas sin iniciar sesión.</string>
+    <string name="track_limit">Puedes seguir hasta 50 apps sin instalar. Deja de seguir una para añadir otra.</string>
+    <string name="track_bad_link">Introduce un solo enlace de Google Play a la app o a la página de pruebas.</string>
+    <string name="track_details">Ver detalles</string>
 </resources>

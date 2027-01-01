@@ -422,6 +422,9 @@ class TargetSizeTest {
     }
 
     @Test fun searchAndSheets() {
+        for (size in listOf(1f, 2f)) screen("track confirmation", size) {
+            Facts(results.first(), Locale.US, Selection(results.first(), busy = false))
+        }
         screen("offer") {
             SearchContent(SearchState("test", loading = false, play = PlayState(false)), Locale.US, {}, {})
         }

@@ -287,4 +287,10 @@
     <string name="stop_tracking">Parar de acompanhar</string>
     <string name="search_tracked">Acompanhados</string>
     <string name="tracking_failed">Não foi possível atualizar o acompanhamento. Tente novamente.</string>
+    <string name="track_app">Acompanhar</string>
+    <string name="tracked_app">App acompanhado</string>
+    <string name="tracking_info">A lista é compartilhada neste dispositivo. Após o login, a verificação inclui todos os apps acompanhados, mesmo os adicionados sem login.</string>
+    <string name="track_limit">Você pode acompanhar até 50 apps não instalados. Pare de acompanhar um para adicionar outro.</string>
+    <string name="track_bad_link">Insira um único link do Google Play para o app ou a página de testes.</string>
+    <string name="track_details">Ver detalhes</string>
 </resources>

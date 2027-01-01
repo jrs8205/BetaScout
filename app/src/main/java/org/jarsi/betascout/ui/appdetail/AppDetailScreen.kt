@@ -390,7 +390,7 @@ private fun WatchCard(overview: AppBetaOverview, onSetWatching: (Boolean, Int?) 
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.watch_app), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(R.string.watch_hint),
+                    stringResource(R.string.watch_hint) + " " + stringResource(R.string.tracking_info),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

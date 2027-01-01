@@ -73,6 +73,12 @@ class LocaleParityTest {
     }
 
     @Test fun trackingAndHistoryUseTheSameTermsAsTheControls() {
+        verify("values-de", "track_limit",
+            "Du kannst bis zu 50 nicht installierte Apps beobachten. Wähle bei einer davon „Nicht" +
+            " mehr beobachten“, um eine weitere hinzuzufügen.")
+        verify("values-fr", "track_limit",
+            "Vous pouvez suivre 50 applis non installées au maximum. Sur l’une d’elles, touchez « Ne" +
+            " plus suivre » avant d’en ajouter une autre.")
         verify("values-it", "tracking_failed",
             "Impossibile aggiornare le app seguite. Riprova.")
         verify("values-pt-rBR", "tracking_failed",
@@ -99,6 +105,8 @@ class LocaleParityTest {
             for (key in listOf("search_notice", "search_offer", "search_how", "search_busy",
                 "search_no_play", "search_no_extra", "search_blocked", "search_offline", "search_layout",
                 "search_service", "search_paused", "search_setting_error", "search_empty", "search_loading",
+                "tracking_info", "track_bad_link", "track_app", "tracked_app", "search_tracked", "track_limit",
+                "stop_tracking", "track_details", "history_signout", "not_checked", "slot_detail",
                 "search_unavailable", "search_more", "search_known", "search_unknown", "search_absent")) {
                 val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
                 assertTrue("$dir $key", value.isNotBlank() && '%' !in value)

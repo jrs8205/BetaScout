@@ -288,4 +288,10 @@
     <string name="stop_tracking">Stop tracking</string>
     <string name="search_tracked">Tracked</string>
     <string name="tracking_failed">Couldn’t update tracking. Try again.</string>
+    <string name="track_app">Track</string>
+    <string name="tracked_app">Tracking this app</string>
+    <string name="tracking_info">This watchlist is shared on this device. Signed-in scans check every tracked app, even those added while signed out.</string>
+    <string name="track_limit">You can track up to 50 apps that aren’t installed. Stop tracking one to add another.</string>
+    <string name="track_bad_link">Enter one Google Play app or testing link.</string>
+    <string name="track_details">View details</string>
 </resources>

@@ -287,4 +287,10 @@
     <string name="stop_tracking">Ne plus suivre</string>
     <string name="search_tracked">Suivies</string>
     <string name="tracking_failed">Échec de la mise à jour du suivi. Réessayez.</string>
+    <string name="track_app">Suivre</string>
+    <string name="tracked_app">Appli suivie</string>
+    <string name="tracking_info">La liste est commune à cet appareil. Une fois connecté, chaque analyse vérifie toutes les applis suivies, même celles ajoutées sans être connecté.</string>
+    <string name="track_limit">Vous pouvez suivre 50 applis non installées au maximum. Sur l’une d’elles, touchez « Ne plus suivre » avant d’en ajouter une autre.</string>
+    <string name="track_bad_link">Saisissez un seul lien Google Play vers une appli ou sa page de test.</string>
+    <string name="track_details">Voir les détails</string>
 </resources>

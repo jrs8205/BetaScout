@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
+import org.jarsi.betascout.domain.localInput
+import org.jarsi.betascout.domain.playPackage
 import org.jarsi.betascout.R
 import org.jarsi.betascout.ui.components.*
 
@@ -38,8 +40,23 @@ internal fun SearchScreen(session: SearchSession, open: (String) -> Unit) {
         session.resume(locale)
         onPauseOrDispose { session.pause() }
     }
-    SearchContent(state, locale, session::edit, open, takeFocus = session::takeTabFocus,
-        submit = { session.submit() }, enable = { session.play?.toggle(true) })
+    val model: TrackingModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val tracking = model.tracking
+    val error by tracking.invalid.collectAsStateWithLifecycle()
+    fun link(words: String) {
+        val pkg = playPackage(words, model.own)
+        if (pkg == null) tracking.invalid.value = true
+        else tracking.select(SearchRow(pkg, pkg))
+    }
+    SearchContent(state, locale, { text ->
+        tracking.invalid.value = false
+        val paste = wholeLinkEdit(state.query, text)
+        session.edit(if (text.length > org.jarsi.betascout.domain.INPUT_LIMIT) "" else text)
+        if (paste || text.length > org.jarsi.betascout.domain.INPUT_LIMIT) link(text)
+    }, open, takeFocus = session::takeTabFocus,
+        submit = { if (localInput(state.query)) link(state.query) else session.submit() },
+        enable = { session.play?.toggle(true) }, choose = tracking::select, invalid = error)
+    TrackingSheet(tracking, locale, open)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,6 +69,8 @@ internal fun SearchContent(
     submit: () -> Unit = {},
     enable: () -> Unit = {},
     takeFocus: () -> Boolean = { false },
+    choose: ((SearchRow) -> Unit)? = null,
+    invalid: Boolean = false,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
@@ -89,7 +108,11 @@ internal fun SearchContent(
                 }
             }
         }
-        if (state.query.isNotBlank() && (!state.loading || matches != Matches() || state.play.enabled != null)) {
+        if (invalid) {
+            Text(stringResource(R.string.track_bad_link), color = MaterialTheme.colorScheme.error)
+        } else if (localInput(state.query)) {
+            TextButton(onClick = submit) { Text(stringResource(R.string.track_details)) }
+        } else if (state.query.isNotBlank() && (!state.loading || matches != Matches() || state.play.enabled != null)) {
             LazyColumn(Modifier.fillMaxWidth().testTag("results"), state = list) {
                 fun section(title: Int, rows: List<SearchRow>, detail: Boolean = false) {
                     if (rows.isEmpty()) return
@@ -102,7 +125,7 @@ internal fun SearchContent(
                     items(rows, key = { it.pkg }) { row ->
                         SearchItem(row, title != R.string.search_phone) {
                             keyboard?.hide()
-                            if (detail) open(row.pkg) else selected = row.pkg
+                            if (detail) open(row.pkg) else if (choose != null) choose(row) else selected = row.pkg
                         }
                     }
                 }
@@ -150,16 +173,14 @@ private fun SearchItem(row: SearchRow, absent: Boolean, click: () -> Unit) {
                 Column {
                     if (absent) Text(stringResource(R.string.search_absent), style = MaterialTheme.typography.labelSmall)
                     if (large) {
-                    Text(row.name + " · " + secondary, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, style = if (absent) MaterialTheme.typography.bodySmall
-                            else MaterialTheme.typography.bodyMedium)
-                } else {
-                    Column {
+                        Text(row.name + " · " + secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = if (absent) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium)
+                    } else {
                         Text(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodySmall)
                     }
-                }
+                    row.feedback?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                 }
             },
         ) {
@@ -180,7 +201,8 @@ internal fun PlayFeedback(result: PlayResult?) {
 }
 
 @Composable
-private fun Facts(row: SearchRow, locale: Locale) {
+internal fun Facts(row: SearchRow, locale: Locale, choice: Selection? = null,
+    confirm: () -> Unit = {}, details: () -> Unit = {}) {
     val context = LocalContext.current
     var feedback by remember(row.pkg) { mutableStateOf<PlayResult?>(null) }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -188,14 +210,55 @@ private fun Facts(row: SearchRow, locale: Locale) {
         Text(row.name, style = MaterialTheme.typography.titleLarge)
         row.developer?.let { Text(it) }
         Text(row.pkg)
-        Text(stringResource(if (row.badge != null) R.string.search_known else R.string.search_unknown))
+        if (choice?.tracked == true || choice?.installed == true) {
+            if (choice.tracked) Text(stringResource(R.string.tracked_app))
+            choice.status?.let { Text(stringResource(it)) }
+        } else Text(stringResource(if (row.badge != null) R.string.search_known else R.string.search_unknown))
         verifiedDate(row.day, locale)?.let { Text(stringResource(R.string.search_verified) + " · " + it) }
-        Text(stringResource(R.string.search_absent))
+        if (choice?.installed != true) Text(stringResource(R.string.search_absent))
+        if (choice != null) {
+            choice.message?.let { Text(stringResource(it)) }
+            if (!choice.installed) Text(stringResource(R.string.tracking_info), style = MaterialTheme.typography.bodySmall)
+            if (choice.tracked || choice.installed) {
+                Button(onClick = details) { Text(stringResource(R.string.track_details)) }
+            }
+            if (!choice.installed && (!choice.tracked || choice.retry)) {
+                Button(onClick = confirm, enabled = !choice.busy) {
+                    Text(stringResource(if (choice.retry) R.string.detail_check_status_now else R.string.track_app))
+                }
+            }
+        }
         Row {
             Button(onClick = { feedback = openPlayPage(context, row.pkg) }) {
                 Text(stringResource(R.string.open_play_page))
             }
         }
         PlayFeedback(feedback)
+    }
+}
+
+// BasicTextField supplies replacement text, without a clipboard flag.
+internal fun wholeLinkEdit(old: String, next: String): Boolean =
+    localInput(next) && next.length > 1 &&
+        (old.isEmpty() || (!next.startsWith(old) && !old.startsWith(next)) ||
+            (!localInput(old) && next.length > old.length + 1))
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TrackingSheet(tracking: Tracking, locale: Locale, open: (String) -> Unit,
+    dismiss: () -> Unit = tracking::dismiss) {
+    val selected by tracking.selection.collectAsStateWithLifecycle()
+    val item = selected ?: return
+    val density = LocalDensity.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(item.row.pkg) { keyboard?.hide() }
+    ModalBottomSheet(onDismissRequest = dismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        CompositionLocalProvider(LocalDensity provides density) {
+            Facts(item.row, locale, item, tracking::confirm) {
+                tracking.dismiss()
+                open(item.row.pkg)
+            }
+        }
     }
 }

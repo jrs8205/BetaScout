@@ -178,7 +178,7 @@ internal fun AccountScreen(
             }
 
             Text(
-                text = stringResource(R.string.account_privacy_note),
+                text = stringResource(R.string.account_privacy_note) + " " + stringResource(R.string.tracking_info),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
             )

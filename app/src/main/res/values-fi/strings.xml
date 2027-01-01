@@ -285,4 +285,10 @@
     <string name="stop_tracking">Lopeta seuranta</string>
     <string name="search_tracked">Seurannassa</string>
     <string name="tracking_failed">Seurannan päivitys epäonnistui. Yritä uudelleen.</string>
+    <string name="track_app">Seuraa</string>
+    <string name="tracked_app">Sovellus on seurannassa</string>
+    <string name="tracking_info">Seurantalista on yhteinen tällä laitteella. Kirjautuneena skannaus tarkistaa kaikki seuratut sovellukset, myös kirjautumatta lisätyt.</string>
+    <string name="track_limit">Voit seurata enintään 50:tä asentamatonta sovellusta. Lopeta yhden seuranta ennen uuden lisäämistä.</string>
+    <string name="track_bad_link">Anna yksi Google Playn sovellus- tai testisivun linkki.</string>
+    <string name="track_details">Näytä tiedot</string>
 </resources>

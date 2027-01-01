@@ -285,4 +285,10 @@
     <string name="stop_tracking">Nicht mehr beobachten</string>
     <string name="search_tracked">Beobachtet</string>
     <string name="tracking_failed">Beobachtung konnte nicht geändert werden. Versuche es erneut.</string>
+    <string name="track_app">Beobachten</string>
+    <string name="tracked_app">App wird beobachtet</string>
+    <string name="tracking_info">Diese Liste gilt für das ganze Gerät. Angemeldet prüfst du bei Scans alle beobachteten Apps, auch die ohne Anmeldung hinzugefügten.</string>
+    <string name="track_limit">Du kannst bis zu 50 nicht installierte Apps beobachten. Wähle bei einer davon „Nicht mehr beobachten“, um eine weitere hinzuzufügen.</string>
+    <string name="track_bad_link">Gib genau einen Google Play-Link zur App oder Testseite ein.</string>
+    <string name="track_details">Details ansehen</string>
 </resources>
