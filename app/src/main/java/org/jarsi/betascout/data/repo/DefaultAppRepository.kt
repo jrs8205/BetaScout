@@ -173,8 +173,20 @@ class DefaultAppRepository(
 
     override suspend fun clearAllObservations(): Result<Unit> =
         runCatchingData(::wrapLocal) {
-            betaObservationDao.deleteAll()
+            betaObservationDao.clearAccountData()
         }
+
+    private suspend fun failure(session: PlaySession, pkg: String, stop: org.jarsi.betascout.domain.ScanEnd?,
+        reason: String, publish: () -> Unit = {}) = withContext(NonCancellable) {
+        try {
+            if (stop == org.jarsi.betascout.domain.ScanEnd.BLOCKED) {
+                setScanBlockedUntil(clock() + BLOCK_COOLDOWN_MS)
+            }
+        } finally {
+            betaObservationDao.stamp(session.accountKey, pkg, reason)
+        }
+        publish()
+    }
 
     override suspend fun refreshBetaStatus(
         session: PlaySession,
@@ -240,17 +252,18 @@ class DefaultAppRepository(
                 val outcome = scraper.scrape(
                     due,
                     session,
-                    onFailure = { pkg, stop -> onEvent(ScanEvent.Page(pkg, PageResult.Failed, stop)) },
+                    onFailure = { pkg, stop, reason ->
+                        failure(session, pkg, stop, reason) { onEvent(ScanEvent.Page(pkg, PageResult.Failed, stop)) }
+                    },
                 ) { observation ->
                     val pkg = observation.packageName
-                    val transition = observed[pkg]?.liveStatus?.takeIf { it != observation.liveStatus }
-                        ?.let { StatusTransition(pkg, it, observation.liveStatus) }
                     currentCoroutineContext().ensureActive()
-                    // Cancellation must not separate an accepted write from its row and slot transition.
                     withContext(NonCancellable) {
-                        betaObservationDao.upsert(observation.toEntity())
+                        val committed = betaObservationDao.record(observation.toEntity())
+                        val transition = committed.previous?.takeIf { it != observation.liveStatus }
+                            ?.let { StatusTransition(pkg, it, observation.liveStatus) }
                         if (transition != null) transitions += transition
-                        val page = PageResult.Stored(observation.liveStatus, observation.observedMembership)
+                        val page = PageResult.Stored(observation.liveStatus, observation.observedMembership, committed.change)
                         onEvent(ScanEvent.Page(pkg, page, transition = transition))
                     }
                     currentCoroutineContext().ensureActive()
@@ -261,21 +274,6 @@ class DefaultAppRepository(
                     TAG,
                     "refreshBetaStatus: scraped=${outcome.observations.size} needsLogin=${outcome.needsLogin}",
                 )
-                if (outcome.blocked) {
-                    // Google throttled/blocked mid-run: freeze every scan entry point
-                    // for the cooldown so a retry cannot slam the account straight
-                    // back into the block. The pages already checked are kept.
-                    withContext(NonCancellable) { setScanBlockedUntil(clock() + BLOCK_COOLDOWN_MS) }
-                }
-                // Stamp the failure reason onto the app's existing observation so the
-                // detail view can explain a stale status. Its checkedAt is left untouched,
-                // keeping the observation stale so the next run retries it. Never-observed
-                // packages get no placeholder row — absence already retries them first.
-                outcome.failures.forEach { (packageName, reason) ->
-                    betaObservationDao.get(session.accountKey, packageName)?.let { previous ->
-                        betaObservationDao.upsert(previous.copy(lastError = reason))
-                    }
-                }
                 val accountObservations = betaObservationDao.getAllForAccount(session.accountKey)
                 Result.success(
                     ScanSummary(
@@ -329,22 +327,17 @@ class DefaultAppRepository(
                 // row back for an account that is no longer signed in. By sign-in,
                 // as in the full scan above.
                 sessionError(session)?.let { return@withContext Result.failure(it) }
-                val outcome = scraper.scrape(listOf(packageName), session) { observation ->
-                    betaObservationDao.upsert(observation.toEntity())
-                }
-                if (outcome.blocked) {
-                    setScanBlockedUntil(clock() + BLOCK_COOLDOWN_MS)
+                val outcome = scraper.scrape(listOf(packageName), session,
+                    onFailure = { pkg, stop, reason -> failure(session, pkg, stop, reason) },
+                ) { observation ->
+                    currentCoroutineContext().ensureActive()
+                    withContext(NonCancellable) { betaObservationDao.record(observation.toEntity()) }
                 }
                 if (outcome.needsLogin) {
                     return@withContext Result.failure(DataError.NeedsLogin())
                 }
                 val failure = outcome.failures[packageName]
                 if (failure != null) {
-                    // Same policy as the batch scan: a failed fetch keeps the previous
-                    // status but stamps the reason so the detail view can explain it.
-                    betaObservationDao.get(session.accountKey, packageName)?.let { previous ->
-                        betaObservationDao.upsert(previous.copy(lastError = failure))
-                    }
                     return@withContext Result.failure(DataError.Local(Exception(failure)))
                 }
                 Result.success(Unit)

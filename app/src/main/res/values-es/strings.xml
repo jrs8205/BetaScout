@@ -191,7 +191,7 @@
     <string name="scan_notification_cancel">Cancelar</string>
     <string name="account_clear_local_data">Borrar los datos locales de la cuenta</string>
     <string name="account_signout_failed">No se pudo cerrar la sesión. Vuelve a intentarlo.</string>
-    <string name="account_clear_body">BetaScout borrará los resultados de las betas de todas las cuentas, el resumen de la última verificación, la sesión local y las cookies de inicio de sesión. Vuelve a iniciar sesión y toca «%1$s» para actualizar los resultados de las aplicaciones instaladas.</string>
+    <string name="account_clear_body">BetaScout borrará definitivamente los resultados y el historial de betas de todas las cuentas, el resumen de la última verificación, la sesión local y las cookies de inicio de sesión. Vuelve a iniciar sesión y toca «%1$s» para actualizar los resultados.</string>
     <string name="account_clear_confirm">Borrar datos</string>
     <plurals name="scan_open_betas">
         <item quantity="one">%1$d beta abierta</item>
@@ -281,4 +281,5 @@
     <string name="search_service">La búsqueda en Google Play no está disponible.</string>
     <string name="search_paused">Google Play rechazó la solicitud. La búsqueda se pausa una hora.</string>
     <string name="search_setting_error">No se pudo leer o guardar el ajuste de búsqueda.</string>
+    <string name="history_signout">Al cerrar sesión se borran los resultados y el historial de betas de todas las cuentas.</string>
 </resources>

@@ -88,8 +88,56 @@ interface BetaProgramDao {
     suspend fun count(): Int
 }
 
+data class CommittedPage(
+    val previous: org.jarsi.betascout.domain.LiveBetaStatus?,
+    val change: org.jarsi.betascout.domain.BetaChange?,
+)
+
 @Dao
 interface BetaObservationDao {
+    @Query("SELECT * FROM beta_events WHERE accountKey = :owner AND packageName = :pkg ORDER BY id DESC")
+    fun events(owner: String, pkg: String): Flow<List<BetaEventEntity>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM beta_events WHERE accountKey = :owner AND packageName = :pkg)")
+    suspend fun started(owner: String, pkg: String): Boolean
+
+    @Insert
+    suspend fun appendEvents(events: List<BetaEventEntity>)
+
+    @Query("""DELETE FROM beta_events WHERE id IN (SELECT id FROM beta_events
+        WHERE accountKey = :owner AND packageName = :pkg ORDER BY id DESC LIMIT -1 OFFSET 100)""")
+    suspend fun prune(owner: String, pkg: String)
+
+    @Query("DELETE FROM beta_events")
+    suspend fun clearEvents()
+
+    @Transaction
+    suspend fun clearAccountData() {
+        clearEvents()
+        deleteAll()
+    }
+
+    @Transaction
+    suspend fun record(row: BetaObservationEntity): CommittedPage {
+        val owner = row.accountKey
+        val pkg = row.packageName
+        val previous = get(owner, pkg)
+        val kinds = org.jarsi.betascout.domain.changes(previous?.toDomain(), row.toDomain(), started(owner, pkg))
+        upsert(row)
+        if (kinds.isNotEmpty()) {
+            appendEvents(kinds.map { kind ->
+                BetaEventEntity(0, owner, pkg, row.checkedAt, kind.name, row.liveStatus, row.observedMembership)
+            })
+            prune(owner, pkg)
+        }
+        return CommittedPage(previous?.liveStatus, kinds.firstOrNull { it.programme })
+    }
+
+    @Transaction
+    suspend fun stamp(owner: String, pkg: String, reason: String) {
+        get(owner, pkg)?.let { upsert(it.copy(lastError = reason)) }
+    }
+
 
     @Query("""
         SELECT o.packageName FROM beta_observations o

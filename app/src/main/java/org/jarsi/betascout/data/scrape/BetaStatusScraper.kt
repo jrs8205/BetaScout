@@ -30,6 +30,7 @@ class BetaStatusScraper(
     private val source: TestingPageSource,
     private val clock: () -> Long,
     private val crawlDelayMillis: Long = 3_000,
+    private val parse: (String) -> TestingPageResult = TestingPageParser::parse,
     private val delayFn: suspend (Long) -> Unit = { delay(it) },
 ) {
 
@@ -37,7 +38,7 @@ class BetaStatusScraper(
         packages: List<String>,
         session: PlaySession,
         onProgress: suspend (index: Int, total: Int, packageName: String) -> Unit = { _, _, _ -> },
-        onFailure: (String, ScanEnd?) -> Unit = { _, _ -> },
+        onFailure: suspend (String, ScanEnd?, String) -> Unit = { _, _, _ -> },
         onObservation: suspend (BetaObservation) -> Unit = {},
     ): ScrapeOutcome {
         val observations = mutableListOf<BetaObservation>()
@@ -65,7 +66,7 @@ class BetaStatusScraper(
                     // request only grows the account risk. Unchecked packages stay
                     // due and a later run retries them.
                     android.util.Log.d("BetaScout", "scrape $packageName: HTTP $status, stopping the run")
-                    onFailure(packageName, ScanEnd.BLOCKED)
+                    onFailure(packageName, ScanEnd.BLOCKED, failures.getValue(packageName))
                     return ScrapeOutcome(
                         observations,
                         needsLogin = false,
@@ -74,7 +75,7 @@ class BetaStatusScraper(
                     )
                 }
                 val stop = ++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES
-                onFailure(packageName, if (stop) ScanEnd.REPEATED else null)
+                onFailure(packageName, if (stop) ScanEnd.REPEATED else null, failures.getValue(packageName))
                 if (stop) {
                     // The network or Google is degraded: hammering through the rest
                     // of the list would add timeouts, not observations.
@@ -92,7 +93,7 @@ class BetaStatusScraper(
                 android.util.Log.d("BetaScout", "scrape $packageName: redirected to sign-in, stopping")
                 return ScrapeOutcome(observations, needsLogin = true, failures = failures)
             }
-            val result = TestingPageParser.parse(page.html)
+            val result = parse(page.html)
             android.util.Log.d(
                 "BetaScout",
                 "scrape $packageName: status=${result.liveStatus} membership=${result.membership} needsLogin=${result.needsLogin}",
@@ -109,7 +110,7 @@ class BetaStatusScraper(
                 // notification when the page parses again.
                 failures[packageName] = "unrecognized page"
                 val stop = ++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES
-                onFailure(packageName, if (stop) ScanEnd.REPEATED else null)
+                onFailure(packageName, if (stop) ScanEnd.REPEATED else null, failures.getValue(packageName))
                 if (stop) {
                     android.util.Log.d(
                         "BetaScout",

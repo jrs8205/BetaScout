@@ -260,6 +260,7 @@ internal fun AccountCard(
                     )
                 }
             }
+            Text(stringResource(R.string.history_signout), style = MaterialTheme.typography.bodySmall)
         } else {
             if (needsLogin) {
                 Text(

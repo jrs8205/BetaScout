@@ -191,7 +191,7 @@
     <string name="scan_notification_cancel">Abbrechen</string>
     <string name="account_clear_local_data">Lokale Kontodaten löschen</string>
     <string name="account_signout_failed">Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut.</string>
-    <string name="account_clear_body">BetaScout löscht die gespeicherten Beta-Ergebnisse aller Konten, die letzte Scanübersicht, deine lokale Sitzung und die Anmeldecookies. Melde dich erneut an und tippe auf „%1$s“, um aktuelle Ergebnisse für installierte Apps zu erhalten.</string>
+    <string name="account_clear_body">BetaScout löscht die gespeicherten Beta-Ergebnisse und den Beta-Verlauf aller Konten, die letzte Scanübersicht, deine lokale Sitzung und die Anmeldecookies dauerhaft. Melde dich erneut an und tippe auf „%1$s“, um aktuelle Ergebnisse zu erhalten.</string>
     <string name="account_clear_confirm">Daten löschen</string>
     <plurals name="scan_open_betas">
         <item quantity="one">%1$d offene Beta</item>
@@ -279,4 +279,5 @@
     <string name="search_service">Die Google Play-Suche ist nicht verfügbar.</string>
     <string name="search_paused">Google Play hat die Anfrage abgelehnt. Die Suche pausiert eine Stunde.</string>
     <string name="search_setting_error">Die Sucheinstellung konnte nicht gelesen oder gespeichert werden.</string>
+    <string name="history_signout">Die Abmeldung löscht gespeicherte Ergebnisse und den Beta-Verlauf aller Konten.</string>
 </resources>

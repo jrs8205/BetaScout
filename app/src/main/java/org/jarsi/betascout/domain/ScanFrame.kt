@@ -5,7 +5,8 @@ data class ScanProgress(val checked: Int, val total: Int)
 data class ScanTarget(val packageName: String, val label: String)
 
 sealed interface PageResult {
-    data class Stored(val live: LiveBetaStatus, val membership: ObservedMembership) : PageResult
+    data class Stored(val live: LiveBetaStatus, val membership: ObservedMembership,
+        val change: BetaChange? = null) : PageResult
     data object Failed : PageResult
 }
 

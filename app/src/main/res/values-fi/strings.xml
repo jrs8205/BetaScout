@@ -191,7 +191,7 @@
     <string name="scan_notification_cancel">Peruuta</string>
     <string name="account_clear_local_data">Poista tilin paikalliset tiedot</string>
     <string name="account_signout_failed">Uloskirjautuminen epäonnistui. Yritä uudelleen.</string>
-    <string name="account_clear_body">Kaikkien tilien betatiedot, viimeisimmän skannauksen yhteenveto sekä kirjautumisistunto ja evästeet poistetaan tästä sovelluksesta. Saat asennettujen sovellusten betatiedot takaisin, kun kirjaudut uudelleen ja valitset ”%1$s”.</string>
+    <string name="account_clear_body">Kaikkien tilien betatiedot ja betahistoria, viimeisimmän skannauksen yhteenveto sekä kirjautumisistunto ja evästeet poistetaan pysyvästi tästä sovelluksesta. Saat ajantasaiset tiedot, kun kirjaudut uudelleen ja valitset ”%1$s”.</string>
     <string name="account_clear_confirm">Poista tiedot</string>
     <plurals name="scan_open_betas">
         <item quantity="one">%1$d beta auki</item>
@@ -279,4 +279,5 @@
     <string name="search_service">Google Playn haku ei ole käytettävissä.</string>
     <string name="search_paused">Google Play ei ottanut hakua vastaan. Play-haku on tunnin tauolla.</string>
     <string name="search_setting_error">Play-haun asetusta ei voitu lukea tai tallentaa.</string>
+    <string name="history_signout">Uloskirjautuminen poistaa kaikkien tilien tallennetut tulokset ja betahistorian.</string>
 </resources>

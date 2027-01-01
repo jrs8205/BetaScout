@@ -1,5 +1,6 @@
 package org.jarsi.betascout.data.repo
 
+import org.jarsi.betascout.data.db.BetaEventEntity
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -39,6 +40,8 @@ import org.jarsi.betascout.data.db.InstalledAppEntity
 import org.jarsi.betascout.data.db.UserBetaStatusDao
 import org.jarsi.betascout.data.db.UserBetaStatusEntity
 import org.jarsi.betascout.data.scanner.PackageScanner
+import org.jarsi.betascout.data.scrape.TestingPageParser
+import org.jarsi.betascout.data.scrape.TestingPageResult
 import org.jarsi.betascout.data.scrape.BetaStatusScraper
 import org.jarsi.betascout.data.scrape.FetchedPage
 import org.jarsi.betascout.data.scrape.HttpStatusException
@@ -114,6 +117,18 @@ internal class FakeBetaProgramDao : BetaProgramDao {
 }
 
 internal class FakeBetaObservationDao : BetaObservationDao {
+    val history = MutableStateFlow<List<BetaEventEntity>>(emptyList())
+    override fun events(owner: String, pkg: String) = history.map { rows ->
+        rows.filter { it.accountKey == owner && it.packageName == pkg }.reversed()
+    }
+    override suspend fun started(owner: String, pkg: String) =
+        history.value.any { it.accountKey == owner && it.packageName == pkg }
+    override suspend fun appendEvents(events: List<BetaEventEntity>) { history.value += events }
+    override suspend fun prune(owner: String, pkg: String) {
+        val others = history.value.filterNot { it.accountKey == owner && it.packageName == pkg }
+        history.value = others + history.value.filter { it.accountKey == owner && it.packageName == pkg }.takeLast(100)
+    }
+    override suspend fun clearEvents() { history.value = emptyList() }
     override suspend fun discoveries(accountKey: String): List<String> = error("unexpected report")
     private data class ObservationKey(val accountKey: String, val packageName: String)
 
@@ -200,6 +215,107 @@ private fun app(
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultAppRepositoryTest {
 
+    @Test fun cancelledFailureIsAlreadyStamped() = runTest {
+        val repo = repository()
+        scanner.result = { listOf(app("a.b"), app("c.d")) }
+        repo.refreshApps().getOrThrow()
+        pageHtml = { "program is full" }
+        repo.refreshSingleBetaStatus(session, "a.b").getOrThrow()
+        failingPackages += "a.b"
+        val interrupted = runCatching {
+            repo.refreshBetaStatus(session, force = true) {
+                if (it is org.jarsi.betascout.domain.ScanEvent.Page) throw kotlinx.coroutines.CancellationException()
+            }
+        }
+        assertTrue(interrupted.exceptionOrNull() is kotlinx.coroutines.CancellationException)
+        assertTrue(observationDao.get(ACCOUNT, "a.b")?.lastError != null)
+    }
+
+    @Test fun everyStatusAndMembershipPairOnBothPaths() = runTest {
+        val pkg = "org.table"
+        val repo = repository()
+        scanner.result = { listOf(app(pkg)) }
+        repo.refreshApps().getOrThrow()
+        // Rows and columns follow UNKNOWN, OPEN, FULL, CLOSED, NO_PROGRAM.
+        val programme = listOf(
+            listOf("", "", "", "", ""),
+            listOf("", "", "FILLED", "CLOSED", ""),
+            listOf("", "OPENED", "", "CLOSED", ""),
+            listOf("", "OPENED", "FILLED", "", ""),
+            listOf("", "NEW_BETA", "NEW_BETA", "NEW_BETA", ""),
+        )
+        val members = mapOf(
+            (ObservedMembership.NOT_JOINED to ObservedMembership.JOINED) to "MEMBER",
+            (ObservedMembership.JOINED to ObservedMembership.NOT_JOINED) to "LEFT",
+        )
+        val states = LiveBetaStatus.entries.flatMap { status ->
+            ObservedMembership.entries.map { membership -> TestingPageResult(status, membership, false) }
+        }
+        for (batch in listOf(false, true)) for (before in states) for (after in states) {
+            repo.clearAllObservations().getOrThrow()
+            val old = BetaObservationEntity(ACCOUNT, pkg, before.liveStatus, before.membership, 1, null)
+            observationDao.record(old.copy(liveStatus = LiveBetaStatus.FULL))
+            observationDao.upsert(old)
+            reading = after
+            if (batch) repo.refreshBetaStatus(session, force = true).getOrThrow()
+            else {
+                val result = repo.refreshSingleBetaStatus(session, pkg)
+                assertEquals(after == states.first(), result.isFailure)
+            }
+            val expected = mutableListOf("FIRST")
+            val kind = programme[before.liveStatus.ordinal][after.liveStatus.ordinal]
+            if (kind.isNotBlank() && (kind != "OPENED" || after.membership == ObservedMembership.NOT_JOINED)) {
+                expected += kind
+            }
+            if (before.liveStatus != LiveBetaStatus.UNKNOWN && after.liveStatus !in
+                listOf(LiveBetaStatus.UNKNOWN, LiveBetaStatus.NO_PROGRAM)) {
+                members[before.membership to after.membership]?.let { expected += it }
+            }
+            assertEquals("batch=$batch $before -> $after", expected, observationDao.history.value.map { it.kind })
+        }
+    }
+
+    @Test fun historyOnBothPathsAndAcrossGaps() = runTest {
+        val repo = repository()
+        val pkg = "org.fixture"
+        scanner.result = { listOf(app(pkg)) }
+        repo.refreshApps().getOrThrow()
+        for (batch in listOf(true, false)) {
+            repo.clearAllObservations().getOrThrow()
+            assertTrue(observationDao.history.value.isEmpty())
+            observationDao.upsert(BetaObservationEntity(ACCOUNT, pkg, LiveBetaStatus.FULL,
+                ObservedMembership.NOT_JOINED, 1, null))
+            val join = "<form id='joinForm'></form>"
+            val leave = "<form id='leaveForm'></form>"
+            val expected = mutableListOf<String>()
+            for ((html, added) in listOf(
+                join to "FIRST", join to "", "program is full" to "FILLED",
+                "testing program is closed" to "CLOSED", join to "OPENED",
+                "program is full" to "FILLED", leave to "MEMBER", join to "LEFT",
+                "not found" to "", leave to "NEW_BETA", "program is full" to "FILLED LEFT",
+                "unreadable" to "", join to "", "not found" to "", "program is full" to "NEW_BETA",
+                "not found" to "", "testing program is closed" to "NEW_BETA",
+            )) {
+                pageHtml = { "<html><body>$html</body></html>" }
+                val changes = mutableListOf<String>()
+                if (batch) {
+                    repo.refreshBetaStatus(session, force = true) { event ->
+                        if (event is org.jarsi.betascout.domain.ScanEvent.Page) {
+                            (event.result as? org.jarsi.betascout.domain.PageResult.Stored)?.change?.let {
+                                changes += it.name
+                            }
+                        }
+                    }.getOrThrow()
+                    assertEquals(added.split(" ").filter { it in listOf("OPENED", "CLOSED", "FILLED", "NEW_BETA") }, changes)
+                } else {
+                    assertEquals(html != "unreadable", repo.refreshSingleBetaStatus(session, pkg).isSuccess)
+                }
+                expected += added.split(" ").filter { it.isNotBlank() }
+                assertEquals(html, expected, observationDao.history.value.map { it.kind })
+            }
+        }
+    }
+
     private val installedDao = FakeInstalledAppDao()
     private val betaDao = FakeBetaProgramDao()
     private val observationDao = FakeBetaObservationDao()
@@ -212,6 +328,7 @@ class DefaultAppRepositoryTest {
     private var signedInGeneration = session.generation
 
     /** HTML the fake testing-page source returns per package (empty page by default). */
+    private var reading: TestingPageResult? = null
     private var pageHtml: (String) -> String = { "<html><body></body></html>" }
 
     /** Packages whose page fetch fails (simulated transient network error). */
@@ -255,6 +372,7 @@ class DefaultAppRepositoryTest {
             dao = betaDao,
         )::seed,
         scraper = BetaStatusScraper(
+            parse = { reading ?: TestingPageParser.parse(it) },
             source = TestingPageSource { pkg, _ ->
                 onFetch(pkg)
                 when {

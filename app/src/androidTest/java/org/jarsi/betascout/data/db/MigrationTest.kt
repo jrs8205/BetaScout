@@ -24,6 +24,36 @@ class MigrationTest {
         AppDatabase::class.java,
     )
 
+    @Test fun failedEventRollsBackObservationAndPruningIsScoped() = kotlinx.coroutines.runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val db = androidx.room.Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        try {
+            val dao = db.betaObservationDao()
+            val old = BetaObservationEntity("owner", "a.b", org.jarsi.betascout.domain.LiveBetaStatus.FULL,
+                org.jarsi.betascout.domain.ObservedMembership.NOT_JOINED, 10, null)
+            val open = old.copy(liveStatus = org.jarsi.betascout.domain.LiveBetaStatus.OPEN)
+            dao.record(old)
+            val sql = db.openHelper.writableDatabase
+            sql.execSQL("CREATE TRIGGER reject BEFORE INSERT ON beta_events BEGIN SELECT RAISE(ABORT,'fixture'); END")
+            assertEquals(true, runCatching { dao.record(open) }.isFailure)
+            assertEquals(old, dao.get("owner", "a.b"))
+            sql.execSQL("DROP TRIGGER reject")
+            dao.record(old.copy(accountKey = "other"))
+            dao.record(old.copy(packageName = "c.d"))
+            repeat(102) { dao.record((if (it % 2 == 0) open else old).copy(checkedAt = 1)) }
+            sql.query("SELECT COUNT(*), SUM(kind='FIRST') FROM beta_events").use {
+                it.moveToFirst()
+                assertEquals(102, it.getInt(0))
+                assertEquals(2, it.getInt(1))
+            }
+            dao.clearAccountData()
+            assertEquals(false, dao.started("other", "a.b"))
+            assertEquals(0, dao.getAll().size)
+        } finally {
+            db.close()
+        }
+    }
+
     @Test fun populatedFiveKeepsEveryValueAndStartsEmpty() {
         fun rows(db: androidx.sqlite.db.SupportSQLiteDatabase, table: String) =
             db.query("SELECT * FROM $table ORDER BY rowid").use { c ->
