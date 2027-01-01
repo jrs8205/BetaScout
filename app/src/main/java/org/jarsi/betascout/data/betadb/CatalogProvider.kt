@@ -1,6 +1,8 @@
 package org.jarsi.betascout.data.betadb
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -40,11 +42,17 @@ class CatalogProvider(
     private val seed: () -> String,
     private val fetch: suspend (CatalogAddress, String?) -> Download,
     private val clock: () -> Long,
+    private val reader: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.IO,
     private val parse: (String, BetaSource) -> ParsedCatalog? = SlimCatalog::parse,
 ) {
     // Writers serialize across the fetch. Readers only wait for local work.
     private val updates = Mutex()
     private val local = Mutex()
+    private val changes = MutableStateFlow(0L)
+    internal val revision = changes.asStateFlow()
+
+    // Called only under local. Readers see the complete mirror after unlock.
+    private fun changed() { changes.value++ }
     private var refusedTag: String? = null
     private val bundle by lazy { seed().let { it to digest(it) } }
     private var bundledRows = false
@@ -57,7 +65,7 @@ class CatalogProvider(
     private data class Candidate(val pair: CatalogPair, val parsed: ParsedCatalog, val received: Long)
 
     /** Decode a cold snapshot on demand, independently of any network wait. */
-    suspend fun snapshot(): CatalogIndex? = withContext(Dispatchers.IO) {
+    suspend fun snapshot(): CatalogIndex? = withContext(reader) {
         local.withLock {
             val server = current ?: return@withLock null
             val data = decoded ?: when {
@@ -119,6 +127,7 @@ class CatalogProvider(
             applied = null
             decoded = null
             refusedTag = null
+            changed()
             if (count == 0 && !cold) restore(copy) else freshAt = null
         }
     }
@@ -156,6 +165,7 @@ class CatalogProvider(
     }
 
     private fun clear(server: CatalogServer) {
+        changed()
         current = server
         bundledRows = false
         refusedTag = null
@@ -189,6 +199,7 @@ class CatalogProvider(
                 bundledRows = false
                 decoded = catalog
                 confirm()
+                changed()
             },
             dao = dao,
         ).seed()
@@ -223,6 +234,7 @@ class CatalogProvider(
         }
         if (!empty && dao.hasRemote()) return
         if (!empty && files.appliedId() == bundleId(size)) {
+            if (!bundledRows) changed()
             bundledRows = true
             return
         }
@@ -236,6 +248,7 @@ class CatalogProvider(
         files.begin()
         dao.replaceAll(bundled.programs.map { it.toEntity() })
         bundledRows = true
+        changed()
         decoded = bundled
         files.record(bundleId(bundled.programs.size))
     }

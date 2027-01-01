@@ -34,6 +34,7 @@ class CatalogSwitchTest {
     private val tag = "\"same\""
     private fun body(key: String) =
         """{"version":3,"generatedAt":5,"columns":["packageName"],"programs":[["com.$key"]]}"""
+    private var now = 1L
     private var response: suspend () -> Download = { Download.Body(body("remote"), tag) }
 
     private fun TestScope.service(): CatalogService {
@@ -49,8 +50,77 @@ class CatalogSwitchTest {
                 assertFalse(prefs.readCatalog().pending)
                 gets += host.base to condition
                 response()
-            }, { 1L })
+            }, { now }, reader = StandardTestDispatcher(testScheduler))
         return CatalogService(prefs, provider, backgroundScope)
+    }
+
+    @Test fun pendingResetHidesTheMatchingSeedUntilTheFlagClears() = runTest {
+        val owner = service()
+        prefs.changeServer(original, CatalogAddress.parse(other)!!)
+        val visit = prefs.readCatalog().server
+        // The mirror now belongs to this visit, but the last settings write fails.
+        afterWrite = { store.failingWrites = true }
+        assertTrue(runCatching { owner.recover() }.exceptionOrNull() is IOException)
+        assertTrue(prefs.readCatalog().pending)
+        assertEquals(setOf("com.seed"), dao.state.value.keys)
+        assertNull(owner.snapshots.first())
+
+        store.failingWrites = false
+        prefs.finishReset(visit)
+        val ready = requireNotNull(owner.snapshots.first())
+        assertEquals(visit, ready.server)
+        assertEquals(setOf("com.seed"), ready.programs.keys)
+        assertTrue(gets.isEmpty())
+    }
+
+    @Test fun activeSearchObservesSeedRemoteMetadataAndReset() = runTest {
+        val owner = service()
+        val seen = mutableListOf<CatalogIndex?>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            owner.snapshots.collect { seen += it }
+        }
+        runCurrent()
+        val received = CompletableDeferred<Download>()
+        response = { received.await() }
+        val refresh = launch { owner.refresh() }
+        runCurrent()
+        fun day(d: Int) = Download.Body(
+            """{"version":3,"generatedAt":1,"columns":["packageName","verifiedDay"],"programs":[["com.app",$d]]}""", tag)
+        withTimeout(5000) {
+            assertTrue(owner.snapshots.first()?.programs?.containsKey("com.seed") == true)
+            received.complete(day(1))
+            refresh.join()
+            assertEquals(1L, owner.snapshots.first()?.details?.get("com.app")?.verifiedDay)
+            response = { day(2) }
+            now += 3_600_000
+            owner.refresh()
+            runCurrent()
+            assertEquals(2L, seen.last()?.details?.get("com.app")?.verifiedDay)
+            val change = seen.size
+            prefs.changeServer(original, CatalogAddress.parse(other)!!)
+            runCurrent()
+            assertTrue(prefs.readCatalog().pending)
+            assertEquals(listOf<CatalogIndex?>(null), seen.drop(change))
+            assertNull(owner.snapshots.first())
+
+            val next = CompletableDeferred<Download>()
+            response = { next.await() }
+            val restart = launch { owner.refresh() }
+            runCurrent()
+            next.complete(day(2))
+            restart.join()
+            runCurrent()
+            assertEquals(2L, owner.snapshots.first()?.details?.get("com.app")?.verifiedDay)
+            assertEquals(other, owner.snapshots.first()?.server?.base)
+            val sequence = seen.map { index ->
+                index?.let { Triple(it.server.base, it.programs.keys.single(), it.details["com.app"]?.verifiedDay) }
+            }
+            assertEquals(listOf(null, Triple(original.base, "com.seed", null),
+                Triple(original.base, "com.app", 1L), Triple(original.base, "com.app", 2L), null,
+                Triple(other, "com.seed", null), Triple(other, "com.app", 2L)),
+                sequence.filterIndexed { i, value -> i == 0 || sequence[i - 1] != value })
+            assertTrue(seen.drop(change).none { it?.server == original })
+        }
     }
 
     private suspend fun optIn() {

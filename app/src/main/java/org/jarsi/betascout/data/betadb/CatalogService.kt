@@ -1,6 +1,7 @@
 package org.jarsi.betascout.data.betadb
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.jarsi.betascout.data.remote.CatalogAddress
@@ -19,6 +20,16 @@ class CatalogService(
         provider.refresh(server)
     }
     val status = coordinator.status
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val snapshots: Flow<CatalogIndex?> = combine(
+        provider.revision,
+        settings.catalogChoice.map { it?.takeUnless { choice -> choice.pending }?.server }.distinctUntilChanged(),
+    ) { revision, server -> revision to server }.mapLatest { (revision, server) ->
+        if (server == null) null else provider.snapshot()?.takeIf {
+            it.server == server && revision == provider.revision.value
+        }
+    }
 
     suspend fun refresh() = coordinator.refresh()
 
