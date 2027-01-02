@@ -1,18 +1,22 @@
-BetaScout trova i programmi beta nascosti nella tua lista di app.
-
-Esamina le app installate e ti dice con parole semplici quali hanno un programma di test su Google Play: beta aperta — puoi unirti, beta al completo, o sei già dentro.
+In quali beta c’è posto? BetaScout trova i programmi di test di Google Play anche per le app che non hai installato.
 
 COSA FA
-• Prima le beta aperte — unisciti con un tocco dalla pagina di iscrizione ufficiale.
-• Segui le beta al completo — accedi e ricevi una notifica quando un programma seguito ricomincia ad accettare tester (controllato ogni poche ore).
-• Rileva le tue partecipazioni — l'accesso facoltativo con Google legge le tue pagine di test e mostra lo stato in tempo reale (aperta/al completo) e le beta in cui sei già.
-• Amplia il catalogo condiviso — un'opzione (disattivata per impostazione predefinita) contribuisce in forma anonima con i programmi appena trovati; vengono inviati solo nomi di pacchetto.
+• Usa la barra in basso per passare tra App, Seguite, Cerca e Impostazioni. Cerca in locale sul telefono e nel catalogo.
+• Incolla o condividi un link di Play per controllare l’app prima di seguirla. Continui a seguirla anche quando la installi o la disinstalli. Se hai effettuato l’accesso, l’app può essere controllata appena confermi di volerla seguire.
+• Dopo l’accesso, vedi le tue adesioni e quali beta erano aperte, al completo o chiuse all’ultima verifica. Aderisci personalmente dalla pagina ufficiale. BetaScout non si iscrive mai al posto tuo.
+• Se hai effettuato l’accesso, ricevi un avviso quando una verifica trova un posto libero in una beta che segui. Imposta promemoria per le app installate e scrivi note private.
+• Segui la verifica o lasciala proseguire in background. Il riepilogo mostra le modifiche. La cronologia resta sul telefono per app e account. Uscendo elimini i risultati e la cronologia di tutti gli account.
 
 PRIVACY
-Niente pubblicità, niente analisi, niente telemetria. BetaScout di per sé non invia mai la tua lista di app né le tue partecipazioni; l'unica eccezione è la condivisione facoltativa del catalogo descritta sopra. Quando accedi, l'app apre con il tuo account la pagina di test di Google Play di ogni app installata, quindi Google vede queste richieste: è così che vengono rilevate le partecipazioni e lo stato in tempo reale. Open source (Apache 2.0).
+Niente pubblicità, analisi dell’utilizzo o telemetria. Codice open source (Apache 2.0). BetaScout non invia mai al server del catalogo l’elenco completo delle tue app né le tue adesioni.
+• Download del catalogo. BetaScout aggiorna il catalogo dal server del progetto. Puoi cambiare indirizzo in Impostazioni avanzate.
+• Accesso facoltativo con Google e pagine di test. Google vede ogni app che BetaScout verifica con il tuo account. Di norma si tratta di quasi tutte le app installate e di tutte quelle seguite su questo dispositivo, anche quelle aggiunte senza accesso o con un altro account.
+• La ricerca facoltativa su Google Play è disattivata per impostazione predefinita. Con almeno tre caratteri, Google riceve i termini senza il tuo account dopo una pausa di un secondo o quando premi il tasto di ricerca della tastiera. I link di Play vengono elaborati in locale e mai inviati come termini di ricerca.
+• La condivisione delle scoperte è disattivata per impostazione predefinita. Se la attivi, al server del catalogo scelto vengono inviati solo i nomi dei pacchetti delle app installate con beta ancora assenti dal catalogo, comprese quelle trovate prima di attivare la condivisione.
+I link aperti in Play, nel browser o in un’altra app, inclusi quelli di sostegno e Instagram, seguono le impostazioni di privacy di quell’app.
 
 LINGUE
 Inglese, spagnolo, tedesco, francese, italiano, portoghese brasiliano e finlandese.
 
 DA SAPERE
-Anche senza accesso puoi comunque sfogliare le beta trovate, aprire le loro pagine di iscrizione e impostare promemoria. La lettura automatica delle tue pagine di test è una zona grigia nei termini di Google; BetaScout è volutamente prudente, ma un piccolo rischio per l'account non si può escludere.
+Catalogo e promemoria funzionano senza accesso. Finché hai effettuato l’accesso, BetaScout verifica le app automaticamente in background a intervalli programmati. L’accesso dalle impostazioni avvia una verifica. Se salti la prima verifica completa, le app vengono controllate gradualmente. La lettura automatica delle pagine di test è una zona grigia delle condizioni di Google. Non si può escludere un piccolo rischio per l’account.

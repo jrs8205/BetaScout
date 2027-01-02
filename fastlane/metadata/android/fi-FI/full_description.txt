@@ -1,18 +1,22 @@
-BetaScout löytää sovelluslistaasi piiloutuneet beta-ohjelmat.
-
-Se skannaa asennetut sovelluksesi ja kertoo selkokielellä, mille niistä on Google Play -testiohjelma: beta auki — voit liittyä, beta täynnä tai olet jo mukana.
+Mihin Google Playn betoihin mahtuu? BetaScout auttaa löytämään beta-ohjelmat myös sovelluksille, joita et ole asentanut.
 
 MITÄ SE TEKEE
-• Avoimet betat ensin — liity yhdellä napautuksella virallisen liittymissivun kautta.
-• Vahdi täysiä betoja — kirjaudu ja saat ilmoituksen, kun vahdittu ohjelma alkaa taas ottaa testaajia (tarkistus muutaman tunnin välein).
-• Tunnista jäsenyytesi — vapaaehtoinen Google-kirjautuminen lukee omat testisivusi ja näyttää live-tilan (auki/täynnä) sekä betat, joissa jo olet.
-• Kasvata yhteistä katalogia — vapaaehtoinen jako (oletuksena pois) lähettää uudet löydöt nimettömästi; vain paljaita pakettinimiä.
+• Alapalkissa ovat Sovellukset, Vahti, Haku ja Asetukset. Haku etsii sovelluksia puhelimesta ja katalogista paikallisesti.
+• Liitä tai jaa Play-linkki ja tarkista sovellus ennen seurannan aloittamista. Seuranta säilyy, kun asennat tai poistat sovelluksen. Kirjautuneena sovellus voidaan tarkistaa heti, kun vahvistat seurannan.
+• Kun olet kirjautunut, näet jäsenyytesi ja sen, mitkä betat olivat viime tarkistuksessa auki, täynnä tai suljettuja. Liity itse virallisella sivulla. BetaScout ei koskaan liity puolestasi.
+• Kun olet kirjautunut, saat ilmoituksen, kun skannaus havaitsee vapaan paikan seuraamassasi betassa. Aseta muistutuksia asennetuille sovelluksille ja kirjoita omia muistiinpanoja.
+• Seuraa skannausta tai jätä se taustalle. Yhteenveto näyttää muutokset. Sovelluskohtainen historia tallentuu puhelimeen tileittäin. Uloskirjautuminen poistaa kaikkien tilien tulokset ja historian.
 
 YKSITYISYYS
-Ei mainoksia, ei analytiikkaa, ei telemetriaa. BetaScout ei itse lähetä sovelluslistaasi tai jäsenyyksiäsi minnekään; ainoa poikkeus on yllä kuvattu vapaaehtoinen katalogijako. Kun kirjaudut, sovellus avaa jokaisen asennetun sovelluksesi Google Play -testisivun tililläsi, joten Google näkee nämä haut — näin jäsenyydet ja live-tila tunnistetaan. Avoin lähdekoodi (Apache 2.0).
+Ei mainoksia, analytiikkaa eikä telemetriaa. Avointa lähdekoodia (Apache 2.0). BetaScout ei lähetä katalogipalvelimelle koko sovelluslistaasi eikä jäsenyyksiäsi.
+• Katalogin lataus. BetaScout päivittää katalogin projektin palvelimelta. Osoitteen voi vaihtaa lisäasetuksissa.
+• Vapaaehtoinen Google-kirjautuminen ja testisivut. Google näkee jokaisen sovelluksen, jonka BetaScout tarkistaa tililläsi. Tavallisesti näitä ovat lähes kaikki asennetut ja kaikki tällä laitteella seuratut sovellukset, myös kirjautumatta tai toisella tilillä lisätyt.
+• Google Play -haku on oletuksena pois käytöstä. Jos otat sen käyttöön, vähintään kolmen merkin hakusanat lähetetään Googlelle ilman Google-tiliäsi sekunnin kirjoitustauon jälkeen tai kun painat näppäimistön hakupainiketta. Play-linkit käsitellään paikallisesti, eikä niitä lähetetä hakusanoina.
+• Löytöjen jakaminen on oletuksena pois käytöstä. Jos sallit jakamisen, valitulle katalogipalvelimelle lähetetään vain niiden asennettujen sovellusten pakettinimet, joiden betaa katalogissa ei vielä ole, myös ennen jakamisen käyttöönottoa löytyneet.
+Playssa, selaimessa tai muussa sovelluksessa avaamiisi linkkeihin, myös tuki- ja Instagram-linkkeihin, sovelletaan kyseisen sovelluksen tietosuoja-asetuksia.
 
 KIELET
 Englanti, espanja, saksa, ranska, italia, brasilianportugali ja suomi.
 
 HYVÄ TIETÄÄ
-Kirjautumatta voit silti selata löydettyjä betoja, avata liittymissivut ja asettaa muistutuksia. Omien testisivujen automaattinen luku on Googlen ehtojen harmaata aluetta; BetaScout on tarkoituksella varovainen, mutta pientä tiliriskiä ei voi sulkea pois.
+Katalogi ja muistutukset toimivat kirjautumatta. Kun olet kirjautunut, BetaScout tarkistaa sovelluksia automaattisesti taustalla oman aikataulunsa mukaan. Kirjautuminen asetuksista käynnistää skannauksen. Jos ohitat ensimmäisen täyden skannauksen, sovellukset tarkistetaan vähitellen. Testisivujen automaattinen luku on Googlen ehtojen harmaata aluetta, joten pientä tiliriskiä ei voi sulkea pois.

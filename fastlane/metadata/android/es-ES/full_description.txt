@@ -1,18 +1,22 @@
-BetaScout encuentra los programas beta escondidos en tu lista de apps.
-
-Revisa tus apps instaladas y te dice en palabras sencillas cuáles tienen un programa de pruebas en Google Play: beta abierta — puedes unirte, beta completa, o ya estás dentro.
+¿En qué betas quedan plazas? BetaScout encuentra programas de pruebas de Google Play incluso para apps que no tienes instaladas.
 
 QUÉ HACE
-• Betas abiertas primero — únete con un toque desde la página oficial de inscripción.
-• Sigue las betas completas — inicia sesión y recibe una notificación cuando un programa en seguimiento vuelva a aceptar testers (se revisa cada pocas horas).
-• Detecta tus participaciones — el inicio de sesión opcional con Google lee tus propias páginas de pruebas y muestra el estado en vivo (abierta/completa) y las betas en las que ya estás.
-• Amplía el catálogo compartido — una opción (desactivada por defecto) aporta anónimamente los programas recién encontrados; solo se envían nombres de paquete.
+• Usa la barra inferior para pasar de Apps a Seguimiento, Buscar o Ajustes. Busca en el teléfono y el catálogo de forma local.
+• Pega o comparte un enlace de Play y revisa la app antes de seguirla. El seguimiento se mantiene al instalar o desinstalar la app. Si has iniciado sesión, la app se puede comprobar en cuanto confirmes el seguimiento.
+• Tras iniciar sesión, consulta tus participaciones y qué betas estaban abiertas, completas o cerradas en la última verificación. Tú decides si te unes en la página oficial. BetaScout nunca se inscribe por ti.
+• Si has iniciado sesión, recibirás un aviso cuando una verificación detecte una plaza libre en una beta que sigues. Configura recordatorios para las apps instaladas y guarda notas privadas.
+• Sigue la verificación o déjala en segundo plano. El resumen muestra los cambios. El historial se guarda en el teléfono por app y cuenta. Al cerrar sesión se borran los resultados y el historial de todas las cuentas.
 
 PRIVACIDAD
-Sin anuncios, sin analíticas, sin telemetría. BetaScout en sí nunca envía tu lista de apps ni tus participaciones; la única excepción es el uso compartido opcional del catálogo descrito arriba. Cuando inicias sesión, la app abre con tu cuenta la página de pruebas de Google Play de cada app instalada, así que Google ve esas consultas: así se detectan tus participaciones y el estado en vivo. Código abierto (Apache 2.0).
+Sin anuncios, analíticas ni telemetría. Código abierto (Apache 2.0). BetaScout nunca envía tu lista completa de apps ni tus participaciones al servidor del catálogo.
+• Descarga del catálogo. BetaScout actualiza el catálogo desde el servidor del proyecto. Puedes cambiar la dirección en Opciones avanzadas.
+• Inicio de sesión opcional con Google y páginas de pruebas. Google ve cada app que BetaScout verifica con tu cuenta. Normalmente son casi todas las apps instaladas y todas las que se siguen en este dispositivo, incluso las añadidas sin iniciar sesión o con otra cuenta.
+• La búsqueda opcional en Google Play está desactivada por defecto. A partir de tres caracteres, Google recibe la búsqueda sin tu cuenta tras un segundo sin escribir o al pulsar la tecla de búsqueda del teclado. Los enlaces de Play se procesan localmente y nunca se envían como búsquedas.
+• Compartir hallazgos está desactivado por defecto. Si lo activas, solo se envían al servidor de catálogo elegido los nombres de paquete de las apps instaladas cuyas betas aún no están en el catálogo, incluidas las encontradas antes de activar el envío.
+Los enlaces que abras en Play, el navegador u otra app, incluidos los de apoyo e Instagram, se rigen por los ajustes de privacidad de esa app.
 
 IDIOMAS
 Inglés, español, alemán, francés, italiano, portugués de Brasil y finés.
 
 CONVIENE SABER
-Sin iniciar sesión aún puedes explorar las betas encontradas, abrir sus páginas de inscripción y crear recordatorios. Leer automáticamente tus propias páginas de pruebas es una zona gris en las condiciones de Google; BetaScout es deliberadamente cuidadoso, pero no se puede descartar un pequeño riesgo para la cuenta.
+El catálogo y los recordatorios funcionan sin iniciar sesión. Mientras tengas la sesión iniciada, BetaScout verifica las apps automáticamente en segundo plano según su propio horario. Iniciar sesión desde Ajustes inicia una verificación. Si omites la primera verificación completa, las apps se verifican poco a poco. La lectura automática de las páginas de pruebas es una zona gris en las condiciones de Google y no se puede descartar un pequeño riesgo para tu cuenta.

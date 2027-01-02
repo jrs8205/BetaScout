@@ -1,18 +1,22 @@
-BetaScout findet die Beta-Programme, die sich in deiner App-Liste verstecken.
-
-Es scannt deine installierten Apps und sagt dir in klaren Worten, welche ein Google-Play-Testprogramm haben: Beta offen — du kannst beitreten, Beta voll oder du bist schon dabei.
+Wo ist ein Platz in einer Beta frei? BetaScout findet Testprogramme bei Google Play auch für Apps, die du noch nicht installiert hast.
 
 WAS ES MACHT
-• Offene Betas zuerst — tritt mit einem Tipp über die offizielle Anmeldeseite bei.
-• Volle Betas beobachten — melde dich an und erhalte eine Benachrichtigung, wenn ein beobachtetes Programm wieder Tester aufnimmt (alle paar Stunden geprüft).
-• Teilnahmen erkennen — die optionale Google-Anmeldung liest deine eigenen Testseiten und zeigt den Live-Status (offen/voll) sowie die Betas, in denen du schon bist.
-• Den gemeinsamen Katalog erweitern — eine Option (standardmäßig aus) trägt neu gefundene Programme anonym bei; gesendet werden nur bloße Paketnamen.
+• Über die untere Leiste wechselst du zwischen Apps, Beobachtet, Suche und Einstellungen. Durchsuche dein Gerät und den Katalog lokal.
+• Füge einen Play-Link ein oder teile ihn, um die App vor dem Beobachten zu prüfen. Die Beobachtung bleibt beim Installieren und Deinstallieren erhalten. Wenn du angemeldet bist, kann die App direkt nach deiner Bestätigung geprüft werden.
+• Nach der Anmeldung siehst du deine Mitgliedschaften und welche Betas beim letzten Scan offen, voll oder geschlossen waren. Du trittst auf der offiziellen Seite selbst bei. BetaScout tritt nie für dich bei.
+• Wenn du angemeldet bist, erhältst du eine Benachrichtigung, sobald ein Scan einen freien Platz in einer beobachteten Beta findet. Richte Erinnerungen für installierte Apps ein und schreibe private Notizen.
+• Verfolge den Scan oder lass ihn weiterlaufen. Die Zusammenfassung zeigt Änderungen. Der Verlauf bleibt lokal je App und Konto. Die Abmeldung löscht Ergebnisse und Verlauf aller Konten.
 
 PRIVATSPHÄRE
-Keine Werbung, keine Analyse, keine Telemetrie. BetaScout selbst lädt deine App-Liste und deine Teilnahmen nie hoch; die einzige Ausnahme ist das optionale Katalog-Teilen oben. Wenn du dich anmeldest, ruft die App mit deinem Konto die Google-Play-Testseite jeder installierten App auf, Google sieht diese Abrufe also — so werden Teilnahmen und Live-Status erkannt. Open Source (Apache 2.0).
+Keine Werbung, Analyse oder Telemetrie. Open Source (Apache 2.0). BetaScout sendet weder deine gesamte App-Liste noch deine Mitgliedschaften an den Katalogserver.
+• Katalogdownload. BetaScout aktualisiert den Katalog vom Projektserver. Unter „Erweitert“ kannst du die Adresse ändern.
+• Freiwillige Google-Anmeldung und Testseiten. Google sieht jede App, die BetaScout mit deinem Konto prüft. Das sind in der Regel fast alle installierten und alle hier beobachteten Apps, auch die ohne Anmeldung oder mit einem anderen Konto hinzugefügten.
+• Die optionale Google-Play-Suche ist standardmäßig aus. Ab drei Zeichen erhält Google die Suchbegriffe ohne dein Konto nach einer Sekunde Schreibpause oder beim Drücken der Suchtaste der Tastatur. Play-Links bleiben lokal und werden nie als Suchbegriffe gesendet.
+• Das Teilen von Funden ist standardmäßig aus. Wenn du zustimmst, gehen nur Paketnamen installierter Apps, deren Betas noch im Katalog fehlen, an den gewählten Katalogserver. Das gilt auch für Funde vor dem Einschalten der Freigabe.
+Für Links, die du in Play, im Browser oder in einer anderen App öffnest, auch für Unterstützung und Instagram, gelten die Datenschutzeinstellungen der jeweiligen App.
 
 SPRACHEN
 Englisch, Spanisch, Deutsch, Französisch, Italienisch, brasilianisches Portugiesisch und Finnisch.
 
 GUT ZU WISSEN
-Ohne Anmeldung kannst du trotzdem gefundene Betas durchstöbern, ihre Anmeldeseiten öffnen und Erinnerungen setzen. Das automatische Lesen deiner eigenen Testseiten ist eine Grauzone in den Google-Bedingungen; BetaScout ist bewusst zurückhaltend, aber ein kleines Kontorisiko lässt sich nicht ausschließen.
+Katalog und Erinnerungen funktionieren ohne Anmeldung. Solange du angemeldet bist, prüft BetaScout Apps automatisch nach eigenem Zeitplan im Hintergrund. Die Anmeldung in den Einstellungen startet einen Scan. Überspringst du den ersten vollständigen Scan, werden die Apps nach und nach geprüft. Das automatische Lesen der Testseiten ist nach Googles Bedingungen eine Grauzone. Ein geringes Risiko für dein Konto lässt sich nicht ausschließen.

@@ -1,18 +1,22 @@
-BetaScout finds the beta programs hiding in your app list.
-
-It scans your installed apps and tells you in plain words which ones have a Google Play testing program: beta open — you can join, beta full, or you're already in.
+Which of your apps have a Google Play beta? BetaScout helps you find testing programs and spot openings, even for apps you haven’t installed.
 
 WHAT IT DOES
-• Open betas first — join with one tap via the official opt-in page.
-• Watch full betas — sign in and get a notification when a watched program starts accepting testers again (checked every few hours).
-• Detect your memberships — the optional Google sign-in reads your own testing pages and shows live open/full status plus the betas you have already joined.
-• Grow the shared catalog — an opt-in (off by default) contributes newly found programs anonymously; only bare package names are ever sent.
+• Use the bottom bar to switch between Apps, Watchlist, Search and Settings. Search your phone and the catalog locally.
+• Paste or share a Play link to review an app before tracking it. An app stays on your watchlist when you install or remove it. When signed in, you can get an immediate check after confirming a new app.
+• After you sign in, see your memberships and which betas were open, full or closed at the last check. Open the official page to join yourself. BetaScout never joins for you.
+• When signed in, get an alert when a scan finds an opening in a watched beta. Set reminders for installed apps and keep private notes.
+• Follow a scan or leave it running. See what changed in the summary and browse local history for each app and account. Signing out clears results and history for all accounts.
 
 PRIVACY
-No ads, no analytics, no telemetry. BetaScout itself never uploads your app list or memberships; the only exception is the optional catalog sharing above. When you sign in, the app loads the Google Play testing page of each of your installed apps with your account, so Google sees those requests — that is how memberships and live status are detected. Open source (Apache 2.0).
+No ads, analytics or telemetry. Open source (Apache 2.0). BetaScout never sends your whole app list or memberships to the catalog server.
+• Catalog download. BetaScout refreshes the catalog from the project’s server. You can change the address in Advanced settings.
+• Optional Google sign-in and testing pages. Google sees each app BetaScout checks with your account, normally nearly all installed apps and every app tracked on this device, including apps added while signed out or under another account.
+• Optional Google Play search is off by default. Google receives words without your account after you pause for a second or press the keyboard Search key (at least three characters). Play links are handled locally and never sent as search terms.
+• Discovery sharing is off by default. If you opt in, only the package names of installed apps whose betas aren’t in the catalog yet go to your chosen catalog server, including those found before you turned sharing on.
+Links you open in Play, a browser or another app, including support and Instagram links, use that app’s privacy settings.
 
 LANGUAGES
 English, Spanish, German, French, Italian, Brazilian Portuguese and Finnish.
 
 GOOD TO KNOW
-Without signing in you can still browse found betas, open their opt-in pages and set reminders. Automatically reading your own testing pages is a gray area in Google's terms; BetaScout is deliberately gentle, but a small account risk cannot be ruled out.
+The catalog and reminders work without signing in. While you’re signed in, BetaScout checks apps automatically in the background on its own schedule. Signing in from Settings starts a scan. If you skip the first full scan, checks run gradually. Automatic reading of testing pages is a gray area under Google’s terms. A small risk to your account cannot be ruled out.
