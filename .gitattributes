@@ -3,3 +3,4 @@
 gradlew text eol=lf
 *.png binary
 *.jar binary
+app/src/main/assets/** text eol=lf
