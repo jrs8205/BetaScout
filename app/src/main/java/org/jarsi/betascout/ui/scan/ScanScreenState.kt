@@ -33,6 +33,13 @@ internal fun followAfterScroll(following: Boolean, manual: Boolean, visible: Boo
     if (manual) visible else following
 
 internal class AutoOpen(var pending: String?) {
+    fun requestFull(generation: Long, enqueue: (androidx.work.OneTimeWorkRequest) -> Unit) {
+        val request = org.jarsi.betascout.work.BetaScanScheduler.manualScanRequest(
+            force = true, sessionGeneration = generation,
+        )
+        if (reserve(request.id.toString())) enqueue(request)
+    }
+
     fun reserve(id: String): Boolean {
         if (pending != null) return false
         pending = id

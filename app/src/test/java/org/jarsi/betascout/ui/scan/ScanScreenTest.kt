@@ -13,6 +13,21 @@ class ScanScreenTest {
     private val id = UUID.randomUUID()
     private val run = ScanAttempt(id, 3, manual = true, full = true)
 
+    @Test fun firstFullScanWaitsForOwnerAndAdmissionEvenWhenAlreadyFinished() {
+        val auto = AutoOpen(null)
+        val requests = mutableListOf<androidx.work.OneTimeWorkRequest>()
+        repeat(2) { auto.requestFull(42, requests::add) }
+        val request = requests.single()
+        assertTrue(request.workSpec.input.getBoolean(org.jarsi.betascout.work.BetaScanWorker.KEY_FORCE, false))
+        assertEquals(42L, org.jarsi.betascout.work.BetaScanWorker.sessionOfTags(request.tags))
+        val attempt = ScanAttempt(request.id, 42, true, true)
+        assertNull(auto.take(null, 42, true))
+        attempt.finish(ScanEnd.COMPLETE)
+        assertNull(auto.take(attempt, null, true))
+        assertEquals(attempt.token, auto.take(attempt, 42, true))
+        assertNull(auto.take(attempt, 42, true))
+    }
+
     @Test fun onlyNearbyStepsAfterPositioningAnimate() {
         assertFalse(animateFollow(false, 50, 500))
         assertTrue(animateFollow(true, 50, 500))

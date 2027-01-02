@@ -587,22 +587,19 @@ class ScanStatusViewModel @Inject constructor(
     }
 
     /** Incremental scan: new apps and stale observations only. */
-    fun scanNow() = requestScan(force = false)
-
-    /** A scan asked for by button, tagged with the sign-in it is asked in.
-     *  Without one known here nothing is asked for (see [canRequestScan]; the
-     *  buttons are off until then). */
-    private fun requestScan(force: Boolean) {
+    fun scanNow() {
         val session = signedInSession ?: return
-        if (force) {
-            val request = BetaScanScheduler.manualScanRequest(force = true, sessionGeneration = session.generation)
-            if (!auto.reserve(request.id.toString())) return
+        BetaScanScheduler.scanNow(workManager, sessionGeneration = session.generation)
+    }
+
+    /** The introduction has already checked the generation in its completion write.
+     * Its session can reach this observer later, even after the worker starts. */
+    internal fun requestFullScan(generation: Long) {
+        auto.requestFull(generation) { request ->
             saved["fullRequest"] = auto.pending
             workManager.enqueueUniqueWork(
                 BetaScanScheduler.MANUAL_WORK_NAME, androidx.work.ExistingWorkPolicy.KEEP, request,
             ).result.addListener({ retireWhenFinished(request.id.toString()) }, { it.run() })
-        } else {
-            BetaScanScheduler.scanNow(workManager, sessionGeneration = session.generation)
         }
     }
 
@@ -634,7 +631,10 @@ class ScanStatusViewModel @Inject constructor(
     }
 
     /** Full re-scan: ignores freshness TTLs and re-checks every app. */
-    fun fullScan() = requestScan(force = true)
+    fun fullScan() {
+        val session = signedInSession ?: return
+        requestFullScan(session.generation)
+    }
 
     fun cancel(shown: ScanUiState) {
         val progress = shown.progress
