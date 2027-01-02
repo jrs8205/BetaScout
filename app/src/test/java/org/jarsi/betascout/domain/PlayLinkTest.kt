@@ -9,6 +9,8 @@ class PlayLinkTest {
 
     @Test fun embeddedOrPartialLinksAreLocalOnly() {
         val cases = listOf(
+            "url=play.google.com/apps/testing/a.b", "xPLAY.GOOGLE.COM/", "🎯play.google.com/…",
+            "https%253A%252F%252Fplay.google.com%252Fapps%252Ftesting%252Fa.b",
             "(play.google.com/apps/testing/a.b)", "\"play.google.com/store/apps/details?id=a.b\"",
             "\u200Bplay.google.com/apps/testing/a.b", "see play.google.com/store/apps/details?id=a.b",
             "«PLAY.GOOGLE.COM/apps/testing/a.b»", "<play.google.com/store/apps/details?id=a.b>",
@@ -26,6 +28,7 @@ class PlayLinkTest {
         val a = "https://play.google.com/store/apps/details?id=a.b"
         val c = "https://play.google.com/store/apps/details?id=c.d"
         for ((text, expected) in listOf(
+            "https://evil.example/?u=$a" to null, "See https://example.com/$c." to null,
             "Old:$a New: $c" to null, "Old:$a,New:$c" to null, "App:$a" to "a.b",
             "\u200E$a" to "a.b", "\u200F$c." to "c.d", "Link:($a)." to "a.b",
             "https://example.org App:$c" to "c.d", "$a \u2066$c\u2069" to null,

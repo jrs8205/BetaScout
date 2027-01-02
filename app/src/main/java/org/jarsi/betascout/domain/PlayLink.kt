@@ -6,18 +6,15 @@ internal const val INPUT_LIMIT = 4096
 
 // Ordinary titles can contain slashes. Also guard incomplete schemes, encoded
 // separators and Play hosts surrounded by prose, quotes or invisible marks.
-private val playHost = Regex(
-    """(?:^|[\s\p{Z}\p{P}\p{Cf}<>])play\.google\.com""",
-    RegexOption.IGNORE_CASE,
-)
 private val playUrl = Regex("""https://play\.google\.com(?=[/?#]|$)""", RegexOption.IGNORE_CASE)
 
 internal fun localInput(text: String): Boolean = text.length > INPUT_LIMIT ||
-    "://" in text || text.contains("%3a%2f%2f", ignoreCase = true) || playHost.containsMatchIn(text)
+    "://" in text || text.contains("%3a%2f%2f", ignoreCase = true) || text.contains("play.google.com", ignoreCase = true)
 
 private fun sharedLink(text: String): String? {
     // Count before extraction, including a second link in the same word.
     val start = playUrl.findAll(text).singleOrNull()?.range?.first ?: return null
+    if ("://" in text.substring(0, start).takeLastWhile { !it.isWhitespace() }) return null
     return text.substring(start).takeWhile { !it.isWhitespace() }
         .trimEnd { it in "()<>[]{}«»“”‘’\"'.,!?:;" || it.category == CharCategory.FORMAT }
 }

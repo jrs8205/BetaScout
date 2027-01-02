@@ -17,6 +17,24 @@ class PlaySearchTest {
     private fun TestScope.controller(fetch: suspend () -> PlayPage = { page }) =
         PlaySearch(backgroundScope, settings, { words, lang -> sent += "$words/$lang"; fetch() }, { 0 })
 
+    @Test fun playHostNeverReachesEitherSearchTrigger() = runTest {
+        settings.setPlaySearch(true)
+        val search = controller()
+        search.enter(Locale.US)
+        runCurrent()
+        for (text in listOf("url=play.google.com/…", "xPLAY.GOOGLE.COM/foo", "🎯play.google.com",
+            "https%253A%252F%252Fplay.google.com%252Fapps%252Ftesting%252Fa.b")) {
+            search.edit(text)
+            advanceTimeBy(1001)
+            search.submit(text)
+            runCurrent()
+            assertTrue(text, sent.isEmpty())
+        }
+        search.edit("Twitter/X")
+        advanceTimeBy(1001)
+        assertEquals(listOf("Twitter/X/en"), sent)
+    }
+
     @Test fun returningToEditedWordsRestartsCancelledFetch() = runTest {
         verifyRestart { search -> search.edit("mapss"); search.edit("maps") }
     }
