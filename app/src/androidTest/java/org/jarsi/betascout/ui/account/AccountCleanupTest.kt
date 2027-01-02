@@ -78,17 +78,15 @@ class AccountCleanupTest {
 
     private suspend fun click(label: Int, step: String) {
         val text = context.getString(label)
-        val clicked = withTimeoutOrNull(15_000) {
-            while (true) {
+        var button: AccessibilityNodeInfo? = null
+        awaitStep("$step: actionable '$text'") {
+            while (button == null) {
                 val root = instrumentation.uiAutomation.rootInActiveWindow
-                if (root?.packageName == context.packageName &&
-                    findButton(root, text)?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
-                ) break
-                delay(100)
+                if (root?.packageName == context.packageName) button = findButton(root, text)
+                if (button == null) delay(50)
             }
-            true
         }
-        assertTrue("$step: expected a clickable '$text' on the account screen", clicked == true)
+        assertTrue(step, checkNotNull(button).performAction(AccessibilityNodeInfo.ACTION_CLICK))
     }
 
     private suspend fun withAccountFixture(settings: SettingsRepository, block: suspend () -> Unit) {
@@ -213,15 +211,19 @@ class AccountCleanupTest {
             dialog(false, "dismissal by Back")
             click(R.string.account_clear_local_data, "open before changing account")
             dialog(true, "confirmation before account change")
-            settings.savePlaySession("other@example.test", "SID=second")
-            awaitStep("second account to sign in") { vm.state.first { it.signedIn } }
+            val second = settings.savePlaySession("other@example.test", "SID=second")
+            awaitStep("second account and dialog key") { vm.state.first { it.cleanupReady(second, true) } }
             dialog(false, "dismissal on account change")
             assertTrue(observationsRemain && cookiesRemain && cleanups == 1)
             assertTrue(settings.expirePlaySession(checkNotNull(settings.playSession.first())))
+            awaitStep("second account expiry") { vm.state.first { it.cleanupReady(second, false) } }
             click(R.string.account_clear_local_data, "open for the second account")
             dialog(true, "confirmation for the second account")
             click(R.string.account_clear_confirm, "confirm cleanup")
-            awaitStep("cleanup to clear the expiry") { settings.sessionExpired.first { !it } }
+            // A collector started during sign-out can miss that write. Read afresh on each poll.
+            awaitStep("cleanup to sign out the second account") {
+                while (settings.readSessionStanding() != SessionStanding.SIGNED_OUT) delay(50)
+            }
             assertTrue(cleanups == 2)
             assertFalse(observationsRemain)
             assertFalse(cookiesRemain)
