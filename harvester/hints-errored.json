@@ -1250,39 +1250,45 @@
     },
     {
       "packageName": "com.neetlauncher.app",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "HTTP 404",
-      "lastErrorAt": 1798807969420
+      "lastErrorAt": 1798889504354
     },
     {
       "packageName": "com.samsung.android.spay",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "restricted",
-      "lastErrorAt": 1798807969420
+      "lastErrorAt": 1798889504354
     },
     {
       "packageName": "com.thepholar.granny",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "HTTP 404",
-      "lastErrorAt": 1798807969420
+      "lastErrorAt": 1798889504354
     },
     {
       "packageName": "in.gov.uidai.pehchaan",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "restricted",
-      "lastErrorAt": 1798807969420
+      "lastErrorAt": 1798889504354
     },
     {
       "packageName": "com.crowdrech",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "restricted",
-      "lastErrorAt": 1798807969420
+      "lastErrorAt": 1798889504354
     },
     {
       "packageName": "com.teenageengineering.pocketoperatorforpixel",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "HTTP 404",
-      "lastErrorAt": 1798807969420
+      "lastErrorAt": 1798889504354
+    },
+    {
+      "packageName": "com.binance.dev",
+      "attempts": 1,
+      "lastError": "restricted",
+      "lastErrorAt": 1798889504354
     }
   ]
 }
