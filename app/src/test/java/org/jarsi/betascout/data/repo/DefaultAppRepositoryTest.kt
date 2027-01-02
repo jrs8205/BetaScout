@@ -326,6 +326,64 @@ class DefaultAppRepositoryTest {
         assertNull(installedDao.trackId("org.gone"))
     }
 
+    @Test fun latestWatchEditSurvivesHeldWriteAndBack() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        try {
+            for (failFirst in listOf(false, true)) for (back in listOf(false, true)) {
+                val store = org.jarsi.betascout.ui.applist.FakeAppRepository()
+                val pkg = "org.demo"
+                val row = org.jarsi.betascout.domain.AppBetaOverview(app = app(pkg))
+                store.rows = listOf(row)
+                val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+                val writes = mutableListOf<Pair<Boolean, Int?>>()
+                val repo = object : org.jarsi.betascout.domain.AppRepository by store {
+                    override suspend fun setWatching(packageName: String, watching: Boolean,
+                        reminderIntervalDays: Int?): Result<Unit> {
+                        writes += watching to reminderIntervalDays
+                        if (writes.size == 1) {
+                            gate.await()
+                            if (failFirst) return Result.failure(Exception("first"))
+                        }
+                        store.rows = listOf(row.copy(userStatus = org.jarsi.betascout.domain.UserBetaStatusInfo(
+                            pkg, watching = watching, reminderIntervalDays = reminderIntervalDays ?: 7)))
+                        return Result.success(Unit)
+                    }
+                }
+                val vm = AppDetailViewModel(SavedStateHandle(mapOf("packageName" to pkg)), repo,
+                    SettingsRepository(FlakyStore(), SessionCookieCipher(), dispatcher))
+                try {
+                    runCurrent()
+                    vm.setWatching(true)
+                    runCurrent()
+                    vm.setWatching(false)
+                    runCurrent()
+                    assertEquals(1, writes.size)
+                    assertEquals(false, vm.uiState.value.overview?.userStatus?.watching)
+                    if (back) vm.viewModelScope.cancel()
+                    gate.complete(Unit)
+                    runCurrent()
+                    assertEquals(false to null, writes.last())
+                    assertEquals(false, store.rows.single().userStatus?.watching)
+                    if (!back) {
+                        assertFalse(vm.uiState.value.watchFailed)
+                        vm.setWatching(true, 14)
+                        vm.setWatching(true, 30)
+                        runCurrent()
+                        assertEquals(30, vm.uiState.value.overview?.userStatus?.reminderIntervalDays)
+                        assertEquals(true to 30, writes.last())
+                    }
+                } finally {
+                    gate.complete(Unit)
+                    vm.viewModelScope.cancel()
+                    runCurrent()
+                }
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     @Test fun switchChangesOnceAcrossLateInvalidation() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)

@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.map
 import org.jarsi.betascout.domain.UserBetaStatusInfo
 import org.jarsi.betascout.data.settings.SessionRead
@@ -72,6 +74,7 @@ class AppDetailViewModel @Inject constructor(
     private data class WatchEdit(
         val enabled: Boolean, val days: Int?, val leaving: AppBetaOverview?, val committed: Boolean = false,
     )
+    private val watchWrites = Mutex()
     private val editing = MutableStateFlow<WatchEdit?>(null)
     private val watchError = MutableStateFlow(false)
     val stopped = MutableStateFlow(false)
@@ -164,18 +167,26 @@ class AppDetailViewModel @Inject constructor(
 
     fun setWatching(watching: Boolean, reminderIntervalDays: Int? = null) {
         val leaving = uiState.value.overview?.takeIf { !watching && it.installation == null }
-        val edit = WatchEdit(watching, reminderIntervalDays, leaving)
-        if (!editing.compareAndSet(null, edit)) return
+        val previous = editing.value
+        if (previous?.leaving != null) return
+        val edit = WatchEdit(watching, reminderIntervalDays ?: previous?.days, leaving)
+        if (edit == previous) return
+        editing.value = edit
         watchError.value = false
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             // Admission happens synchronously. Finish this one local action even on immediate Back.
             withContext(NonCancellable) {
-                val result = repository.setWatching(packageName, watching, reminderIntervalDays)
-                watchError.value = result.isFailure
-                when {
-                    result.isFailure -> editing.value = null
-                    leaving != null -> stopped.value = true
-                    else -> editing.value = edit.copy(committed = true)
+                watchWrites.withLock {
+                    // A more recent choice owns the UI, even if an older write failed.
+                    if (editing.value !== edit) return@withLock
+                    val result = repository.setWatching(packageName, watching, edit.days)
+                    if (editing.value !== edit) return@withLock
+                    watchError.value = result.isFailure
+                    when {
+                        result.isFailure -> editing.value = null
+                        leaving != null -> stopped.value = true
+                        else -> editing.value = edit.copy(committed = true)
+                    }
                 }
             }
         }
