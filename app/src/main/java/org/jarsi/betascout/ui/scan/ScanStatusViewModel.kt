@@ -30,6 +30,17 @@ import org.jarsi.betascout.work.ScanViews
 import org.jarsi.betascout.work.BetaScanScheduler
 import org.jarsi.betascout.work.BetaScanWorker
 
+/** A skipped periodic slot must not invalidate an in-flight pull gesture. */
+internal suspend fun SettingsRepository.reportPeriodicSlot(
+    running: Boolean,
+    wasRunning: Boolean,
+    onStart: () -> Unit,
+): Boolean {
+    if (!running || introductionPending()) return false
+    if (!wasRunning) onStart()
+    return true
+}
+
 /**
  * What the screens know about scanning.
  *
@@ -530,9 +541,9 @@ class ScanStatusViewModel @Inject constructor(
         viewModelScope.launch {
             workManager.getWorkInfosForUniqueWorkFlow(BetaScanScheduler.WORK_NAME)
                 .collect { infos ->
-                    val running = infos.any { it.state == WorkInfo.State.RUNNING }
-                    if (running && !backgroundRunning.value) newScanRound()
-                    backgroundRunning.value = running
+                    backgroundRunning.value = settings.reportPeriodicSlot(
+                        infos.any { it.state == WorkInfo.State.RUNNING }, backgroundRunning.value, ::newScanRound,
+                    )
                 }
         }
         viewModelScope.launch {

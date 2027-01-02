@@ -16,6 +16,10 @@ class MainViewModel @Inject constructor(
     private val settings: SettingsRepository,
 ) : ViewModel() {
 
+    internal val introduction by lazy {
+        org.jarsi.betascout.ui.onboarding.Introduction(settings, viewModelScope)
+    }
+
     /** null = still loading from DataStore; drives the onboarding-vs-main decision. */
     val onboardingDone: StateFlow<Boolean?> = settings.onboardingDone
         .map { done -> done as Boolean? }

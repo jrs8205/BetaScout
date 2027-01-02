@@ -81,6 +81,8 @@ private class SettingsFile(context: Context) {
     )
 }
 
+internal val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
+
 private var settingsFile: SettingsFile? = null
 
 @Synchronized
@@ -553,13 +555,31 @@ class SettingsRepository internal constructor(
     private val watched: Flow<Preferences> = store.data.outlivingReadFailures(::pauseBeforeStoreRetry)
     private val watchedOrEmpty: Flow<Preferences> = store.data.emptyOnReadFailure(::pauseBeforeStoreRetry)
 
-    private val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
-
     val onboardingDone: Flow<Boolean> = watched
         .map { prefs -> prefs[onboardingDoneKey] ?: false }
 
     suspend fun setOnboardingDone(done: Boolean = true) {
         store.edit { it[onboardingDoneKey] = done }
+    }
+
+    /** An unreadable preference leaves the existing schedule alone. */
+    internal suspend fun introductionPending(): Boolean = try {
+        store.data.first()[onboardingDoneKey] != true
+    } catch (_: IOException) {
+        false
+    }
+
+    /** At most one host wins, and a full scan must still belong to this sign-in. */
+    internal suspend fun finishIntroduction(generation: Long?): Boolean {
+        var won = false
+        store.edit { prefs ->
+            if (prefs[onboardingDoneKey] == true) return@edit
+            if (generation != null && (SessionPrefs.generationOf(prefs) != generation ||
+                    SessionPrefs.standing(prefs) != SessionStanding.SIGNED_IN)) return@edit
+            prefs[onboardingDoneKey] = true
+            won = true
+        }
+        return won
     }
 
     private val shareDiscoveriesKey = booleanPreferencesKey("share_discoveries")

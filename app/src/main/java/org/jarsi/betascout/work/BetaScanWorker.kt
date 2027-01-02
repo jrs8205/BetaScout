@@ -41,6 +41,9 @@ import org.jarsi.betascout.domain.ScanEvent
 import org.jarsi.betascout.domain.SlotOpenPolicy
 import org.jarsi.betascout.localFailureText
 
+internal suspend fun SettingsRepository.skipScanDuringIntroduction(manual: Boolean): Boolean =
+    !manual && introductionPending()
+
 /** A requested scan can outlive its screen and a periodic run can finish on screen. */
 internal fun owesReloginNotice(visible: Boolean): Boolean = !visible
 
@@ -160,6 +163,7 @@ class BetaScanWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         val manual = inputData.getBoolean(KEY_MANUAL, false)
+        if (settings.skipScanDuringIntroduction(manual)) return Result.success()
         val force = inputData.getBoolean(KEY_FORCE, false)
         val session = when (val read = readSession()) {
             is SessionRead.Present -> read.session
