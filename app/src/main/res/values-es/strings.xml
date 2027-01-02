@@ -319,4 +319,12 @@
     <string name="intro_background">Unos 10 minutos para 150 apps. Puedes usar el teléfono mientras la verificación continúa en segundo plano. Si la omites, las apps se verificarán poco a poco en segundo plano.</string>
     <string name="intro_step">Paso %1$d de 4</string>
     <string name="intro_example">Ejemplo</string>
+    <string name="feedback_instagram">Sígueme en Instagram</string>
+    <string name="feedback_instagram_desc">Noticias sobre nuevas versiones de mis aplicaciones — @jrs8205_developer</string>
+    <string name="support_title">Apoya a BetaScout</string>
+    <string name="support_github">Patrocinar en GitHub</string>
+    <string name="support_coffee">Invitarme a un café</string>
+    <string name="support_paypal">PayPal</string>
+    <string name="support_text">Si BetaScout te resulta útil, puedes invitarme a un café o patrocinar su desarrollo.</string>
+    <string name="support_failed">No se pudo abrir el enlace.</string>
 </resources>

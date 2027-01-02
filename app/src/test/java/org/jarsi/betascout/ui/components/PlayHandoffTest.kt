@@ -25,6 +25,27 @@ class PlayHandoffTest {
         },
     )
 
+    @Test fun exactSupportDestinationsAndPayPalFallback() {
+        val expected = mapOf(
+            SupportLink.INSTAGRAM to "https://www.instagram.com/jrs8205_developer/",
+            SupportLink.GITHUB to "https://github.com/sponsors/jrs8205",
+            SupportLink.COFFEE to "https://buymeacoffee.com/jrs8205",
+            SupportLink.PAYPAL to "https://paypal.me/JarsiS",
+        )
+        for ((link, url) in expected) {
+            calls.clear()
+            assertTrue(link.open({ pkg, value -> calls += "$pkg $value" }, { calls += it }))
+            val target = if (link == SupportLink.PAYPAL) "com.paypal.android.p2pmobile $url" else url
+            assertEquals(listOf(target), calls)
+        }
+        for (error in listOf(ActivityNotFoundException(), SecurityException())) {
+            calls.clear()
+            assertTrue(SupportLink.PAYPAL.open({ _, _ -> throw error }, { calls += it }))
+            assertEquals(listOf(expected[SupportLink.PAYPAL]), calls)
+            assertFalse(SupportLink.PAYPAL.open({ _, _ -> throw error }, { throw error }))
+        }
+    }
+
     @Test fun catalogGuideOnlyUsesTheFixedBrowserPage() {
         assertTrue(openCatalogGuide { calls += it })
         assertEquals(listOf("https://github.com/jrs8205/BetaScout/blob/main/docs/self-hosting.md"), calls)

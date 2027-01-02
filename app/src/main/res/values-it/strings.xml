@@ -319,4 +319,12 @@
     <string name="intro_background">Circa 10 minuti per 150 app. Puoi usare il telefono mentre la verifica prosegue in background. Se la salti, le app verranno verificate gradualmente in background.</string>
     <string name="intro_step">Passaggio %1$d di 4</string>
     <string name="intro_example">Esempio</string>
+    <string name="feedback_instagram">Seguimi su Instagram</string>
+    <string name="feedback_instagram_desc">Novità sulle nuove versioni delle mie app — @jrs8205_developer</string>
+    <string name="support_title">Sostieni BetaScout</string>
+    <string name="support_github">Sponsorizza su GitHub</string>
+    <string name="support_coffee">Offrimi un caffè</string>
+    <string name="support_paypal">PayPal</string>
+    <string name="support_text">Se BetaScout ti è utile, puoi offrirmi un caffè o sostenerne lo sviluppo.</string>
+    <string name="support_failed">Impossibile aprire il link.</string>
 </resources>

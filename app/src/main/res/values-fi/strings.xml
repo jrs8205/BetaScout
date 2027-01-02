@@ -317,4 +317,12 @@
     <string name="intro_background">Noin 10 minuuttia 150 sovellukselle. Voit käyttää puhelinta sen aikana, ja skannaus jatkuu taustalla. Jos ohitat, sovellukset tarkistetaan vähitellen taustalla.</string>
     <string name="intro_step">Vaihe %1$d/4</string>
     <string name="intro_example">Esimerkki</string>
+    <string name="feedback_instagram">Seuraa minua Instagramissa</string>
+    <string name="feedback_instagram_desc">Sovellusteni uusien versioiden tiedot — @jrs8205_developer</string>
+    <string name="support_title">Tue BetaScoutia</string>
+    <string name="support_github">Sponsoroi GitHubissa</string>
+    <string name="support_coffee">Tarjoa kahvi</string>
+    <string name="support_paypal">PayPal</string>
+    <string name="support_text">Jos BetaScoutista on sinulle hyötyä, voit tarjota minulle kahvin tai sponsoroida kehitystä.</string>
+    <string name="support_failed">Linkkiä ei voitu avata.</string>
 </resources>

@@ -197,6 +197,7 @@ internal fun AccountScreen(
                 color = MaterialTheme.colorScheme.outline,
             )
             AdvancedSettings(choice, catalogModel)
+            SupportSection()
         }
     }
 }

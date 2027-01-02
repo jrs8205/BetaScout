@@ -331,6 +331,22 @@ class LocaleParityTest {
         verify("values-fi", "intro_skip", "Ohita")
     }
 
+    @Test fun supportNamesTheAppAndOnlyTheIntendedInstagramAccount() {
+        for (dir in localeDirs.keys + "values") {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            fun text(key: String) = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+            assertTrue(dir, "BetaScout" in text("support_title"))
+            assertTrue(dir, "Instagram" in text("feedback_instagram"))
+            assertTrue(dir, text("feedback_instagram_desc").endsWith("@jrs8205_developer"))
+            assertTrue(dir, "GitHub" in text("support_github"))
+            assertTrue(dir, text("support_coffee").isNotBlank() && text("support_failed").isNotBlank())
+            assertEquals("PayPal", text("support_paypal"))
+            assertEquals(1, text("support_text").count { it == '.' })
+        }
+        verify("values-pt-rBR", "support_text", "Se o BetaScout for útil, você pode me pagar um café ou patrocinar o desenvolvimento.")
+        verify("values-fi", "support_title", "Tue BetaScoutia")
+    }
+
     private val localeDirs = mapOf(
         "values-de" to "de",
         "values-es" to "es",

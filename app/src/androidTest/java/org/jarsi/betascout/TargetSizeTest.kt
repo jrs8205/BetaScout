@@ -249,6 +249,45 @@ class TargetSizeTest {
         }
     }
 
+    @Test fun settingsEndsWithInstagramThenSupport() {
+        for (scale in listOf(1f, 1.5f)) {
+            CatalogSurface().show({
+                CompositionLocalProvider(LocalDensity provides Density(density, scale)) {
+                    BetaScoutTheme { Box(Modifier.width(360.dp)) { AccountScreen(onBack = null) } }
+                }
+            }) {
+                val expected = listOf(R.string.catalog_advanced, R.string.feedback_instagram,
+                    R.string.feedback_instagram_desc, R.string.support_title, R.string.support_text,
+                    R.string.support_github, R.string.support_coffee, R.string.support_paypal).map { context.getString(it) }
+                awaitValue("Settings footer in order") {
+                    onUi("footer") {
+                        val texts = nodes().flatMap { node ->
+                            node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+                        }
+                        Unit.takeIf { texts.filter { it in expected } == expected }
+                    }
+                }
+                walk("Settings footer $scale")
+                onUi("expand Advanced once") {
+                    val label = nodes().first { node ->
+                        node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == expected.first() } == true
+                    }
+                    val button = generateSequence(label) { it.parent }.first { SemanticsActions.OnClick in it.config }
+                    assertTrue(button.config[SemanticsActions.OnClick].action!!.invoke())
+                }
+                awaitValue("Expanded catalog above footer") {
+                    onUi("expanded") {
+                        val texts = nodes().flatMap { node ->
+                            node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+                        }
+                        val index = texts.indexOf(context.getString(R.string.catalog_server))
+                        Unit.takeIf { index >= 0 && texts.drop(index + 1).filter { it in expected } == expected.drop(1) }
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun themeAndTabLabelsMeasureAtTheirOwnCaps() {
         val scales = listOf(1f, 1.3f, 1.5f, 2f)
         CatalogSurface().show({

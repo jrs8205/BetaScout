@@ -317,4 +317,12 @@
     <string name="intro_background">Etwa 10 Minuten für 150 Apps. Du kannst dein Smartphone weiter nutzen, während der Scan im Hintergrund läuft. Überspringst du ihn, werden deine Apps nach und nach im Hintergrund geprüft.</string>
     <string name="intro_step">Schritt %1$d von 4</string>
     <string name="intro_example">Beispiel</string>
+    <string name="feedback_instagram">Folge mir auf Instagram</string>
+    <string name="feedback_instagram_desc">Neuigkeiten zu neuen Versionen meiner Apps — @jrs8205_developer</string>
+    <string name="support_title">BetaScout unterstützen</string>
+    <string name="support_github">Auf GitHub sponsern</string>
+    <string name="support_coffee">Einen Kaffee ausgeben</string>
+    <string name="support_paypal">PayPal</string>
+    <string name="support_text">Wenn dir BetaScout hilft, kannst du mir einen Kaffee ausgeben oder die Entwicklung unterstützen.</string>
+    <string name="support_failed">Der Link konnte nicht geöffnet werden.</string>
 </resources>

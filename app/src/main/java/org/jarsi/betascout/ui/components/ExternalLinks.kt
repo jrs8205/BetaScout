@@ -61,6 +61,25 @@ internal fun handoff(
     }
 }
 
+internal enum class SupportLink(val url: String) {
+    INSTAGRAM("https://www.instagram.com/jrs8205_developer/"),
+    GITHUB("https://github.com/sponsors/jrs8205"),
+    COFFEE("https://buymeacoffee.com/jrs8205"),
+    PAYPAL("https://paypal.me/JarsiS"),
+}
+
+internal fun SupportLink.open(direct: (String, String) -> Unit, browser: (String) -> Unit): Boolean {
+    if (this == SupportLink.PAYPAL && launchListing { direct("com.paypal.android.p2pmobile", url) }) return true
+    return launchListing { browser(url) }
+}
+
+internal fun SupportLink.open(context: Context) = open(
+    direct = { target, link ->
+        context.startActivity(Intent(Intent.ACTION_VIEW, link.toUri()).setPackage(target))
+    },
+    browser = context::openInBrowser,
+)
+
 internal fun openCatalogGuide(browser: (String) -> Unit): Boolean = launchListing {
     browser("https://github.com/jrs8205/BetaScout/blob/main/docs/self-hosting.md")
 }
