@@ -51,6 +51,10 @@ import org.jarsi.betascout.domain.StatusTransition
 import org.jarsi.betascout.domain.UserBetaState
 import org.jarsi.betascout.domain.UserBetaStatusInfo
 
+internal fun Mutex.trySingleCheck(order: Any, busy: () -> Unit): Boolean = synchronized(order) {
+    tryLock().also { acquired -> if (!acquired) busy() }
+}
+
 class DefaultAppRepository(
     private val scanner: PackageScanner,
     private val installedAppDao: InstalledAppDao,
@@ -421,11 +425,8 @@ class DefaultAppRepository(
         report(CheckFeedback.CHECKING)
         try {
             // Publish a refusal while the holder is still responsible for clearing it.
-            synchronized(lockOrder) {
-                if (!scanMutex.tryLock()) {
-                    report(CheckFeedback.BUSY)
-                    return@withContext Result.failure(DataError.ScanInProgress())
-                }
+            if (!scanMutex.trySingleCheck(lockOrder) { report(CheckFeedback.BUSY) }) {
+                return@withContext Result.failure(DataError.ScanInProgress())
             }
             val result = try {
                 checkPage(session, packageName)

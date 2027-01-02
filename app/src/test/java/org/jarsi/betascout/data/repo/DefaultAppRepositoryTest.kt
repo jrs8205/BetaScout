@@ -644,6 +644,37 @@ class DefaultAppRepositoryTest {
         assertTrue(observationDao.get(ACCOUNT, "a.b")?.lastError != null)
     }
 
+    @Test fun busyPublicationIsInsideTheRefusal() {
+        val order = Any()
+        val lock = kotlinx.coroutines.sync.Mutex(locked = true)
+        val start = java.util.concurrent.CountDownLatch(1)
+        val releasing = java.util.concurrent.CountDownLatch(1)
+        var busy = false
+        val owner = kotlin.concurrent.thread {
+            start.await()
+            releasing.countDown()
+            synchronized(order) {
+                busy = false
+                lock.unlock()
+            }
+        }
+        try {
+            assertFalse(lock.trySingleCheck(order) {
+                start.countDown()
+                assertTrue(releasing.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                assertTrue(Thread.holdsLock(order))
+                busy = true
+            })
+        } finally {
+            start.countDown()
+            owner.join(5000)
+        }
+        assertFalse(owner.isAlive)
+        assertFalse(busy)
+        assertTrue(lock.trySingleCheck(order) { error("free") })
+        lock.unlock()
+    }
+
     @Test fun releasingOneOwnerCannotClearTheNextOwnersRefusal() = runTest {
         val pkg = "org.demo"
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
