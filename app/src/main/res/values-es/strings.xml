@@ -113,7 +113,7 @@
     <string name="account_title">Ajustes</string>
     <string name="search_clear">Borrar búsqueda</string>
     <string name="account_open">Cuenta</string>
-    <string name="account_hint">Inicia sesión con tu cuenta de Google para que BetaScout pueda leer tus propias páginas de pruebas y detectar en qué betas estás y si cada una está abierta o completa. Nunca se une a una beta por ti.</string>
+    <string name="account_hint">Iniciar sesión es opcional. Inicia sesión para ver en qué betas participas y dónde hay plazas libres. BetaScout consulta tus páginas de pruebas de Google Play para las apps instaladas y todas las que se siguen en este dispositivo, incluso las añadidas sin iniciar sesión.</string>
     <string name="account_signin">Iniciar sesión con Google</string>
     <string name="account_sync">Verificar ahora</string>
     <string name="account_scan_cancel">Cancelar verificación</string>
@@ -132,13 +132,13 @@
     <string name="account_full_scan_button">Verificar todo</string>
     <string name="account_dynamic_color">Usar los colores del dispositivo (Material You)</string>
     <string name="account_dynamic_color_hint">Los colores siguen tu fondo de pantalla en lugar del estilo de BetaScout.</string>
-    <string name="account_privacy_note">Al comprobar betas con la sesión iniciada, BetaScout solo lee tus páginas de pruebas. Nunca se une a una beta por ti.</string>
+    <string name="account_privacy_note">Al iniciar sesión, Google ve qué páginas de pruebas lee BetaScout para consultar tus participaciones y las plazas libres. BetaScout nunca se inscribe por ti.</string>
     <string name="share_prompt_title">Ayuda a ampliar el catálogo de betas</string>
-    <string name="share_prompt_body">Ayuda a ampliar el catálogo enviando solo los nombres de paquete de los nuevos programas de prueba %1$s. Nunca se envían datos de tu cuenta, tus participaciones ni tu dispositivo. Puedes desactivarlo en cualquier momento.</string>
+    <string name="share_prompt_body">Ayuda a ampliar el catálogo. Tras cada verificación se envían %1$s solo los nombres de paquete de las apps instaladas cuyas betas aún no están en el catálogo, incluidas las encontradas antes de activar el envío. No se comparten datos de tu cuenta, tus participaciones ni tu dispositivo. Puedes desactivarlo en Ajustes.</string>
     <string name="share_prompt_enable">Activar</string>
     <string name="share_prompt_no">Ahora no</string>
     <string name="share_toggle_title">Compartir hallazgos</string>
-    <string name="share_toggle_hint">Tras cada análisis solo se envían los nombres de paquete de los nuevos hallazgos %1$s. No se envían datos de tu cuenta, tus participaciones ni tu dispositivo.</string>
+    <string name="share_toggle_hint">Tras cada verificación se envían %1$s solo los nombres de paquete de las apps instaladas cuyas betas aún no están en el catálogo, incluidas las encontradas antes de activar el envío. No se comparten datos de tu cuenta, tus participaciones ni tu dispositivo.</string>
     <string name="account_scan_totals">En %1$d betas · fuera de %2$d · %3$d sin programa beta</string>
     <string name="account_scan_checked">%1$d apps revisadas en esta verificación</string>
     <string name="account_last_scan_failed">%1$d apps no se pudieron revisar — se reintentará en la próxima verificación.</string>
@@ -176,7 +176,7 @@
     <string name="reminder_text">Abre la página de la beta y revisa si el programa está abierto.</string>
 
     <!-- Beta slot openings (background scan) -->
-    <string name="slot_channel_name">Vacantes en betas</string>
+    <string name="slot_channel_name">Plazas en betas</string>
     <string name="slot_channel_description">Avisa cuando el programa de pruebas de una app en seguimiento vuelve a aceptar testers</string>
     <string name="slot_title">Beta abierta: %1$s</string>
     <string name="slot_text">El programa de pruebas vuelve a aceptar testers. Toca para abrir la página de inscripción.</string>
@@ -210,17 +210,17 @@
     <string name="scan_duration">Duración %1$d min %2$d s</string>
     <string name="scan_all">Todas</string>
     <string name="scan_open_detail">Abrir detalles de la aplicación</string>
-    <string name="scan_show">Mostrar análisis</string>
-    <string name="scan_title">Análisis</string>
-    <string name="scan_complete">Análisis completo</string>
-    <string name="scan_cancelled">Análisis cancelado</string>
+    <string name="scan_show">Mostrar verificación</string>
+    <string name="scan_title">Verificación</string>
+    <string name="scan_complete">Verificación completada</string>
+    <string name="scan_cancelled">Verificación cancelada</string>
     <string name="scan_check_failed">Error al comprobar</string>
     <string name="scan_failed_count">Con errores</string>
     <string name="scan_untouched">Sin comprobar</string>
-    <string name="scan_repeated">El análisis se detuvo tras cinco errores seguidos.</string>
-    <string name="scan_limited">Google limitó las comprobaciones durante el análisis.</string>
-    <string name="scan_interrupted">Análisis interrumpido</string>
-    <string name="scan_finishing">Finalizando análisis…</string>
+    <string name="scan_repeated">La verificación se detuvo tras cinco errores seguidos.</string>
+    <string name="scan_limited">Google limitó las comprobaciones durante la verificación.</string>
+    <string name="scan_interrupted">Verificación interrumpida</string>
+    <string name="scan_finishing">Finalizando verificación…</string>
     <string name="scan_processed">%1$d de %2$d procesadas</string>
     <string name="scan_eta_short">quedan unos %1$d s</string>
     <string name="scan_eta_long">quedan unos %1$d min %2$d s</string>
@@ -268,9 +268,9 @@
     <string name="search_play">De Google Play</string>
     <string name="search_also">Buscar también en Google Play</string>
     <string name="search_enable">Activar</string>
-    <string name="search_notice">Desactivada por defecto. Al escribir al menos 3 caracteres y parar un segundo, se envía la búsqueda a Google sin tu cuenta. La tecla de búsqueda del teclado la envía al instante.</string>
-    <string name="search_offer">Al escribir al menos 3 caracteres y parar un segundo, se envía la búsqueda a Google sin tu cuenta. La tecla de búsqueda del teclado la envía al instante. Puedes desactivarla en Ajustes.</string>
-    <string name="search_how">Para buscar en Google Play, escribe al menos 3 caracteres y espera un segundo o pulsa Buscar.</string>
+    <string name="search_notice">Desactivada por defecto. Al escribir al menos 3 caracteres y parar un segundo, se envía la búsqueda a Google sin tu cuenta. La tecla de búsqueda del teclado la envía al instante. Los enlaces de Play nunca se envían como términos de búsqueda.</string>
+    <string name="search_offer">Al escribir al menos 3 caracteres y parar un segundo, se envía la búsqueda a Google sin tu cuenta. La tecla de búsqueda del teclado la envía al instante. Puedes desactivarla en Ajustes. Los enlaces de Play nunca se envían como términos de búsqueda.</string>
+    <string name="search_how">Para buscar en Google Play, escribe al menos 3 caracteres y espera un segundo o pulsa Buscar. Los enlaces de Play nunca se envían como términos de búsqueda.</string>
     <string name="search_busy">Buscando en Google Play…</string>
     <string name="search_no_play">No hay resultados en Google Play.</string>
     <string name="search_no_extra">No hay más resultados en Google Play.</string>
@@ -288,7 +288,7 @@
     <string name="tracking_failed">No se pudo actualizar el seguimiento. Inténtalo de nuevo.</string>
     <string name="track_app">Seguir</string>
     <string name="tracked_app">App en seguimiento</string>
-    <string name="tracking_info">La lista se comparte en este dispositivo. Con sesión iniciada se comprueban todas las apps que sigues, incluso las añadidas sin iniciar sesión.</string>
+    <string name="tracking_info">La lista se comparte en este dispositivo. Las verificaciones con sesión iniciada incluyen todas las apps que se siguen, incluso las añadidas sin iniciar sesión o con otra cuenta.</string>
     <string name="track_limit">Puedes seguir hasta 50 apps sin instalar. Deja de seguir una para añadir otra.</string>
     <string name="track_bad_link">Introduce un solo enlace de Google Play a la app o a la página de pruebas.</string>
     <string name="track_details">Ver detalles</string>
@@ -301,7 +301,7 @@
     <string name="history_new">Nueva beta</string>
     <string name="history_filled">Se llenó</string>
     <string name="history_closed">Se cerró</string>
-    <string name="scan_changed">Cambios en este análisis</string>
+    <string name="scan_changed">Cambios en esta verificación</string>
     <string name="intro_alert">Cuando se libera una plaza</string>
     <string name="intro_without">Sin permiso, la app funciona igual, pero no recibirás notificaciones ni recordatorios.</string>
     <string name="intro_allow">Permitir notificaciones</string>

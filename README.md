@@ -4,11 +4,10 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/jrs8205/BetaScout/total?label=Downloads)](https://github.com/jrs8205/BetaScout/releases)
 
-**Find and track Google Play beta programs for the apps on your device.**
+**Find and watch Google Play betas, even before you install an app.**
 
-BetaScout scans your installed apps, shows which ones are known to have a Google Play
-open-testing (beta) program, opens the opt-in page for you, and reminds you to re-check
-the ones you are watching — so you catch a free slot when one opens up.
+Use the catalog without signing in or connect your Google account to check
+your memberships and see which betas had room at the last check.
 
 The app is available in seven languages: **English**, **Finnish** (suomi), **Spanish**
 (español), **German** (Deutsch), **French** (français), **Italian** (italiano) and
@@ -24,31 +23,29 @@ are very welcome — please [open an issue](https://github.com/jrs8205/BetaScout
 
 ## What it does
 
-- 📋 **Scans installed apps** — name, icon, version and install source, entirely on-device
-- 🔍 **Knows about beta programs** — a shared catalog of apps with known open-testing
-  programs, updated daily and grown by opt-in community discoveries that a server-side
-  job verifies against Google Play before they are published
-- 🔗 **One-tap deep links** — open an app's `play.google.com/apps/testing/…` opt-in page
-  or its Play Store page directly
-- ✍️ **Track your own status** — mark each app as joined / not joined / full / no program,
-  and keep private notes
-- ⏰ **Watchlist with reminders** — watch apps you care about and get a notification at
-  your chosen interval (7/14/30 days) reminding you to re-check; tapping it opens the
-  beta page
+- Use the bottom bar to move between Apps, Watchlist, Search and Settings.
+- Search installed apps, tracked apps and the catalog even offline. Paste a Google Play
+  app or testing link or share one to BetaScout. Review it before you track it.
+- Track an app you haven’t installed and check it right away if signed in.
+  At 50 uninstalled apps, make room before adding another. Your watchlist
+  survives installation and removal. Optional reminders every 7, 14 or 30
+  days apply to installed apps.
+- Mark your own status and save notes. See the latest five events in app
+  details or expand the local history (up to 100 per app and account).
+  Stopping tracking keeps history. Signing out clears it for all accounts.
+- Follow a manual scan, leave it running and see a summary with program
+  changes. Open a result, then press Back to return to the summary.
+  While you’re signed in, BetaScout checks apps automatically in the
+  background on its own schedule. Signing in from Settings starts a scan.
+- Get an alert when a signed-in scan detects a new opening for a watched
+  app you haven’t joined, even if it isn’t installed. Checks aren’t continuous.
 
-## What it does *not* do
+## Joining a beta
 
-Honesty first:
-
-- It **never joins a beta program on your behalf.** Joining requires pressing the *Join*
-  button on Google Play yourself.
-- **Without signing in it cannot detect whether a program is open or full.** That
-  information is only visible to a signed-in Google account on the testing page. If you
-  sign in inside the app, BetaScout reads *your own* testing pages to detect your
-  memberships and each program's open/full status; otherwise it just takes you there.
-- The shared catalog only says a testing program *exists* — your live open/full status
-  still comes from the signed-in scan of your own testing pages.
-- No accessibility-service automation, no APK sideloading, no Play Store bypassing.
+BetaScout opens the official testing page. **Only you can join on Google Play.**
+The catalog identifies known programs. Personal membership and open, full
+or closed status come from signed-in checks and can change between scans.
+There is no accessibility-service automation, APK sideloading or Play Store bypass.
 
 ## Screenshots
 
@@ -68,8 +65,11 @@ and is also available on Aptoide and
 
 1. Download the latest APK from the Releases page.
 2. Allow installs from unknown sources when Android asks.
-3. Done. Listing and tracking work offline; the beta-catalog refresh and the
-   signed-in status scan need a network connection.
+3. Open the APK and confirm installation.
+
+New users get a four-step introduction. If you skip the first full scan
+after signing in, BetaScout checks your apps gradually in the background.
+Anyone who finished setup in an earlier version goes straight to the app.
 
 **Registered with Google.** The package name and signing key are registered in Google's
 Android Developer Console, so the app keeps installing as usual under Google's new
@@ -83,25 +83,35 @@ Android Developer Console, so the app keeps installing as usual under Google's n
 
 | Permission | Why |
 |---|---|
-| `QUERY_ALL_PACKAGES` | List your installed apps — the whole point of the app |
-| `POST_NOTIFICATIONS` | Watchlist reminders and beta-opening alerts (asked on first launch, Android 13+) |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Fetch the beta catalog, and read your own Play testing pages once you sign in |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | Let a manual "Scan now" finish even if you leave the app |
+| `QUERY_ALL_PACKAGES` | Listing, searching and checking installed apps |
+| `POST_NOTIFICATIONS` | Reminders, beta openings, sign-in notices and scan progress |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Catalog download, Google sign-in and testing pages, Play search and discovery sharing |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | Letting a manual scan finish if you leave the app |
 
-The network is used for exactly two things by default, downloading the beta-program
-catalog and — only after you sign in — fetching `play.google.com/apps/testing/…` pages
-with your own session to read your memberships. There is no telemetry and no analytics.
-Your app list and markings never leave the device.
+## Network use
 
-**Optional discovery sharing (off by default)**
+1. **Catalog download.** The app refreshes the catalog from the project’s
+   server. Change the address in Advanced settings to use another operator.
+2. **Optional Google sign-in and testing pages.** Google sees each app
+   checked with your account, normally nearly all installed apps and every
+   app tracked on this device, including those added while signed out or
+   under another account. Automatic reading of testing pages is a gray area
+   under Google’s terms. A small risk to your account cannot be ruled out.
+3. **Optional Google Play search** is off by default. When it’s on, Google
+   gets search words without your account after a one-second pause in typing
+   or when you press the keyboard Search key (at least three characters).
+   Play links are never sent as search terms.
+4. **Discovery sharing** is off by default. If you opt in, only package
+   names of installed apps whose betas aren’t in the catalog yet go to the
+   chosen catalog server, including those found before you turned sharing
+   on. Changing servers turns sharing off. The project’s server independently verifies
+   candidates against Google Play, logs no IP addresses and stores no
+   submitter information. Check other operators’ policies before sharing.
 
-If you enable "Share discoveries" in settings, BetaScout uploads the package names of
-apps whose scans found a testing program to the catalog server in use, so the shared
-catalog can grow with real-world finds. Only bare package names are ever sent — never
-your account, memberships, device identifiers or anything else. The project's server
-stores no submitter information. It treats uploaded hints as candidates. They enter
-the catalog after the daily harvester independently verifies them against Google Play.
-If you choose another server, check its operator's policies before enabling sharing.
+Links you open in Play, the browser or other apps, including support and
+Instagram links, use their own privacy settings. There are no ads,
+analytics or telemetry. BetaScout never sends your whole app list or
+memberships to the catalog server.
 
 The full privacy policy lives in [PRIVACY.md](PRIVACY.md).
 
@@ -141,10 +151,11 @@ Suggestions and bug reports are welcome in [Issues](https://github.com/jrs8205/B
 
 ## Support development
 
-If BetaScout is useful to you, you can support its development:
+You can support development or follow news of new versions.
 
 - [GitHub Sponsors](https://github.com/sponsors/jrs8205) — monthly or one-time
 - [Buy Me a Coffee](https://buymeacoffee.com/jrs8205) — no sign-up needed
+- [Instagram](https://www.instagram.com/jrs8205_developer/) — @jrs8205_developer
 
 ## License
 

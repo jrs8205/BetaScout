@@ -27,16 +27,25 @@ class LocaleParityTest {
         }
         assertEquals("Google Playhin ei saatu yhteyttä, tai haku kesti liian kauan.", value("values-fi", "search_offline"))
         assertEquals("Google Play ei ottanut hakua vastaan. Play-haku on tunnin tauolla.", value("values-fi", "search_paused"))
-        assertEquals("Kirjautuneena BetaScout lukee skannauksessa vain omia testisivujasi. " +
-            "Se ei koskaan liity betoihin puolestasi.", value("values-fi", "account_privacy_note"))
     }
 
-    @Test fun finnishOfferDescribesSendingWhileTyping() {
-        val offer = File(resDir, "values-fi/strings.xml").readText()
-            .substringAfter("name=\"search_offer\">").substringBefore("</string>")
-        assertEquals("Kun kirjoitat vähintään 3 merkkiä ja pidät sekunnin tauon, hakusanat lähetetään " +
-            "Googlelle ilman Google-tiliäsi. Näppäimistön hakupainike lähettää ne heti. " +
-            "Voit kytkeä haun pois asetuksista.", offer)
+    @Test fun finnishPrivacyAndSharingWording() {
+        verify("values-fi", "account_hint",
+            "Kirjautuminen on vapaaehtoista. Kirjautuneena näet jäsenyytesi ja vapaat paikat. BetaScout tarkistaa omilta Google Playn testisivuiltasi asennetut ja kaikki tällä laitteella seuratut sovellukset, myös kirjautumatta lisätyt.")
+        verify("values-fi", "account_privacy_note",
+            "Kun olet kirjautunut, Google näkee, mitä testisivuja BetaScout lukee tarkistaessaan jäsenyytesi ja vapaat paikat. BetaScout ei koskaan liity puolestasi.")
+        verify("values-fi", "share_prompt_body",
+            "Voit auttaa kasvattamaan katalogia. Skannauksen jälkeen %1\$s lähetetään vain niiden asennettujen sovellusten pakettinimet, joiden betaa katalogissa ei vielä ole, myös ennen jakamisen käyttöönottoa löytyneet. Tilisi, jäsenyytesi ja laitteesi tietoja ei jaeta. Voit lopettaa jakamisen asetuksista.")
+        verify("values-fi", "share_toggle_hint",
+            "Skannauksen jälkeen %1\$s lähetetään vain niiden asennettujen sovellusten pakettinimet, joiden betaa katalogissa ei vielä ole, myös ennen jakamisen käyttöönottoa löytyneet. Tilisi, jäsenyytesi ja laitteesi tietoja ei jaeta.")
+        verify("values-fi", "tracking_info",
+            "Seurantalista on yhteinen tällä laitteella. Kun olet kirjautunut, skannaus kattaa kaikki seuratut sovellukset, myös kirjautumatta tai toisella tilillä lisätyt.")
+        verify("values-fi", "history_signout",
+            "Uloskirjautuminen poistaa kaikkien tilien tallennetut tulokset ja betahistorian.")
+        verify("values-fi", "search_notice",
+            "Oletuksena pois käytöstä. Kun kirjoitat vähintään 3 merkkiä ja pidät sekunnin tauon, hakusanat lähetetään Googlelle ilman Google-tiliäsi. Näppäimistön hakupainike lähettää ne heti. Play-linkkejä ei koskaan lähetetä hakusanoina.")
+        verify("values-fi", "search_how",
+            "Voit hakea Google Playsta kirjoittamalla vähintään 3 merkkiä ja odottamalla sekunnin tai painamalla hakupainiketta. Play-linkkejä ei koskaan lähetetä hakusanoina.")
     }
 
     private fun verify(dir: String, key: String, expected: String) {
@@ -47,29 +56,77 @@ class LocaleParityTest {
 
     @Test fun allOffersExplainTheFullSendingRule() {
         verify("values", "search_offer",
-            "While you type, Google gets your search terms without your account after a one-second" +
-            " pause (3 characters minimum). The keyboard Search key sends them immediately. Turn off" +
-            " in Settings.")
+            "While you type, Google gets your search terms without your account after a one-second pause (3 characters minimum). The keyboard Search key sends them immediately. Turn off in Settings. Play links are never sent as search terms.")
+        verify("values-fi", "search_offer",
+            "Kun kirjoitat vähintään 3 merkkiä ja pidät sekunnin tauon, hakusanat lähetetään Googlelle ilman Google-tiliäsi. Näppäimistön hakupainike lähettää ne heti. Voit kytkeä haun pois asetuksista. Play-linkkejä ei koskaan lähetetä hakusanoina.")
         verify("values-de", "search_offer",
-            "Bei einer Schreibpause von einer Sekunde gehen ab 3 Zeichen die Suchbegriffe ohne dein" +
-            " Konto an Google. Die Suchtaste der Tastatur sendet sie sofort. In den Einstellungen" +
-            " abschaltbar.")
+            "Bei einer Schreibpause von einer Sekunde gehen ab 3 Zeichen die Suchbegriffe ohne dein Konto an Google. Die Suchtaste der Tastatur sendet sie sofort. In den Einstellungen abschaltbar. Play-Links werden nie als Suchbegriffe gesendet.")
         verify("values-es", "search_offer",
-            "Al escribir al menos 3 caracteres y parar un segundo, se envía la búsqueda a Google sin" +
-            " tu cuenta. La tecla de búsqueda del teclado la envía al instante. Puedes desactivarla en" +
-            " Ajustes.")
+            "Al escribir al menos 3 caracteres y parar un segundo, se envía la búsqueda a Google sin tu cuenta. La tecla de búsqueda del teclado la envía al instante. Puedes desactivarla en Ajustes. Los enlaces de Play nunca se envían como términos de búsqueda.")
         verify("values-fr", "search_offer",
-            "Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés" +
-            " à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement." +
-            " Désactivation dans les paramètres.")
+            "Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement. Désactivation dans les paramètres. Les liens Play ne sont jamais envoyés comme termes de recherche.")
         verify("values-it", "search_offer",
-            "Dopo una pausa di un secondo durante la digitazione (almeno 3 caratteri), la ricerca" +
-            " viene inviata a Google senza il tuo account. Il tasto di ricerca della tastiera la invia" +
-            " subito. Puoi disattivarla nelle impostazioni.")
+            "Dopo una pausa di un secondo durante la digitazione (almeno 3 caratteri), la ricerca viene inviata a Google senza il tuo account. Il tasto di ricerca della tastiera la invia subito. Puoi disattivarla nelle impostazioni. I link di Play non vengono mai inviati come termini di ricerca.")
         verify("values-pt-rBR", "search_offer",
-            "Ao digitar pelo menos 3 caracteres e pausar por um segundo, a pesquisa é enviada ao" +
-            " Google sem sua conta. A tecla de pesquisa do teclado envia na hora. Desative nas" +
-            " configurações.")
+            "Ao digitar pelo menos 3 caracteres e pausar por um segundo, a pesquisa é enviada ao Google sem sua conta. A tecla de pesquisa do teclado envia na hora. Desative nas configurações. Links do Play nunca são enviados como termos de pesquisa.")
+    }
+
+    @Test fun everyLanguageExplainsTheRecipientsAndScope() {
+        // Installed, tracked, another account, account-free, link, risk, account cleanup.
+        val terms = mapOf(
+            "values" to listOf("installed", "tracked", "another account", "without your account", "Play links", "risk", "all accounts"),
+            "values-fi" to listOf("asenne", "seurat", "toisella tilillä", "ilman Google-tiliäsi", "Play-link", "riski", "kaikkien tilien"),
+            "values-de" to listOf("installiert", "beobachtet", "anderen Konto", "ohne dein Konto", "Play-Links", "Risiko", "aller Konten"),
+            "values-es" to listOf("instalad", "siguen", "otra cuenta", "sin tu cuenta", "enlaces de Play", "riesgo", "todas las cuentas"),
+            "values-fr" to listOf("installé", "suivies", "autre compte", "sans votre compte", "liens Play", "risque", "tous les comptes"),
+            "values-it" to listOf("installat", "seguite", "altro account", "senza il tuo account", "link di Play", "rischio", "tutti gli account"),
+            "values-pt-rBR" to listOf("instalad", "acompanhados", "outra conta", "sem sua conta", "Links do Play", "risco", "todas as contas"),
+        )
+        for ((dir, words) in terms) {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            fun check(key: String, vararg indices: Int) {
+                val value = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+                for (i in indices) assertTrue("$dir $key needs ${words[i]}", value.contains(words[i], true))
+            }
+            check("account_hint", 0, 1)
+            check("intro_pages", 0, 1)
+            check("tracking_info", 1, 2)
+            check("share_prompt_body", 0)
+            check("share_toggle_hint", 0)
+            check("search_notice", 3, 4)
+            check("search_offer", 3, 4)
+            check("search_how", 4)
+            check("onboarding_risk", 5)
+            check("history_signout", 6)
+            assertTrue(dir, "Google" in xml.substringAfter("name=\"account_privacy_note\">").substringBefore("</string>"))
+        }
+    }
+
+    @Test fun sharingIncludesEarlierFindsAndRiskIsExplicit() {
+        val terms = mapOf(
+            "values" to listOf("before you turned", "cannot be ruled out", "notifications or reminders"),
+            "values-fi" to listOf("ennen jakamisen", "ei voi sulkea pois", "ilmoituksia ja muistutuksia"),
+            "values-de" to listOf("vor dem Einschalten", "nicht ausschließen", "Benachrichtigungen oder Erinnerungen"),
+            "values-es" to listOf("antes de activar", "no se puede descartar", "notificaciones ni recordatorios"),
+            "values-fr" to listOf("avant l’activation", "ne peut être exclu", "notifications ni rappels"),
+            "values-it" to listOf("prima di attivare", "Non si può escludere", "notifiche né promemoria"),
+            "values-pt-rBR" to listOf("antes de ativar", "Não se pode descartar", "notificações nem lembretes"),
+        )
+        for ((dir, words) in terms) {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            fun value(key: String) = xml.substringAfter("name=\"$key\">").substringBefore("</string>")
+            for (key in listOf("share_prompt_body", "share_toggle_hint")) {
+                assertTrue("$dir $key", words[0] in value(key))
+            }
+            assertTrue(dir, words[1] in value("onboarding_risk"))
+            assertTrue(dir, words[2] in value("intro_without"))
+            if (dir == "values") {
+                assertTrue("memberships" in value("account_hint"))
+                for (key in listOf("search_notice", "search_offer", "search_how")) {
+                    assertTrue(key, "Play links are never sent as search terms." in value(key))
+                }
+            }
+        }
     }
 
     @Test fun trackingAndHistoryUseTheSameTermsAsTheControls() {
@@ -77,7 +134,7 @@ class LocaleParityTest {
             "Du kannst bis zu 50 nicht installierte Apps beobachten. Wähle bei einer davon „Nicht" +
             " mehr beobachten“, um eine weitere hinzuzufügen.")
         verify("values-es", "scan_changed",
-            "Cambios en este análisis")
+            "Cambios en esta verificación")
         verify("values-fr", "history_left",
             "La participation n’est plus détectée")
         verify("values-fr", "track_limit",
@@ -229,7 +286,7 @@ class LocaleParityTest {
             val prompt = value("share_prompt_body")
             for (word in required) assertTrue("$dir $word", prompt.contains(word, ignoreCase = true))
             if (dir == "values-fi") {
-                assertTrue(prompt.contains("Skannauksissa"))
+                assertTrue(prompt.contains("Skannauksen jälkeen"))
                 assertTrue(value("share_toggle_hint").startsWith("Skannauksen jälkeen"))
                 assertTrue(value("catalog_warning").contains("uudelleen käyttöön uudelle palvelimelle"))
             }
@@ -287,6 +344,58 @@ class LocaleParityTest {
         verify("values-es", "intro_all", "Vamos a verificar todas tus apps de una vez.")
         verify("values-fr", "onboarding_honesty",
             "BetaScout ne s’inscrit jamais à votre place. L’appli ouvre la page d’inscription pour vous.")
+    }
+
+    @Test fun searchAndNotificationLabelsMatchTheIntroduction() {
+        verify("values-fi", "search_known", "Beta-ohjelma · Tunnetaan")
+        verify("values-fi", "search_unknown", "Beta-ohjelma · Ei tietoa")
+        verify("values-de", "search_known", "Beta-Programm · Bekannt")
+        verify("values-de", "search_unknown", "Beta-Programm · Unbekannt")
+        verify("values-es", "slot_channel_name", "Plazas en betas")
+        assertFalse(File(resDir, "values-fi/strings.xml").readText().contains("betaohjelma", ignoreCase = true))
+    }
+
+    @Test fun scanTitlesUseTheButtonTerm() {
+        for ((dir, term) in mapOf("values-es" to "Verificación", "values-it" to "Verifica")) {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            val oldTerm = if (dir == "values-es") "análisis" else "scansion"
+            assertFalse("$dir still contains $oldTerm", xml.contains(oldTerm, ignoreCase = true))
+            verify(dir, "scan_title", term)
+            for (key in listOf("scan_complete", "scan_cancelled", "scan_repeated", "scan_limited",
+                "scan_interrupted", "scan_changed")) {
+                val line = xml.substringAfter("name=\"$key\">").substringBefore("</string>")
+                assertTrue("$dir $key", line.contains(term, ignoreCase = true))
+            }
+        }
+        verify("values-it", "scan_changed", "Modifiche in questa verifica")
+    }
+
+    @Test fun optionalSignInExplainsItsBenefitInEveryLanguage() {
+        val benefits = mapOf(
+            "values" to "Sign in to see your memberships and where there’s room.",
+            "values-fi" to "Kirjautuneena näet jäsenyytesi ja vapaat paikat.",
+            "values-de" to "Nach der Anmeldung siehst du, an welchen Betas du teilnimmst und wo Plätze frei sind.",
+            "values-es" to "Inicia sesión para ver en qué betas participas y dónde hay plazas libres.",
+            "values-fr" to "Connectez-vous pour voir à quelles bêtas vous participez et où il reste des places.",
+            "values-it" to "Accedi per vedere a quali beta partecipi e dove ci sono posti liberi.",
+            "values-pt-rBR" to "Faça login para ver de quais programas beta você participa e onde há vagas.",
+        )
+        for ((dir, benefit) in benefits) {
+            val hint = File(resDir, "$dir/strings.xml").readText()
+                .substringAfter("name=\"account_hint\">").substringBefore("</string>")
+            assertTrue(dir, benefit in hint)
+        }
+    }
+
+    @Test fun defaultSharingRecipientNamesTheAppOnlyOnce() {
+        for (dir in listOf("values", "values-de", "values-pt-rBR")) {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            fun value(key: String) = xml.substringAfter("name=\"$key\">").substringBefore("</string>")
+            for (key in listOf("share_prompt_body", "share_toggle_hint")) {
+                val shown = String.format(java.util.Locale.ROOT, value(key), value("catalog_recipient_default"))
+                assertEquals("$dir $key", 1, Regex("BetaScout").findAll(shown).count())
+            }
+        }
     }
 
     @Test fun introductionStepsAndDescriptionsInEveryLanguage() {

@@ -116,7 +116,7 @@
     <string name="account_title">Settings</string>
     <string name="search_clear">Clear search</string>
     <string name="account_open">Account</string>
-    <string name="account_hint">Sign in with your Google account so BetaScout can read your own testing pages and detect which betas you are in and whether each is open or full. It never joins on your behalf.</string>
+    <string name="account_hint">Sign-in is optional. Sign in to see your memberships and where there’s room. BetaScout checks your Google Play testing pages for installed apps and all apps tracked on this device, including those added while signed out.</string>
     <string name="account_signin">Sign in with Google</string>
     <string name="account_sync">Scan now</string>
     <string name="account_scan_cancel">Cancel scan</string>
@@ -135,13 +135,13 @@
     <string name="account_full_scan_button">Scan everything</string>
     <string name="account_dynamic_color">Use device colors (Material You)</string>
     <string name="account_dynamic_color_hint">Colors follow your wallpaper instead of the BetaScout look.</string>
-    <string name="account_privacy_note">During signed-in scans, BetaScout only reads your own testing pages. It never joins a beta for you.</string>
+    <string name="account_privacy_note">When you sign in, Google sees which testing pages BetaScout reads to check your memberships and available spots. BetaScout never joins for you.</string>
     <string name="share_prompt_title">Help grow the beta catalog</string>
-    <string name="share_prompt_body">Help extend the catalog by sending only the package names of newly discovered testing programs to %1$s. Your account, memberships and device details are never sent. You can turn sharing off at any time.</string>
+    <string name="share_prompt_body">Help grow the catalog. After a scan, only the package names of installed apps whose betas aren’t in the catalog yet go to %1$s, including those found before you turned sharing on. Your account, memberships and device details stay private. Turn sharing off in Settings.</string>
     <string name="share_prompt_enable">Enable</string>
     <string name="share_prompt_no">No thanks</string>
     <string name="share_toggle_title">Share discoveries</string>
-    <string name="share_toggle_hint">After a scan, only the package names of new discoveries go to %1$s. Account, membership and device details stay private.</string>
+    <string name="share_toggle_hint">After a scan, only the package names of installed apps whose betas aren’t in the catalog yet go to %1$s, including those found before you turned sharing on. Your account, memberships and device details stay private.</string>
     <string name="account_scan_totals">In %1$d betas · not in %2$d · no beta program for %3$d</string>
     <string name="account_scan_checked">%1$d apps checked in this scan</string>
     <string name="account_last_scan_failed">%1$d apps could not be checked — retried on the next scan.</string>
@@ -269,9 +269,9 @@
     <string name="search_play">From Google Play</string>
     <string name="search_also">Also search Google Play</string>
     <string name="search_enable">Turn on</string>
-    <string name="search_notice">Off by default. While you type, Google gets your search terms without your account after a one-second pause (3 characters minimum). The keyboard Search key sends them immediately.</string>
-    <string name="search_offer">While you type, Google gets your search terms without your account after a one-second pause (3 characters minimum). The keyboard Search key sends them immediately. Turn off in Settings.</string>
-    <string name="search_how">To search Google Play, type at least 3 characters and pause for a second or press Search.</string>
+    <string name="search_notice">Off by default. While you type, Google gets your search terms without your account after a one-second pause (3 characters minimum). The keyboard Search key sends them immediately. Play links are never sent as search terms.</string>
+    <string name="search_offer">While you type, Google gets your search terms without your account after a one-second pause (3 characters minimum). The keyboard Search key sends them immediately. Turn off in Settings. Play links are never sent as search terms.</string>
+    <string name="search_how">To search Google Play, type at least 3 characters and pause for a second or press Search. Play links are never sent as search terms.</string>
     <string name="search_busy">Searching Google Play…</string>
     <string name="search_no_play">No results on Google Play.</string>
     <string name="search_no_extra">No additional results on Google Play.</string>
@@ -289,7 +289,7 @@
     <string name="tracking_failed">Couldn’t update tracking. Try again.</string>
     <string name="track_app">Track</string>
     <string name="tracked_app">Tracking this app</string>
-    <string name="tracking_info">This watchlist is shared on this device. Signed-in scans check every tracked app, even those added while signed out.</string>
+    <string name="tracking_info">The watchlist is shared on this device. Signed-in scans include every tracked app, even those added while signed out or with another account.</string>
     <string name="track_limit">You can track up to 50 apps that aren’t installed. Stop tracking one to add another.</string>
     <string name="track_bad_link">Enter one Google Play app or testing link.</string>
     <string name="track_details">View details</string>

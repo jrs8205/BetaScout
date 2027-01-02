@@ -113,7 +113,7 @@
     <string name="account_title">Paramètres</string>
     <string name="search_clear">Effacer la recherche</string>
     <string name="account_open">Compte</string>
-    <string name="account_hint">Connectez-vous avec votre compte Google pour que BetaScout puisse lire vos propres pages de test et détecter dans quelles bêtas vous êtes et si chacune est ouverte ou complète. Il ne rejoint jamais une bêta à votre place.</string>
+    <string name="account_hint">La connexion est facultative. Connectez-vous pour voir à quelles bêtas vous participez et où il reste des places. BetaScout consulte vos pages de test Google Play pour les applis installées et toutes celles suivies sur cet appareil, même celles ajoutées sans connexion au compte.</string>
     <string name="account_signin">Se connecter avec Google</string>
     <string name="account_sync">Analyser maintenant</string>
     <string name="account_scan_cancel">Annuler l\'analyse</string>
@@ -132,13 +132,13 @@
     <string name="account_full_scan_button">Tout analyser</string>
     <string name="account_dynamic_color">Utiliser les couleurs de l\'appareil (Material You)</string>
     <string name="account_dynamic_color_hint">Les couleurs suivent votre fond d\'écran au lieu du style BetaScout.</string>
-    <string name="account_privacy_note">Lors des vérifications avec votre compte, BetaScout lit uniquement vos pages de test. Vous ne rejoignez jamais une bêta automatiquement.</string>
+    <string name="account_privacy_note">Une fois la connexion établie, Google voit les pages de test que BetaScout lit pour vérifier vos adhésions et les places libres. BetaScout ne vous inscrit jamais.</string>
     <string name="share_prompt_title">Aidez à enrichir le catalogue de bêtas</string>
-    <string name="share_prompt_body">Aidez à enrichir le catalogue en envoyant uniquement les noms de paquet des nouveaux programmes de test %1$s. Aucune information sur votre compte, vos adhésions ou votre appareil n’est envoyée. Vous pouvez arrêter à tout moment.</string>
+    <string name="share_prompt_body">Aidez à enrichir le catalogue. Après une analyse, seuls les noms de paquet des applis installées dont la bêta manque encore au catalogue sont envoyés %1$s, même si la bêta a été trouvée avant l’activation du partage. Les données du compte, les adhésions et les détails de l’appareil restent privés. Désactivation dans les paramètres.</string>
     <string name="share_prompt_enable">Activer</string>
     <string name="share_prompt_no">Pas maintenant</string>
     <string name="share_toggle_title">Partager les découvertes</string>
-    <string name="share_toggle_hint">Après une analyse, seuls les noms de paquet des découvertes sont envoyés %1$s. Les données du compte, les adhésions et les détails de l’appareil restent privés.</string>
+    <string name="share_toggle_hint">Après une analyse, seuls les noms de paquet des applis installées dont la bêta manque encore au catalogue sont envoyés %1$s, même si la bêta a été trouvée avant l’activation du partage. Les données du compte, les adhésions et les détails de l’appareil restent privés.</string>
     <string name="account_scan_totals">Dans %1$d bêtas · hors de %2$d · aucun programme pour %3$d</string>
     <string name="account_scan_checked">%1$d applis vérifiées lors de cette analyse</string>
     <string name="account_last_scan_failed">%1$d applis n\'ont pas pu être vérifiées — nouvel essai à la prochaine analyse.</string>
@@ -268,9 +268,9 @@
     <string name="search_play">Sur Google Play</string>
     <string name="search_also">Rechercher aussi sur Google Play</string>
     <string name="search_enable">Activer</string>
-    <string name="search_notice">Désactivée par défaut. Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement.</string>
-    <string name="search_offer">Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement. Désactivation dans les paramètres.</string>
-    <string name="search_how">Pour rechercher sur Google Play, saisissez au moins 3 caractères et attendez une seconde ou lancez la recherche.</string>
+    <string name="search_notice">Désactivée par défaut. Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement. Les liens Play ne sont jamais envoyés comme termes de recherche.</string>
+    <string name="search_offer">Après une pause de saisie d’une seconde, les termes (3 caractères minimum) sont envoyés à Google sans votre compte. La touche de recherche du clavier les envoie immédiatement. Désactivation dans les paramètres. Les liens Play ne sont jamais envoyés comme termes de recherche.</string>
+    <string name="search_how">Pour rechercher sur Google Play, saisissez au moins 3 caractères et attendez une seconde ou lancez la recherche. Les liens Play ne sont jamais envoyés comme termes de recherche.</string>
     <string name="search_busy">Recherche sur Google Play…</string>
     <string name="search_no_play">Aucun résultat sur Google Play.</string>
     <string name="search_no_extra">Aucun autre résultat sur Google Play.</string>
@@ -288,7 +288,7 @@
     <string name="tracking_failed">Échec de la mise à jour du suivi. Réessayez.</string>
     <string name="track_app">Suivre</string>
     <string name="tracked_app">Appli suivie</string>
-    <string name="tracking_info">La liste est commune à cet appareil. Une fois connecté, chaque analyse vérifie toutes les applis suivies, même celles ajoutées sans être connecté.</string>
+    <string name="tracking_info">La liste est commune à cet appareil. Les analyses avec connexion au compte incluent toutes les applis suivies, même celles ajoutées sans connexion ou avec un autre compte.</string>
     <string name="track_limit">Vous pouvez suivre 50 applis non installées au maximum. Sur l’une d’elles, touchez « Ne plus suivre » avant d’en ajouter une autre.</string>
     <string name="track_bad_link">Saisissez un seul lien Google Play vers une appli ou sa page de test.</string>
     <string name="track_details">Voir les détails</string>
