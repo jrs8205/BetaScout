@@ -128,6 +128,47 @@ class TrackingSurfaceTest {
         }
     }
 
+    @Test fun stoppingNeverOffersWatchOnFullOrClosedHero() {
+        assumeDisposableInstall()
+        for (status in listOf(LiveBetaStatus.FULL, LiveBetaStatus.CLOSED)) {
+            val surface = CatalogSurface()
+            val repo = SheetRepository()
+            repo.rows.value = listOf(repo.row)
+            val model = AppDetailViewModel(SavedStateHandle(mapOf("packageName" to repo.pkg)), repo, surface.settings)
+            try {
+                surface.show({
+                    val state by model.uiState.collectAsState()
+                    // Supply the page result independently of the phone's account.
+                    val row = state.overview?.copy(observation = BetaObservation("fixture", repo.pkg, status,
+                        ObservedMembership.NOT_JOINED, 1))
+                    BetaScoutTheme {
+                        AppDetailContent(state.copy(overview = row), repo.pkg, {}, {}, model::setWatching, {}, {}, {}, {})
+                    }
+                }) {
+                    fun checkHero() {
+                        instrumentation.waitForIdleSync()
+                        val text = read(decor) { nodes -> nodes.flatMap {
+                            it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { word -> word.text }
+                        } }
+                        assertTrue(context.getString(R.string.open_beta_page) in text)
+                        assertFalse(context.getString(R.string.watch_app) in text)
+                    }
+                    label(R.string.stop_tracking)
+                    checkHero()
+                    click(R.string.stop_tracking)
+                    awaitValue("Stop admitted") { Unit.takeIf { repo.stopping.isCompleted } }
+                    checkHero()
+                    repo.stop.complete(Result.success(Unit))
+                    awaitValue("Exit requested") { Unit.takeIf { model.stopped.value } }
+                    checkHero()
+                }
+            } finally {
+                repo.stop.cancel()
+                model.viewModelScope.cancel()
+            }
+        }
+    }
+
     @Test fun unsavedNoteAndScrollSurviveStopResume() {
         assumeDisposableInstall()
         val surface = CatalogSurface()

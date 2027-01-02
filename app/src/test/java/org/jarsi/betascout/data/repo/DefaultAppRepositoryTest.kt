@@ -416,12 +416,12 @@ class DefaultAppRepositoryTest {
                     runCurrent()
                     vm.setWatching(enable)
                     runCurrent()
-                    val expected = listOf(!enable, enable)
+                    val leaving = !enable && !installed
+                    val expected = if (leaving) listOf(true) else listOf(!enable, enable)
                     assertEquals("immediate, installed=$installed", expected, seen)
                     gate.complete(Unit)
                     runCurrent()
                     assertEquals("commit before emission, installed=$installed", expected, seen)
-                    val leaving = !enable && !installed
                     store.rows = if (leaving) emptyList() else listOf(row(enable))
                     runCurrent()
                     assertEquals(expected, seen)

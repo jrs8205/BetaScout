@@ -98,7 +98,7 @@ class AppDetailViewModel @Inject constructor(
     val uiState: StateFlow<AppDetailUiState> = combine(
         repository.observeApps(), account, checking, checkError, combine(watchError, editing, ::Pair),
     ) { rows, facts, checkingNow, error, (watchFailed, edit) ->
-        val row = rows.find { it.app.packageName == packageName } ?: edit?.leaving
+        val row = edit?.leaving ?: rows.find { it.app.packageName == packageName }
         val stored = row?.userStatus
         // Room can invalidate before or after the write returns. Only release the
         // optimistic value once both the commit and the matching row are visible.
@@ -106,7 +106,7 @@ class AppDetailViewModel @Inject constructor(
             stored?.watching == edit.enabled && (edit.days == null || stored.reminderIntervalDays == edit.days)) {
             editing.compareAndSet(edit, null)
         }
-        val user = if (edit == null) stored else (stored ?: UserBetaStatusInfo(packageName)).copy(
+        val user = if (edit == null || edit.leaving != null) stored else (stored ?: UserBetaStatusInfo(packageName)).copy(
             watching = edit.enabled,
             reminderIntervalDays = edit.days ?: stored?.reminderIntervalDays ?: 7,
         )
