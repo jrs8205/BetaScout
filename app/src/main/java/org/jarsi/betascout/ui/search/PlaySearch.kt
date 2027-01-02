@@ -169,8 +169,9 @@ internal class PlaySearch(
                 }
                 val response = request(key.first, lang)
                 ensureActive()
-                last = key
-                lastPage = response
+                // The timer owns the pause. It must never become a reusable result.
+                last = key.takeUnless { response.trouble == Trouble.PAUSED }
+                lastPage = response.takeIf { last != null }
                 display.update { it.copy(page = response, loading = false) }
                 showPause()
             } catch (e: CancellationException) {

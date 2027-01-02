@@ -199,6 +199,34 @@ class PlaySearchTest {
         assertTrue(sent.isEmpty())
     }
 
+    @Test fun expiredReplyCannotReappearOnEditingBack() = runTest {
+        settings.setPlaySearch(true)
+        var until = 0L
+        val search = PlaySearch(backgroundScope, settings, { words, _ ->
+            sent += words
+            if (sent.size == 1) {
+                until = testScheduler.currentTime + 3_600_000
+                PlayPage(trouble = Trouble.PAUSED)
+            } else page
+        }, { until - testScheduler.currentTime })
+        search.enter(Locale.US)
+        runCurrent()
+        search.submit("maps")
+        runCurrent()
+        assertEquals(Trouble.PAUSED, search.state.value.page?.trouble)
+        search.leave()
+        advanceTimeBy(3_600_000)
+        search.enter(Locale.US)
+        search.edit("other")
+        search.edit("maps")
+        assertNull(search.state.value.page)
+        advanceTimeBy(999)
+        assertEquals(listOf("maps"), sent)
+        advanceTimeBy(2)
+        assertEquals(listOf("maps", "maps"), sent)
+        assertSame(page, search.state.value.page)
+    }
+
     @Test fun pauseExpiresWithoutAnotherRequest() = runTest {
         settings.setPlaySearch(true)
         val until = testScheduler.currentTime + 3_600_000L
