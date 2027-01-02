@@ -2,29 +2,31 @@ package org.jarsi.betascout.ui.search
 
 import android.content.Intent
 import android.view.KeyEvent
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleCallback
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import java.net.ProxySelector
-import java.net.URI
-import java.net.Proxy
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicReference
-import kotlinx.coroutines.flow.first
+import androidx.work.WorkManager
 import kotlinx.coroutines.runBlocking
 import org.jarsi.betascout.*
-import androidx.test.platform.app.InstrumentationRegistry
+import org.jarsi.betascout.data.settings.SessionStanding
+import org.jarsi.betascout.work.BetaScanScheduler
+import org.jarsi.betascout.work.BetaScanWorker
 import org.junit.Assert.*
 import org.junit.Test
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.URI
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 class ShareInputTest {
-    @Test fun coldAndWarmShareStayLocalAndAreConsumedOnce() {
-        assumeDisposableInstall()
+    @Test fun coldAndWarmShareStayLocalAndAreConsumedOnce() = withFreshIntroduction {
         val driver = InstrumentationRegistry.getInstrumentation()
         val surface = CatalogSurface()
         val context = surface.context
-        val before = runBlocking { surface.settings.onboardingDone.first() }
         val main = driver.addMonitor(MainActivity::class.java.name, null, false)
         val requests = AtomicInteger()
         val previous = ProxySelector.getDefault()
@@ -51,7 +53,6 @@ class ShareInputTest {
                 }
                 override fun connectFailed(uri: URI, address: java.net.SocketAddress, error: java.io.IOException) = Unit
             })
-            runBlocking { surface.settings.setOnboardingDone(false) }
             fun share(pkg: String): ConfirmActivity {
                 context.startActivity(Intent(context, ShareActivity::class.java)
                     .setAction(Intent.ACTION_SEND).setType("text/plain")
@@ -74,7 +75,9 @@ class ShareInputTest {
             surface.label(R.string.onboarding_title)
             assertNull(surface.visible(R.string.track_app))
             assertEquals(0, requests.get())
-            runBlocking { surface.settings.setOnboardingDone() }
+            cold.introClick("intro_primary_1")
+            cold.introClick("intro_secondary_2")
+            cold.introClick("intro_secondary_3")
             ready("org.fixture.cold")
             val warm = share("org.fixture.warm")
             assertNotSame(cold, warm)
@@ -92,7 +95,55 @@ class ShareInputTest {
             driver.runOnMainSync { monitor.removeLifecycleCallback(callback) }
             driver.removeMonitor(main)
             driver.runOnMainSync { activities.forEach { if (!it.isDestroyed) it.finish() } }
-            runBlocking { surface.settings.setOnboardingDone(before) }
+        }
+    }
+
+    @Test fun firstScanReturnsToTheSharedPackageWithoutTrackingIt() = withFreshIntroduction {
+        val driver = InstrumentationRegistry.getInstrumentation()
+        val surface = CatalogSurface()
+        val settings = surface.settings
+        val context = surface.context
+        val work = WorkManager.getInstance(context)
+        fun jobs() = work.getWorkInfosForUniqueWork(BetaScanScheduler.MANUAL_WORK_NAME).get(5, TimeUnit.SECONDS)
+        org.junit.Assume.assumeTrue(runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT)
+        org.junit.Assume.assumeTrue(jobs().all { it.state.isFinished })
+        val blocked = runBlocking { settings.readScanBlockedUntil() }
+        val pkg = "org.fixture.pending"
+        val main = driver.addMonitor(MainActivity::class.java.name, null, false)
+        var owner: Long? = null
+        var activity: ConfirmActivity? = null
+        try {
+            owner = runBlocking {
+                // No authenticated fetch can pass the repository cooldown in this fixture.
+                settings.setScanBlockedUntil(System.currentTimeMillis() + 3_600_000)
+                settings.savePlaySession("fixture@example.test", "SID=fixture")
+            }
+            val host = driver.startActivitySync(Intent(context, ConfirmActivity::class.java)
+                .putExtra("packageName", pkg)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)) as ConfirmActivity
+            activity = host
+            host.introClick("intro_primary_1")
+            host.introClick("intro_secondary_2")
+            host.introClick("intro_primary_3")
+            host.introClick("intro_primary_4")
+            surface.await { it.text?.toString() == pkg }
+            surface.label(R.string.track_app)
+            awaitValue("one request for this sign-in") {
+                jobs().singleOrNull { BetaScanWorker.sessionOfTags(it.tags) == owner }
+            }
+            assertEquals(0, main.hits)
+        } finally {
+            driver.removeMonitor(main)
+            try {
+                activity?.let { driver.finishFixture(it) }
+                if (owner != null) jobs().filter { BetaScanWorker.sessionOfTags(it.tags) == owner && !it.state.isFinished }
+                    .forEach { work.cancelWorkById(it.id).result.get(5, TimeUnit.SECONDS) }
+            } finally {
+                runBlocking {
+                    settings.clearPlaySession()
+                    settings.setScanBlockedUntil(blocked)
+                }
+            }
         }
     }
 

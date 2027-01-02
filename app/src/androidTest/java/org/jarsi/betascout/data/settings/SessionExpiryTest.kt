@@ -183,7 +183,7 @@ class SessionExpiryTest {
                     val prefs = SettingsRepository(store, SessionCookieCipher(storeName))
                     assertTrue(SessionPrefs.generationOf(store.data.first()) < 0)
                     assertEquals(pass == 1, prefs.onboardingDone.first())
-                    prefs.setOnboardingDone()
+                    prefs.finishIntroduction(null)
                 } finally {
                     job.cancelAndJoin()
                 }

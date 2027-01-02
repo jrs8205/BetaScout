@@ -25,7 +25,7 @@
     <string name="hero_open">La beta está abierta</string>
     <string name="hero_open_sub">Puedes unirte como tester ahora mismo.</string>
     <string name="hero_full">La beta está completa</string>
-    <string name="hero_full_sub">Síguela para recibir un aviso cuando se libere un lugar.</string>
+    <string name="hero_full_sub">Síguela para recibir un aviso cuando se libere una plaza.</string>
     <string name="hero_closed">La beta está cerrada</string>
     <string name="hero_joined">Estás en la beta ✓</string>
     <string name="hero_joined_sub">Esta cuenta participa como tester.</string>
@@ -163,12 +163,11 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Te damos la bienvenida a BetaScout</string>
-    <string name="onboarding_what">BetaScout revisa tus apps instaladas, muestra cuáles tienen un programa beta conocido en Google Play, abre la página de inscripción por ti y te recuerda revisar las apps que sigues.</string>
-    <string name="onboarding_honesty_title">Lo que BetaScout no hace</string>
-    <string name="onboarding_honesty">Nunca se une a programas beta por ti. Al iniciar sesión con Google, tus participaciones y el estado abierto/completo de cada programa se leen de tus propias páginas de pruebas; sin iniciar sesión, las revisas tú.</string>
-    <string name="onboarding_risk">Iniciar sesión es opcional. Con la sesión iniciada, BetaScout lee tus propias páginas de pruebas a través de tu sesión de Google a un ritmo suave y limitado. La lectura automática es una zona gris en las condiciones de Google, así que no se puede descartar un pequeño riesgo para la cuenta — el catálogo y los recordatorios funcionan sin iniciar sesión.</string>
-    <string name="onboarding_notifications">Permite las notificaciones para que BetaScout pueda recordarte revisar los estados de las betas.</string>
-    <string name="onboarding_continue">Empezar</string>
+    <string name="onboarding_what">Descubre cuáles de tus apps tienen un programa beta en Google Play. Si inicias sesión, también verás si puedes participar ahora.</string>
+    <string name="onboarding_honesty">BetaScout nunca se inscribe por ti. Te abre la página de inscripción.</string>
+    <string name="onboarding_risk">Iniciar sesión es opcional. La lectura automática de las páginas de pruebas es una zona gris en las condiciones de Google y no se puede descartar un pequeño riesgo para tu cuenta. El catálogo y los recordatorios funcionan sin iniciar sesión.</string>
+    <string name="onboarding_notifications">Si sigues una app y has iniciado sesión, recibirás un aviso cuando una verificación detecte una plaza libre en su beta.</string>
+    <string name="onboarding_continue">Continuar</string>
 
     <!-- Reminders -->
     <string name="reminder_channel_name">Recordatorios de betas</string>
@@ -303,4 +302,21 @@
     <string name="history_filled">Se llenó</string>
     <string name="history_closed">Se cerró</string>
     <string name="scan_changed">Cambios en este análisis</string>
+    <string name="intro_alert">Cuando se libera una plaza</string>
+    <string name="intro_without">Sin permiso, la app funciona igual, pero no recibirás notificaciones ni recordatorios.</string>
+    <string name="intro_allow">Permitir notificaciones</string>
+    <string name="intro_later">Ahora no</string>
+    <string name="intro_skip">Omitir</string>
+    <string name="intro_login">Iniciar sesión</string>
+    <string name="intro_account">Cuenta de Google</string>
+    <string name="intro_signed">Sesión iniciada</string>
+    <string name="intro_session">La sesión se guarda solo en este teléfono</string>
+    <string name="intro_pages">Si has iniciado sesión, BetaScout lee tus páginas de pruebas para ver si participas y si el programa está abierto o completo. Se verifican las apps instaladas y las que se siguen en este dispositivo.</string>
+    <string name="intro_login_failed">No se pudo guardar la sesión en este teléfono.</string>
+    <string name="intro_write_failed">No se pudo guardar tu elección. Inténtalo de nuevo.</string>
+    <string name="intro_scan">Primera verificación</string>
+    <string name="intro_all">Vamos a verificar todas tus apps de una vez.</string>
+    <string name="intro_background">Unos 10 minutos para 150 apps. Puedes usar el teléfono mientras la verificación continúa en segundo plano. Si la omites, las apps se verificarán poco a poco en segundo plano.</string>
+    <string name="intro_step">Paso %1$d de 4</string>
+    <string name="intro_example">Ejemplo</string>
 </resources>

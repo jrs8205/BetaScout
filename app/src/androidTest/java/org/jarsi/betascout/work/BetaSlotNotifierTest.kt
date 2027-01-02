@@ -297,7 +297,7 @@ class BetaSlotNotifierTest {
             "needs a signed-out install",
             runBlocking { settings.readSessionStanding() } == SessionStanding.SIGNED_OUT,
         )
-        runBlocking { settings.setOnboardingDone() }
+        runBlocking { settings.finishIntroduction(null) }
 
         notifier.showReloginNeeded(generation = 1)
         val tap = posted(BetaSlotNotifier.TAG_RELOGIN).notification.contentIntent

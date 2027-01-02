@@ -595,11 +595,17 @@ class ScanStatusViewModel @Inject constructor(
     /** The introduction has already checked the generation in its completion write.
      * Its session can reach this observer later, even after the worker starts. */
     internal fun requestFullScan(generation: Long) {
-        auto.requestFull(generation) { request ->
-            saved["fullRequest"] = auto.pending
+        reserveFullScan(generation) { request ->
             workManager.enqueueUniqueWork(
                 BetaScanScheduler.MANUAL_WORK_NAME, androidx.work.ExistingWorkPolicy.KEEP, request,
             ).result.addListener({ retireWhenFinished(request.id.toString()) }, { it.run() })
+        }
+    }
+
+    internal fun reserveFullScan(generation: Long, enqueue: (androidx.work.OneTimeWorkRequest) -> Unit) {
+        auto.requestFull(generation) { request ->
+            saved["fullRequest"] = auto.pending
+            enqueue(request)
         }
     }
 

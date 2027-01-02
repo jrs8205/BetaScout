@@ -23,6 +23,11 @@ class CatalogCoordinator(
 
     private val admission = Mutex()
 
+    /** Join the admitted refresh without creating demand after the last screen closes. */
+    internal suspend fun awaitCurrentRefresh() {
+        admission.withLock { active }?.join()
+    }
+
     suspend fun refresh() {
         var attempt = admission.withLock { request() }
         while (true) {

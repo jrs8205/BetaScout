@@ -219,7 +219,7 @@ class ScanNavigationTest {
         runBlocking { settings.setScanBlockedUntil(System.currentTimeMillis() + 3_600_000) }
         try {
             val owner = runBlocking {
-                settings.setOnboardingDone()
+                settings.finishIntroduction(null)
                 require((settings.readScanBlockedUntil() ?: 0) > System.currentTimeMillis())
                 settings.savePlaySession("fixture@example.com", "SID=fixture")
             }

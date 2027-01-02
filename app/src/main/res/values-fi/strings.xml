@@ -163,12 +163,11 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Tervetuloa BetaScoutiin</string>
-    <string name="onboarding_what">BetaScout skannaa asennetut sovelluksesi, kertoo mille tiedetään Google Playn beta-ohjelma, avaa liittymissivun puolestasi ja muistuttaa tarkistamaan seurattujen sovellusten tilan.</string>
-    <string name="onboarding_honesty_title">Mitä BetaScout ei tee</string>
-    <string name="onboarding_honesty">Se ei koskaan liity beta-ohjelmiin puolestasi. Kun kirjaudut Googlella, jäsenyytesi ja ohjelmien auki/täynnä-tila luetaan omilta testisivuiltasi; ilman kirjautumista tarkistat ne itse.</string>
-    <string name="onboarding_risk">Kirjautuminen on vapaaehtoista. Kirjautuneena BetaScout lukee omia testisivujasi Google-istunnollasi maltillisella, rajoitetulla tahdilla. Automaattinen luku on Googlen ehtojen harmaata aluetta, joten pientä tiliriskiä ei voi sulkea pois — katalogi ja muistutukset toimivat kirjautumatta.</string>
-    <string name="onboarding_notifications">Salli ilmoitukset, jotta vahti voi muistuttaa beta-tilojen tarkistamisesta.</string>
-    <string name="onboarding_continue">Aloita</string>
+    <string name="onboarding_what">Näet, millä sovelluksillasi on Google Playn beta-ohjelma. Kirjautuneena näet myös, pääseekö siihen nyt.</string>
+    <string name="onboarding_honesty">BetaScout ei koskaan liity ohjelmiin puolestasi: se avaa liittymissivun sinulle.</string>
+    <string name="onboarding_risk">Vapaaehtoista. Testisivujen automaattinen luku on Googlen ehtojen harmaata aluetta, joten pientä tiliriskiä ei voi sulkea pois. Katalogi ja muistutukset toimivat kirjautumatta.</string>
+    <string name="onboarding_notifications">Kun seuraat sovellusta ja olet kirjautunut, saat ilmoituksen, kun tarkistus huomaa, että sen betaan pääsee.</string>
+    <string name="onboarding_continue">Jatka</string>
 
     <!-- Reminders -->
     <string name="reminder_channel_name">Beta-muistutukset</string>
@@ -301,4 +300,21 @@
     <string name="history_filled">Täyttyi</string>
     <string name="history_closed">Sulkeutui</string>
     <string name="scan_changed">Muuttui tällä kerralla</string>
+    <string name="intro_alert">Ilmoitus, kun paikka vapautuu</string>
+    <string name="intro_without">Ilman lupaa sovellus toimii muuten samoin, mutta ilmoituksia ja muistutuksia ei tule.</string>
+    <string name="intro_allow">Salli ilmoitukset</string>
+    <string name="intro_later">Ei nyt</string>
+    <string name="intro_skip">Ohita</string>
+    <string name="intro_login">Kirjaudu</string>
+    <string name="intro_account">Google-tili</string>
+    <string name="intro_signed">Olet kirjautunut</string>
+    <string name="intro_session">Istunto tallennetaan vain tähän puhelimeen</string>
+    <string name="intro_pages">Kirjautuneena BetaScout lukee omilta testisivuiltasi, oletko mukana ja onko ohjelma auki vai täynnä. Tarkistus koskee asennettuja ja tällä laitteella seurattuja sovelluksia.</string>
+    <string name="intro_login_failed">Kirjautumista ei voitu tallentaa puhelimeen.</string>
+    <string name="intro_write_failed">Valintaa ei voitu tallentaa. Yritä uudelleen.</string>
+    <string name="intro_scan">Ensimmäinen skannaus</string>
+    <string name="intro_all">Tarkistetaan kaikki sovelluksesi kerralla.</string>
+    <string name="intro_background">Noin 10 minuuttia 150 sovellukselle. Voit käyttää puhelinta sen aikana, ja skannaus jatkuu taustalla. Jos ohitat, sovellukset tarkistetaan vähitellen taustalla.</string>
+    <string name="intro_step">Vaihe %1$d/4</string>
+    <string name="intro_example">Esimerkki</string>
 </resources>

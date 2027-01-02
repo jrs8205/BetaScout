@@ -32,8 +32,13 @@ class CatalogCoordinatorTest {
         runCurrent()
         second.cancelAndJoin()
         third.cancelAndJoin()
+        val drain = launch { owner.awaitCurrentRefresh() }
+        runCurrent()
+        assertTrue(drain.isActive)
         write.complete(Unit)
         runCurrent()
+        assertTrue(drain.isCompleted)
+        owner.awaitCurrentRefresh()
         assertEquals(1, starts)
         assertEquals(1, applied)
     }

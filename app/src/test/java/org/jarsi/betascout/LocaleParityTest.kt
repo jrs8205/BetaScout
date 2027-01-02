@@ -277,6 +277,60 @@ class LocaleParityTest {
         }
     }
 
+    @Test fun introductionUsesLocalProgramAndSlotNames() {
+        verify("values-de", "onboarding_what",
+            "Sieh nach, welche deiner Apps ein Beta-Programm bei Google Play haben. Wenn du angemeldet bist, siehst du auch, ob du jetzt beitreten kannst.")
+        verify("values-de", "onboarding_notifications",
+            "Wenn du eine App beobachtest und angemeldet bist, wirst du benachrichtigt, sobald eine Prüfung einen freien Beta-Platz findet.")
+        verify("values-es", "onboarding_what",
+            "Descubre cuáles de tus apps tienen un programa beta en Google Play. Si inicias sesión, también verás si puedes participar ahora.")
+        verify("values-es", "intro_all", "Vamos a verificar todas tus apps de una vez.")
+        verify("values-fr", "onboarding_honesty",
+            "BetaScout ne s’inscrit jamais à votre place. L’appli ouvre la page d’inscription pour vous.")
+    }
+
+    @Test fun introductionStepsAndDescriptionsInEveryLanguage() {
+        for (dir in localeDirs.keys + "values") {
+            val xml = File(resDir, "$dir/strings.xml").readText()
+            fun text(key: String) = xml.substringAfter("name=\"$key\">", "").substringBefore("</string>")
+            for (key in listOf("onboarding_title", "onboarding_continue", "onboarding_what", "onboarding_honesty",
+                "intro_alert", "onboarding_notifications", "intro_without", "intro_allow", "intro_later",
+                "intro_pages", "intro_login", "intro_skip", "intro_account", "intro_session", "intro_signed",
+                "intro_login_failed", "intro_write_failed", "intro_scan", "intro_all", "intro_example")) {
+                assertTrue("$dir $key", text(key).isNotBlank() && "%" !in text(key))
+            }
+            assertTrue("Google" in text("onboarding_risk"))
+            assertTrue("150" in text("intro_background") && "10" in text("intro_background"))
+            assertEquals(1, text("intro_step").count { it == '%' })
+            assertTrue("2" in String.format(java.util.Locale.ROOT, text("intro_step"), 2))
+        }
+        verify("values-fi", "onboarding_title", "Tervetuloa BetaScoutiin")
+        verify("values-fi", "onboarding_what", "Näet, millä sovelluksillasi on Google Playn beta-ohjelma. Kirjautuneena näet myös, pääseekö siihen nyt.")
+        verify("values-fi", "onboarding_honesty", "BetaScout ei koskaan liity ohjelmiin puolestasi: se avaa liittymissivun sinulle.")
+        verify("values-fi", "onboarding_notifications", "Kun seuraat sovellusta ja olet kirjautunut, saat ilmoituksen, kun tarkistus huomaa, että sen betaan pääsee.")
+        verify("values-fi", "intro_without", "Ilman lupaa sovellus toimii muuten samoin, mutta ilmoituksia ja muistutuksia ei tule.")
+        verify("values-fi", "intro_pages", "Kirjautuneena BetaScout lukee omilta testisivuiltasi, oletko mukana ja onko ohjelma auki vai täynnä. Tarkistus koskee asennettuja ja tällä laitteella seurattuja sovelluksia.")
+        verify("values-fi", "intro_account", "Google-tili")
+        verify("values-fi", "intro_session", "Istunto tallennetaan vain tähän puhelimeen")
+        verify("values-fi", "intro_signed", "Olet kirjautunut")
+        verify("values-fi", "onboarding_risk", "Vapaaehtoista. Testisivujen automaattinen luku on Googlen ehtojen harmaata aluetta, joten pientä tiliriskiä ei voi sulkea pois. Katalogi ja muistutukset toimivat kirjautumatta.")
+        verify("values-fi", "intro_all", "Tarkistetaan kaikki sovelluksesi kerralla.")
+        verify("values-fi", "intro_background", "Noin 10 minuuttia 150 sovellukselle. Voit käyttää puhelinta sen aikana, ja skannaus jatkuu taustalla. Jos ohitat, sovellukset tarkistetaan vähitellen taustalla.")
+        verify("values-fi", "intro_login", "Kirjaudu")
+        verify("values-fi", "onboarding_continue", "Jatka")
+        verify("values-fi", "intro_later", "Ei nyt")
+        verify("values-fi", "intro_allow", "Salli ilmoitukset")
+        verify("values-fi", "account_signin", "Kirjaudu Googlella")
+        verify("values-fi", "account_sync", "Skannaa nyt")
+        verify("values-de", "slot_text", "Das Testprogramm nimmt wieder Tester auf. Tippe, um die Beitrittsseite zu öffnen.")
+        verify("values-es", "intro_scan", "Primera verificación")
+        verify("values-it", "intro_scan", "Prima verifica")
+        verify("values-fr", "intro_background", "Environ 10 minutes pour 150 applis. Vous pouvez utiliser votre téléphone pendant que l’analyse continue en arrière-plan. Si vous l’ignorez, vos applis seront vérifiées progressivement en arrière-plan.")
+        verify("values-fi", "intro_alert", "Ilmoitus, kun paikka vapautuu")
+        verify("values-fi", "intro_scan", "Ensimmäinen skannaus")
+        verify("values-fi", "intro_skip", "Ohita")
+    }
+
     private val localeDirs = mapOf(
         "values-de" to "de",
         "values-es" to "es",

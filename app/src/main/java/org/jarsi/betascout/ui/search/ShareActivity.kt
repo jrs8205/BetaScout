@@ -60,7 +60,7 @@ class ConfirmActivity : ComponentActivity() {
             BetaScoutTheme(useDynamicColor = color) {
                 when {
                     ready == null -> Unit
-                    ready == false -> Surface { OnboardingScreen(onDone = main::completeOnboarding) }
+                    ready == false -> Surface { OnboardingScreen(main.introduction) }
                     detail -> AppDetailScreen(onBack = ::finish)
                     else -> {
                         val model: TrackingModel = hiltViewModel()

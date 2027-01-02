@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
                 val signInRequested by viewModel.signInRequested.collectAsStateWithLifecycle()
                 when (onboardingDone) {
                     null -> Surface { Box(Modifier.fillMaxSize()) }
-                    false -> Surface { OnboardingScreen(onDone = viewModel::completeOnboarding) }
+                    false -> Surface { OnboardingScreen(viewModel.introduction) }
                     true -> BetaScoutNavHost(
                         signInRequested = signInRequested,
                         onRequestSignIn = viewModel::requestSignIn,

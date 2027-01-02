@@ -1,5 +1,6 @@
 package org.jarsi.betascout.ui.onboarding
 
+import androidx.compose.ui.geometry.Offset
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +17,25 @@ import org.jarsi.betascout.data.settings.SessionStanding
 import org.jarsi.betascout.data.settings.SettingsRepository
 import org.jarsi.betascout.ui.account.LoginOrigin
 import org.jarsi.betascout.ui.account.saveCaptured
+
+/** Nearby repeats across pages belong to the same sequence until a pause.
+ * Never defer a click or suppress keyboard and accessibility actions. */
+internal class StepTaps(touchSlop: Float, private val timeout: Long) {
+    private val slop = touchSlop * 2f
+    private var page = 0
+    private var time = 0L
+    private var at = Offset.Zero
+
+    fun finished(step: Int, up: Long, position: Offset, blocked: Boolean = false) {
+        // Keep the page that accepted the first tap, even as the last release moves.
+        if (!blocked) page = step
+        time = up
+        at = position
+    }
+
+    fun repeated(step: Int, down: Long, position: Offset): Boolean =
+        page != 0 && step != page && down - time in 0..timeout && (position - at).getDistance() <= slop
+}
 
 internal data class IntroductionState(
     val step: Int = 1,

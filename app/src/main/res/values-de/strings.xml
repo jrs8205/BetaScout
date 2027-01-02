@@ -163,12 +163,11 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Willkommen bei BetaScout</string>
-    <string name="onboarding_what">BetaScout scannt deine installierten Apps, zeigt, welche davon ein bekanntes Beta-Programm bei Google Play haben, öffnet die Anmeldeseite für dich und erinnert dich daran, beobachtete Apps erneut zu prüfen.</string>
-    <string name="onboarding_honesty_title">Was BetaScout nicht macht</string>
-    <string name="onboarding_honesty">Es tritt niemals in deinem Namen Beta-Programmen bei. Sobald du dich mit Google anmeldest, werden deine Teilnahmen und der Offen/Voll-Status jedes Programms aus deinen eigenen Testseiten gelesen; ohne Anmeldung prüfst du sie selbst.</string>
-    <string name="onboarding_risk">Die Anmeldung ist optional. Angemeldet liest BetaScout deine eigenen Testseiten über deine Google-Sitzung in einem sanften, begrenzten Tempo. Automatisiertes Lesen ist eine Grauzone in den Google-Bedingungen, ein kleines Risiko fürs Konto lässt sich also nicht ausschließen — Katalog und Erinnerungen funktionieren auch ohne Anmeldung.</string>
-    <string name="onboarding_notifications">Erlaube Benachrichtigungen, damit BetaScout dich ans Prüfen der Beta-Status erinnern kann.</string>
-    <string name="onboarding_continue">Los geht\'s</string>
+    <string name="onboarding_what">Sieh nach, welche deiner Apps ein Beta-Programm bei Google Play haben. Wenn du angemeldet bist, siehst du auch, ob du jetzt beitreten kannst.</string>
+    <string name="onboarding_honesty">BetaScout tritt nie für dich bei. Es öffnet die Beitrittsseite für dich.</string>
+    <string name="onboarding_risk">Die Anmeldung ist freiwillig. Das automatische Lesen der Testseiten ist nach Googles Bedingungen eine Grauzone. Ein geringes Risiko für dein Konto lässt sich nicht ausschließen. Katalog und Erinnerungen funktionieren ohne Anmeldung.</string>
+    <string name="onboarding_notifications">Wenn du eine App beobachtest und angemeldet bist, wirst du benachrichtigt, sobald eine Prüfung einen freien Beta-Platz findet.</string>
+    <string name="onboarding_continue">Weiter</string>
 
     <!-- Reminders -->
     <string name="reminder_channel_name">Beta-Erinnerungen</string>
@@ -180,7 +179,7 @@
     <string name="slot_channel_name">Freie Beta-Plätze</string>
     <string name="slot_channel_description">Meldet, wenn das Testprogramm einer beobachteten App wieder Tester aufnimmt</string>
     <string name="slot_title">Beta offen: %1$s</string>
-    <string name="slot_text">Das Testprogramm nimmt wieder Tester auf. Tippe, um die Anmeldeseite zu öffnen.</string>
+    <string name="slot_text">Das Testprogramm nimmt wieder Tester auf. Tippe, um die Beitrittsseite zu öffnen.</string>
     <string name="relogin_title">Neu anmelden</string>
     <string name="relogin_text">Die Google-Sitzung ist abgelaufen — das automatische Scannen pausiert, bis du dich neu anmeldest.</string>
 
@@ -301,4 +300,21 @@
     <string name="history_filled">Voll belegt</string>
     <string name="history_closed">Geschlossen</string>
     <string name="scan_changed">Änderungen bei diesem Scan</string>
+    <string name="intro_alert">Wenn ein Platz frei wird</string>
+    <string name="intro_without">Ohne Erlaubnis funktioniert die App sonst genauso, aber du erhältst keine Benachrichtigungen oder Erinnerungen.</string>
+    <string name="intro_allow">Benachrichtigungen erlauben</string>
+    <string name="intro_later">Jetzt nicht</string>
+    <string name="intro_skip">Überspringen</string>
+    <string name="intro_login">Anmelden</string>
+    <string name="intro_account">Google-Konto</string>
+    <string name="intro_signed">Angemeldet</string>
+    <string name="intro_session">Deine Sitzung wird nur auf diesem Smartphone gespeichert</string>
+    <string name="intro_pages">Wenn du angemeldet bist, liest BetaScout auf deinen Testseiten, ob du teilnimmst und ob das Programm offen oder voll ist. Geprüft werden installierte und auf diesem Gerät beobachtete Apps.</string>
+    <string name="intro_login_failed">Die Anmeldung konnte auf diesem Gerät nicht gespeichert werden.</string>
+    <string name="intro_write_failed">Auswahl konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="intro_scan">Erster Scan</string>
+    <string name="intro_all">Prüfe alle deine Apps auf einmal.</string>
+    <string name="intro_background">Etwa 10 Minuten für 150 Apps. Du kannst dein Smartphone weiter nutzen, während der Scan im Hintergrund läuft. Überspringst du ihn, werden deine Apps nach und nach im Hintergrund geprüft.</string>
+    <string name="intro_step">Schritt %1$d von 4</string>
+    <string name="intro_example">Beispiel</string>
 </resources>

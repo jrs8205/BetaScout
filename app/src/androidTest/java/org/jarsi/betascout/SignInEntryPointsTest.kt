@@ -127,7 +127,7 @@ class SignInEntryPointsTest {
         // The check is on what the user sees, and the main list is only on
         // screen once onboarding is done — which this cannot undo afterwards.
         assumeDisposableInstall()
-        runBlocking { SettingsRepository(context, SessionCookieCipher()).setOnboardingDone() }
+        runBlocking { SettingsRepository(context, SessionCookieCipher()).finishIntroduction(null) }
 
         // Unconfined: resumed inside the very call that raises a request, so a
         // request raised and consumed straight away would still be seen.

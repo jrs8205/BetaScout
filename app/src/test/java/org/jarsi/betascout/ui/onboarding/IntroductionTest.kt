@@ -1,5 +1,6 @@
 package org.jarsi.betascout.ui.onboarding
 
+import androidx.compose.ui.geometry.Offset
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -23,6 +24,32 @@ class IntroductionTest {
         store.edit { SessionPrefs.signIn(it, email, cookie) }
         settings.reloginNoticeStates.first().generation
     }.also { runCurrent() }
+
+    @Test fun onlyNearbyCrossPageTouchIsADoubleTap() {
+        val taps = StepTaps(8f, 300)
+        val button = Offset(160f, 450f)
+        assertFalse(taps.repeated(2, 1, button))
+        taps.finished(2, 10, button)
+        assertTrue(taps.repeated(3, 110, button + Offset(2f, 3f)))
+        assertTrue(taps.repeated(3, 110, button + Offset(12f, 0f)))
+        assertFalse(taps.repeated(2, 110, button))
+        assertFalse(taps.repeated(3, 110, button + Offset(0f, 60f)))
+        assertFalse(taps.repeated(3, 311, button))
+    }
+
+    @Test fun eachBlockedReleaseExtendsTheGuardAcrossPages() {
+        val taps = StepTaps(8f, 300)
+        val button = Offset(160f, 450f)
+        taps.finished(2, 10, button)
+        for (down in listOf(170L, 340L, 510L)) {
+            val blocked = taps.repeated(3, down, button)
+            assertTrue("Unexpected Skip at $down", blocked)
+            taps.finished(3, down + 10, button, blocked)
+            assertFalse(taps.repeated(3, down + 20, button + Offset(0f, 60f)))
+        }
+        assertTrue(taps.repeated(3, 820, button))
+        assertFalse(taps.repeated(3, 821, button))
+    }
 
     @Test fun permissionOnlyAdvancesAndOnlyOnce() = runTest {
         for (grant in listOf(false, true)) {

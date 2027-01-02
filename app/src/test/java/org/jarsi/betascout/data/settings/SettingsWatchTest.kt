@@ -158,7 +158,7 @@ class SettingsWatchTest {
     fun preferenceWatchesSurviveInitialAndLaterReadFailures() = runTest {
         val store = FlakyStore(failingReads = 5)
         val settings = settings(store)
-        settings.setOnboardingDone()
+        settings.finishIntroduction(null)
         settings.setShareDiscoveries(true)
         settings.setUseDynamicColor(true)
         settings.addReportedPackages(setOf("old"))

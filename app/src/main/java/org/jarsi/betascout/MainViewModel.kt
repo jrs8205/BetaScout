@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import org.jarsi.betascout.data.settings.SettingsRepository
 
 @HiltViewModel
@@ -40,8 +39,4 @@ class MainViewModel @Inject constructor(
     fun requestSignIn() = SignInRequests.request()
 
     fun consumeSignInRequest() = SignInRequests.consume()
-
-    fun completeOnboarding() {
-        viewModelScope.launch { settings.setOnboardingDone() }
-    }
 }

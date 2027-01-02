@@ -33,6 +33,9 @@ class CatalogService(
 
     suspend fun refresh() = coordinator.refresh()
 
+    @androidx.annotation.VisibleForTesting
+    internal suspend fun awaitCurrentRefresh() = coordinator.awaitCurrentRefresh()
+
     /** Worker-only startup finishes a pending replacement without network I/O. */
     suspend fun recover(): CatalogServer = reset.withLock {
         val choice = settings.readCatalog()

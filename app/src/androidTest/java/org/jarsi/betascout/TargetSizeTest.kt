@@ -38,7 +38,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import org.jarsi.betascout.ui.account.*
 import org.jarsi.betascout.ui.appdetail.*
 import org.jarsi.betascout.ui.applist.*
-import org.jarsi.betascout.ui.onboarding.OnboardingScreen
+import org.jarsi.betascout.ui.onboarding.*
 import org.jarsi.betascout.ui.scan.*
 import org.jarsi.betascout.ui.search.*
 import org.jarsi.betascout.ui.watchlist.*
@@ -190,6 +190,65 @@ class TargetSizeTest {
         }
     }
 
+    @Test fun introductionTextAndRealChipsAtNarrowWidth() {
+        for (locale in listOf(Locale.GERMAN, Locale.forLanguageTag("fi"))) for (scale in listOf(1f, 1.5f)) {
+            val config = android.content.res.Configuration(instrumentation.targetContext.resources.configuration)
+                .apply { setLocale(locale) }
+            val local = instrumentation.targetContext.createConfigurationContext(config)
+            val page = mutableIntStateOf(1)
+            CatalogSurface().show({
+                CompositionLocalProvider(LocalConfiguration provides config, LocalContext provides local,
+                    LocalDensity provides Density(density, scale)) {
+                    BetaScoutTheme {
+                        Box(Modifier.size(360.dp, 640.dp)) {
+                            key(page.intValue) {
+                                IntroductionPage(IntroductionState(page.intValue, accountKnown = true), true, {}, {})
+                            }
+                        }
+                    }
+                }
+            }) {
+                for (step in 1..4) {
+                    val name = "$locale $scale step $step"
+                    onUi(name) { page.intValue = step }
+                    awaitValue(name) {
+                        onUi(name) { nodes().find { it.tag == "intro_primary_$step" } }
+                    }
+                    walk(name)
+                    onUi(name) {
+                        val tree = nodes()
+                        val sample = tree.single { it.tag == "intro_sample" }
+                        assertEquals(1, sample.config[SemanticsProperties.ContentDescription].size)
+                        assertTrue(SemanticsActions.OnClick !in sample.config)
+                        assertEquals(name, listOf(3, 0, 0, 2)[step - 1], tree.count { it.tag == "status_badge" })
+                        for (node in tree) {
+                            val layouts = mutableListOf<TextLayoutResult>()
+                            node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                            for (layout in layouts) {
+                                val text = layout.layoutInput.text.text
+                                val info = "$name / $text / ${node.size}"
+                                // A reconstructed paragraph may include spare fractional width.
+                                // Inspect each visible line against the actual placed text box.
+                                for (line in 0 until layout.lineCount) {
+                                    assertFalse(info, layout.isLineEllipsized(line))
+                                    assertTrue(info, layout.getLineLeft(line) >= -1f)
+                                    assertTrue(info, layout.getLineRight(line) <= node.size.width + 1f)
+                                    assertTrue(info, layout.getLineTop(line) >= -1f)
+                                    assertTrue(info, layout.getLineBottom(line) <= node.size.height + 1f)
+                                    val end = layout.getLineEnd(line, visibleEnd = true)
+                                    // A compound can wrap at an explicit hyphen.
+                                    assertTrue(info, end == text.length || text[end].isWhitespace() ||
+                                        text.getOrNull(end - 1) == '-')
+                                }
+                                assertEquals(info, text.length, layout.getLineEnd(layout.lineCount - 1))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun themeAndTabLabelsMeasureAtTheirOwnCaps() {
         val scales = listOf(1f, 1.3f, 1.5f, 2f)
         CatalogSurface().show({
@@ -284,7 +343,13 @@ class TargetSizeTest {
         screen("empty search") {
             SearchContent(SearchState(loading = false), Locale.US, {}, {})
         }
-        screen("welcome") { OnboardingScreen {} }
+        for (step in 1..4) for (scale in listOf(1f, 1.5f)) {
+            screen("introduction $step at $scale", scale) {
+                Box(Modifier.heightIn(max = 640.dp)) {
+                    IntroductionPage(IntroductionState(step, accountKnown = true), true, {}, {})
+                }
+            }
+        }
         screen("apps") {
             AppListContent(AppListUiState(apps = apps, openBetas = apps, hasError = true, hasApps = true),
                 ScanUiState(needsLogin = true), {}, {}, {}, {}, {}, {}, {})

@@ -86,7 +86,8 @@ internal val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
 private var settingsFile: SettingsFile? = null
 
 @Synchronized
-private fun Context.settingsStore(): DataStore<Preferences> {
+@androidx.annotation.VisibleForTesting
+internal fun Context.settingsStore(): DataStore<Preferences> {
     val file = settingsFile ?: SettingsFile(applicationContext).also { settingsFile = it }
     return with(file) { this@settingsStore.store }
 }
@@ -557,10 +558,6 @@ class SettingsRepository internal constructor(
 
     val onboardingDone: Flow<Boolean> = watched
         .map { prefs -> prefs[onboardingDoneKey] ?: false }
-
-    suspend fun setOnboardingDone(done: Boolean = true) {
-        store.edit { it[onboardingDoneKey] = done }
-    }
 
     /** An unreadable preference leaves the existing schedule alone. */
     internal suspend fun introductionPending(): Boolean = try {

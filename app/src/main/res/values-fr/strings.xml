@@ -163,12 +163,11 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Bienvenue dans BetaScout</string>
-    <string name="onboarding_what">BetaScout analyse vos applis installées, montre lesquelles ont un programme bêta connu sur Google Play, ouvre la page d\'inscription pour vous et vous rappelle de revérifier les applis suivies.</string>
-    <string name="onboarding_honesty_title">Ce que BetaScout ne fait pas</string>
-    <string name="onboarding_honesty">Il ne rejoint jamais de programme bêta à votre place. Une fois la connexion Google établie, vos participations et le statut ouvert/complet de chaque programme sont lus depuis vos propres pages de test ; sans connexion, vous les vérifiez vous-même.</string>
-    <string name="onboarding_risk">La connexion est facultative. Avec un compte connecté, BetaScout lit vos propres pages de test via votre session Google à un rythme doux et limité. La lecture automatisée est une zone grise dans les conditions de Google, un petit risque pour le compte ne peut donc pas être exclu — le catalogue et les rappels fonctionnent sans connexion.</string>
-    <string name="onboarding_notifications">Autorisez les notifications pour que BetaScout puisse vous rappeler de vérifier les statuts des bêtas.</string>
-    <string name="onboarding_continue">Commencer</string>
+    <string name="onboarding_what">Découvrez lesquelles de vos applis ont un programme bêta sur Google Play. Une fois connecté, vous verrez aussi si vous pouvez y participer dès maintenant.</string>
+    <string name="onboarding_honesty">BetaScout ne s’inscrit jamais à votre place. L’appli ouvre la page d’inscription pour vous.</string>
+    <string name="onboarding_risk">La connexion est facultative : le catalogue et les rappels fonctionnent sans connexion au compte. La lecture automatique des pages de test est une zone grise des conditions de Google. Un faible risque pour votre compte ne peut être exclu.</string>
+    <string name="onboarding_notifications">Si vous suivez une appli et êtes connecté, vous recevez une notification quand une vérification détecte une place libre dans sa bêta.</string>
+    <string name="onboarding_continue">Continuer</string>
 
     <!-- Reminders -->
     <string name="reminder_channel_name">Rappels bêta</string>
@@ -303,4 +302,21 @@
     <string name="history_filled">Places épuisées</string>
     <string name="history_closed">Fermeture</string>
     <string name="scan_changed">Changements de cette analyse</string>
+    <string name="intro_alert">Quand une place se libère</string>
+    <string name="intro_without">Sans autorisation, l’appli fonctionne de la même façon, mais vous ne recevez ni notifications ni rappels.</string>
+    <string name="intro_allow">Autoriser les notifications</string>
+    <string name="intro_later">Pas maintenant</string>
+    <string name="intro_skip">Passer</string>
+    <string name="intro_login">Se connecter</string>
+    <string name="intro_account">Compte Google</string>
+    <string name="intro_signed">Connexion établie</string>
+    <string name="intro_session">La session est enregistrée uniquement sur ce téléphone</string>
+    <string name="intro_pages">Une fois la connexion établie, BetaScout lit vos pages de test pour voir si vous participez au programme et s’il est ouvert ou complet. La vérification porte sur les applis installées et celles suivies sur cet appareil.</string>
+    <string name="intro_login_failed">Impossible d’enregistrer votre session sur ce téléphone.</string>
+    <string name="intro_write_failed">Impossible d’enregistrer votre choix. Réessayez.</string>
+    <string name="intro_scan">Première analyse</string>
+    <string name="intro_all">Vérifions toutes vos applis en une fois.</string>
+    <string name="intro_background">Environ 10 minutes pour 150 applis. Vous pouvez utiliser votre téléphone pendant que l’analyse continue en arrière-plan. Si vous l’ignorez, vos applis seront vérifiées progressivement en arrière-plan.</string>
+    <string name="intro_step">Étape %1$d sur 4</string>
+    <string name="intro_example">Exemple</string>
 </resources>

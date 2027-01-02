@@ -163,12 +163,11 @@
 
     <!-- Onboarding -->
     <string name="onboarding_title">Ti diamo il benvenuto in BetaScout</string>
-    <string name="onboarding_what">BetaScout esamina le app installate, mostra quali hanno un programma beta conosciuto su Google Play, apre la pagina di iscrizione per te e ti ricorda di ricontrollare le app che segui.</string>
-    <string name="onboarding_honesty_title">Cosa BetaScout non fa</string>
-    <string name="onboarding_honesty">Non si unisce mai ai programmi beta al posto tuo. Quando accedi con Google, le tue partecipazioni e lo stato aperto/al completo di ogni programma vengono letti dalle tue pagine di test; senza accesso li controlli tu.</string>
-    <string name="onboarding_risk">L\'accesso è facoltativo. Quando sei connesso, BetaScout legge le tue pagine di test tramite la tua sessione Google a un ritmo lento e limitato. La lettura automatica è una zona grigia nei termini di Google, quindi non si può escludere un piccolo rischio per l\'account — il catalogo e i promemoria funzionano anche senza accesso.</string>
-    <string name="onboarding_notifications">Consenti le notifiche così BetaScout può ricordarti di controllare gli stati delle beta.</string>
-    <string name="onboarding_continue">Inizia</string>
+    <string name="onboarding_what">Scopri quali delle tue app hanno un programma beta su Google Play. Se accedi, puoi anche vedere se è possibile partecipare ora.</string>
+    <string name="onboarding_honesty">BetaScout non ti iscrive mai ai programmi. Apre per te la pagina di iscrizione.</string>
+    <string name="onboarding_risk">L’accesso è facoltativo: il catalogo e i promemoria funzionano anche senza. La lettura automatica delle pagine di test è una zona grigia delle condizioni di Google. Non si può escludere un piccolo rischio per l’account.</string>
+    <string name="onboarding_notifications">Se segui un’app e hai effettuato l’accesso, ricevi una notifica quando una verifica rileva un posto libero nella beta.</string>
+    <string name="onboarding_continue">Continua</string>
 
     <!-- Reminders -->
     <string name="reminder_channel_name">Promemoria beta</string>
@@ -303,4 +302,21 @@
     <string name="history_filled">Posti esauriti</string>
     <string name="history_closed">Chiusa</string>
     <string name="scan_changed">Modifiche in questa scansione</string>
+    <string name="intro_alert">Quando si libera un posto</string>
+    <string name="intro_without">Senza autorizzazione, l’app funziona allo stesso modo, ma non ricevi notifiche né promemoria.</string>
+    <string name="intro_allow">Consenti notifiche</string>
+    <string name="intro_later">Non ora</string>
+    <string name="intro_skip">Salta</string>
+    <string name="intro_login">Accedi</string>
+    <string name="intro_account">Account Google</string>
+    <string name="intro_signed">Accesso effettuato</string>
+    <string name="intro_session">La sessione viene salvata solo su questo telefono</string>
+    <string name="intro_pages">Dopo l’accesso, BetaScout legge le tue pagine di test per vedere se partecipi e se il programma è aperto o al completo. La verifica riguarda le app installate e quelle seguite su questo dispositivo.</string>
+    <string name="intro_login_failed">Impossibile salvare la sessione sul telefono.</string>
+    <string name="intro_write_failed">Impossibile salvare la scelta. Riprova.</string>
+    <string name="intro_scan">Prima verifica</string>
+    <string name="intro_all">Verifichiamo tutte le tue app in una volta sola.</string>
+    <string name="intro_background">Circa 10 minuti per 150 app. Puoi usare il telefono mentre la verifica prosegue in background. Se la salti, le app verranno verificate gradualmente in background.</string>
+    <string name="intro_step">Passaggio %1$d di 4</string>
+    <string name="intro_example">Esempio</string>
 </resources>
