@@ -49,13 +49,13 @@ There is no accessibility-service automation, APK sideloading or Play Store bypa
 
 ## Screenshots
 
-| Front page | Joined betas | No beta | App details |
+| Front page | Scan summary | Search | App details |
 |:---:|:---:|:---:|:---:|
-| ![Front page](docs/screenshots/frontpage.png) | ![Joined betas](docs/screenshots/joined-page.png) | ![No beta](docs/screenshots/no-beta-page.png) | ![App details](docs/screenshots/app-page.png) |
+| ![Front page](docs/screenshots/frontpage.png) | ![Scan summary with a beta that opened](docs/screenshots/scan-summary.png) | ![Search](docs/screenshots/search.png) | ![App details](docs/screenshots/app-page.png) |
 
-| App details — no beta | Watchlist | Settings |
+| Watchlist | Joined betas | Settings |
 |:---:|:---:|:---:|
-| ![App details with no known beta](docs/screenshots/app-page-no-beta.png) | ![Watchlist](docs/screenshots/watchlist.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Watchlist](docs/screenshots/watchlist.png) | ![Joined betas](docs/screenshots/joined-page.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## Installation
 
