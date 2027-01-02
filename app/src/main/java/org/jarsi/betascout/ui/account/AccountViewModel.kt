@@ -22,6 +22,19 @@ import org.jarsi.betascout.domain.SignOutUseCase
 import org.jarsi.betascout.localFailureText
 import org.jarsi.betascout.work.BetaScanScheduler
 
+internal enum class LoginOrigin { SETTINGS, INTRODUCTION }
+
+internal suspend fun LoginOrigin.saveCaptured(
+    email: String,
+    cookie: String,
+    save: suspend (String, String, Boolean) -> Long,
+    incrementalScan: (Long) -> Unit,
+): Long {
+    val generation = save(email, cookie, this == LoginOrigin.INTRODUCTION)
+    if (this == LoginOrigin.SETTINGS) incrementalScan(generation)
+    return generation
+}
+
 /** Session-only state: scanning lives in [org.jarsi.betascout.ui.scan.ScanStatusViewModel]. */
 data class AccountUiState(
     val signedIn: Boolean = false,
@@ -114,9 +127,13 @@ class AccountViewModel @Inject constructor(
     /** Called by the login WebView once it captures the account email and session cookies. */
     fun onLoginCaptured(email: String, cookieHeader: String) {
         if (!_state.value.showLogin) return
+        _state.update { it.copy(showLogin = false, busy = true, error = null, signOutFailed = false) }
         viewModelScope.launch {
-            _state.update { it.copy(showLogin = false, busy = true, error = null, signOutFailed = false) }
-            val saved = runCatching { settings.savePlaySession(email, cookieHeader) }
+            val saved = runCatching {
+                LoginOrigin.SETTINGS.saveCaptured(email, cookieHeader, settings::savePlaySession) { generation ->
+                    BetaScanScheduler.scanNow(workManager, ExistingWorkPolicy.REPLACE, sessionGeneration = generation)
+                }
+            }
             if (saved.isFailure) {
                 _state.update {
                     it.copy(
@@ -126,12 +143,6 @@ class AccountViewModel @Inject constructor(
                 }
                 return@launch
             }
-            // The scan card mirrors the enqueued work's state from here on.
-            BetaScanScheduler.scanNow(
-                workManager,
-                ExistingWorkPolicy.REPLACE,
-                sessionGeneration = saved.getOrThrow(),
-            )
             _state.update { it.copy(busy = false, signOutFailed = false) }
         }
     }

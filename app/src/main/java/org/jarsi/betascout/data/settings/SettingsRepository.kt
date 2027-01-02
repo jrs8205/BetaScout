@@ -709,11 +709,17 @@ class SettingsRepository internal constructor(
 
     /** The cipher is a Keystore round-trip, so it runs on [io] whoever calls.
      *  @return the new session's [PlaySession.generation]. */
-    suspend fun savePlaySession(email: String, cookieHeader: String): Long = withContext(io) {
+    suspend fun savePlaySession(
+        email: String,
+        cookieHeader: String,
+        duringIntroduction: Boolean = false,
+    ): Long = withContext(io) {
         val encryptedCookie = sessionCookieCipher.encrypt(cookieHeader)
         val accountKey = PlaySession(email, cookieHeader).accountKey
         var generation = 0L
         store.edit {
+            // Another task may have completed the introduction while Google was open.
+            check(!duringIntroduction || it[onboardingDoneKey] != true)
             SessionPrefs.signIn(it, email, encryptedCookie, accountKey)
             generation = SessionPrefs.generationOf(it)
         }

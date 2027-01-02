@@ -529,7 +529,7 @@ private fun AppearanceCard(useDynamicColor: Boolean, onToggle: (Boolean) -> Unit
  * the same mechanism the reference app uses.
  */
 @Composable
-private fun GoogleLoginWebView(onCaptured: (String, String) -> Unit, onCancel: () -> Unit) {
+internal fun GoogleLoginWebView(onCaptured: (String, String) -> Unit, onCancel: () -> Unit) {
     var webView by remember { mutableStateOf<WebView?>(null) }
     // Without this the system back button pops the whole Account screen and the
     // half-finished login is discarded; inside Google's multi-page flow it should
